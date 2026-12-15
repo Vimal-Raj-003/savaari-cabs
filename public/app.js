@@ -1390,7 +1390,7 @@
 
   let activeBlogCat = 'all';
   let activeBlogPage = 1;
-  const BLOG_PER_PAGE = 10;
+  const BLOG_PER_PAGE = 9;
 
   const FOCAL_POSITIONS = ['center 45%', 'left 38%', 'right 42%', 'center 28%', 'center 62%'];
 

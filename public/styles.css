@@ -4291,67 +4291,34 @@ body.solid-header .sv-header {
   color: #22252a;
 }
 
-/* Top White Sub-Header Bar */
+/* Top Slim Sub-Header Bar (Left Back Arrow + Neatly Aligned Category Links, Zero Excess Whitespace) */
 .svb-topbar {
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
 }
 
 .svb-topbar-inner {
-  max-width: 1180px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 9px 20px;
+  padding: 6px 22px;
+  min-height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
-.svb-brand-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.svb-logo-lockup {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1;
-}
-
-.svb-logo-pill {
-  display: inline-block;
-  background: linear-gradient(135deg, #ffbe26 0%, #f5a600 100%);
-  color: #1c1f24;
-  font-family: 'Poppins', sans-serif;
-  font-style: italic;
-  font-weight: 900;
-  font-size: 24px;
-  letter-spacing: 0.6px;
-  padding: 5px 15px;
-  border-radius: 7px;
-}
-
-.svb-logo-sub {
-  font-size: 9.5px;
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: 0.5px;
-  color: #1c1f24;
-  margin-top: 3px;
-  padding-right: 2px;
+.svb-back-arrow {
+  width: 32px !important;
+  height: 32px !important;
+  flex-shrink: 0;
 }
 
 .svb-menu {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 
@@ -4360,7 +4327,7 @@ body.solid-header .sv-header {
   border: none;
   padding: 4px 0;
   font-family: 'Poppins', sans-serif;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #2c2f36;
   cursor: pointer;
@@ -4374,52 +4341,61 @@ body.solid-header .sv-header {
   border-bottom-color: #f5a600;
 }
 
-/* Main 2-Column Content + 1-Column Sidebar */
+/* Full-Width 3-Column Photo Blocks Canvas (Zero Blank Top Space, Zero Right Sidebar) */
 .svb-canvas {
-  background: #f2f2f2;
-  padding: 34px 0 54px;
+  background: #f2f3f5;
+  padding: 18px 0 34px;
 }
 
 .svb-layout {
-  max-width: 1180px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 20px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 34px;
-  align-items: start;
+  padding: 0 22px;
+  display: block;
 }
 
-.svb-filter-notice {
-  background: #ffffff;
-  border-left: 4px solid #f5a600;
-  padding: 10px 16px;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1c1f24;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.svb-filter-clear {
-  background: none;
-  border: none;
-  color: #d97706;
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-/* 2-Column Post Cards Grid */
+/* 3-Column Full-Page Blocks Grid */
 .svb-posts-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* About Savaari Car Rentals Section (Placed Directly Above Main Website Footer) */
+.svb-about-footer-band {
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 28px 0 32px;
+}
+
+.svb-about-footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+.svb-about-footer-title {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #1c1f24;
+  border-bottom: 2px solid #f5a600;
+  display: inline-block;
+}
+
+.svb-about-footer-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #4b5563;
+  max-width: 1080px;
+}
+
+@media (max-width: 960px) {
+  .svb-posts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .svb-posts-grid.is-switching {
