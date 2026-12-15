@@ -1,5 +1,5 @@
 /* ========================================================================= */
-/* SAFARRI CABS — INTERACTIVE FRONTEND ENGINE                                */
+/* SARATH CABS — INTERACTIVE FRONTEND ENGINE                                */
 /* ========================================================================= */
 (() => {
   const POPULAR_CITIES = [
@@ -702,7 +702,7 @@
     oneWay: {
       hasScene: false,
       eyebrow: "INDIA'S MOST TRUSTED CAB SERVICE",
-      titleHtml: 'CELEBRATING <span class="text-yellow">20 YEARS</span><br/>OF SAVAARI',
+      titleHtml: 'CELEBRATING <span class="text-yellow">20 YEARS</span><br/>OF SARATH',
       cuteLine: '',
       metricsHtml: '<span><strong>2,000+</strong> Cities</span><span class="hm-dot">•</span><span><strong>15 Lakh+</strong> Routes</span><span class="hm-dot">•</span><span><strong>5M+</strong> Happy Travellers</span>',
     },
@@ -717,7 +717,7 @@
       hasScene: false,
       eyebrow: 'LOCAL HOURLY CABS',
       titleHtml: 'ANYWHERE IN<br/><span class="text-yellow">YOUR CITY</span>',
-      cuteLine: 'Name any spot in town — your Savaari arrives right there.',
+      cuteLine: 'Name any spot in town — your Sarath arrives right there.',
       metricsHtml: '<span><strong>8 Hr / 80 Km</strong> &amp; 12 Hr</span><span class="hm-dot">•</span><span><strong>Multiple</strong> Stops</span><span class="hm-dot">•</span><span><strong>Verified</strong> Drivers</span>',
     },
     airport: {
@@ -940,7 +940,7 @@
   document.getElementById('btnBackToCars').addEventListener('click', () => switchView('select-cars'));
 
   // -------------------------------------------------------------------------
-  // EXACT SAVAARI /booking CHECKOUT & RAZORPAY / BOOK-AT-ZERO FLOW
+  // EXACT SARATH /booking CHECKOUT & RAZORPAY / BOOK-AT-ZERO FLOW
   // -------------------------------------------------------------------------
   function computeCheckoutTotals() {
     const car = state.selectedCar;
@@ -1192,7 +1192,7 @@
           key: booking.razorpayKeyId,
           amount: booking.totalFare * 100,
           currency: 'INR',
-          name: 'Safarri Cabs',
+          name: 'Sarath Cabs',
           description: `Cab Booking ${booking.bookingCode} (${booking.carName})`,
           order_id: booking.razorpayOrder.id,
           prefill: {
@@ -1336,11 +1336,11 @@
     },
     'gallery-interior': {
       title: '25-Point Sanitized Cabin Interiors',
-      body: '<p>Every Safarri cab is deep-cleaned before dispatch and stocked with fresh seat covers, AC vents, and sealed mineral water.</p>',
+      body: '<p>Every Sarath cab is deep-cleaned before dispatch and stocked with fresh seat covers, AC vents, and sealed mineral water.</p>',
     },
     'legal-privacy': {
       title: 'Privacy Policy',
-      body: '<p>Safarri Cabs respects your privacy under India’s DPDP Act. Your phone number, email, and pickup address are used solely to dispatch your chauffeur, send trip alerts, and generate GST invoices. We never sell personal data to third parties.</p>',
+      body: '<p>Sarath Cabs respects your privacy under India’s DPDP Act. Your phone number, email, and pickup address are used solely to dispatch your chauffeur, send trip alerts, and generate GST invoices. We never sell personal data to third parties.</p>',
     },
     'legal-terms': {
       title: 'Terms & Conditions',
@@ -1351,11 +1351,11 @@
       body: '<p>Cancellations made more than 1 hour before scheduled pickup are eligible for a 100% refund to the original Razorpay payment source within 3–5 business days.</p>',
     },
     'download-app': {
-      title: 'Download the Safarri Mobile App',
+      title: 'Download the Sarath Mobile App',
       body: '<p>Book outstation &amp; airport cabs in 30 seconds, track your chauffeur live on GPS, and access app-exclusive ₹250 off coupons on Android &amp; iOS.</p><p><strong>Rated 4.8 ★ across 25,000+ reviews on Google Play &amp; App Store.</strong></p>',
     },
     'blog': {
-      title: 'Safarri Travel Blog — Road Trips Across India',
+      title: 'Sarath Travel Blog — Road Trips Across India',
       body: '<p>Explore curated highway itineraries, hidden food stops, and weekend getaway guides across India:</p><ul><li><strong>Bangalore to Coorg &amp; Mysore</strong> — Best coffee estate stops &amp; ghat viewpoints</li><li><strong>Chennai to Pondicherry ECR</strong> — Coastal cafes, Mahabalipuram &amp; French Quarter</li><li><strong>Mumbai to Lonavala &amp; Mahabaleshwar</strong> — Monsoon waterfall drives</li><li><strong>Delhi to Jaipur &amp; Agra</strong> — Golden Triangle heritage road trip guide</li></ul>',
     },
   };
@@ -1383,7 +1383,7 @@
     });
   });
 
-  // Official Savaari Travel Blog Engine (Complete 70-Page / 699-Post Catalog + Exact WordPress Pagination)
+  // Official Sarath Travel Blog Engine (Complete 70-Page / 699-Post Catalog + Exact WordPress Pagination)
   const BLOG_POSTS = Array.isArray(window.SAVAARI_BLOG_CATALOG) && window.SAVAARI_BLOG_CATALOG.length
     ? window.SAVAARI_BLOG_CATALOG
     : [];
@@ -1405,13 +1405,13 @@
           <img src="${p.plainImg || '/assets/service-roundtrip.jpg'}" alt="${p.title}" loading="lazy" />
           <div class="svb-editorial-overlay">
             <div class="svb-editorial-top">
-              <span class="svb-ed-tag">${p.badge || 'SAVAARI FEATURE'}</span>
-              <span class="svb-ed-brand">SAVAARI</span>
+              <span class="svb-ed-tag">${p.badge || 'SARATH FEATURE'}</span>
+              <span class="svb-ed-brand">SARATH</span>
             </div>
             <div class="svb-editorial-headline">${p.title}</div>
           </div>
         </div>
-        <div class="svb-ed-foot">INDIA'S PREMIER CHAUFFEUR DRIVEN CABS · WWW.SAVAARI.COM</div>`;
+        <div class="svb-ed-foot">INDIA'S PREMIER CHAUFFEUR DRIVEN CABS · WWW.SARATH.IN</div>`;
     }
     if (bType !== 'infographic') {
       const imgUrl = p.plainImg || '/assets/service-roundtrip.jpg';
@@ -1423,7 +1423,7 @@
           <img src="${p.photoLeft || '/assets/service-roundtrip.jpg'}" alt="${p.fromShort || 'Origin'} Highway" class="svb-photo-left" loading="lazy" />
           <img src="${p.photoRight || '/assets/promo-chardham.jpg'}" alt="${p.toShort || 'Destination'} Landmark" class="svb-photo-right" loading="lazy" />
           <span class="svb-photo-divider"></span>
-          <span class="svb-mini-badge">SAVAARI</span>
+          <span class="svb-mini-badge">SARATH</span>
         </div>
         <div class="svb-route-ribbon">${p.routeBanner || `${(p.fromShort || 'CITY').toUpperCase()} TO ${(p.toShort || 'DESTINATION').toUpperCase()}`}</div>
         <div class="svb-metrics-strip">
@@ -1464,7 +1464,7 @@
           </div>
           <img src="/assets/car-sedan.jpg" alt="Sedan Cab" class="svb-promo-car" loading="lazy" />
         </div>
-        <div class="svb-url-bar">www.savaari.com</div>
+        <div class="svb-url-bar">www.sarath.in</div>
       </div>`;
   }
 
@@ -1502,7 +1502,7 @@
           <tr><td><strong>Primary Highway Route</strong></td><td>${p.highway}</td></tr>
           <tr><td><strong>Alternate Route</strong></td><td>${p.altHighway}</td></tr>
           <tr><td><strong>Best Time to Travel</strong></td><td>${p.bestTime}</td></tr>
-          <tr><td><strong>Approx. Savaari Cab Fare</strong></td><td>Starting from ${p.fare} (All-inclusive transparent billing)</td></tr>
+          <tr><td><strong>Approx. Sarath Cab Fare</strong></td><td>Starting from ${p.fare} (All-inclusive transparent billing)</td></tr>
           <tr><td><strong>Recommended Highway Pit Stops</strong></td><td>${p.pitStops}</td></tr>
         </tbody>
       </table>
@@ -1530,16 +1530,16 @@
         </ol>
       </div>
 
-      <h2 class="svb-art-h2">Why Travel from ${p.fromShort} to ${p.toShort} with Savaari?</h2>
+      <h2 class="svb-art-h2">Why Travel from ${p.fromShort} to ${p.toShort} with Sarath?</h2>
       <p class="svb-art-p">
-        When you book a chauffeur-driven Savaari AC cab from ${p.fromShort} to ${p.toShort}, you get complete doorstep pickup flexibility, sanitized Hatchbacks, Sedans, and Toyota Innova Crystas, zero surge pricing, and expert highway chauffeurs who know the cleanest food courts and scenic detours along ${p.highway}.
+        When you book a chauffeur-driven Sarath AC cab from ${p.fromShort} to ${p.toShort}, you get complete doorstep pickup flexibility, sanitized Hatchbacks, Sedans, and Toyota Innova Crystas, zero surge pricing, and expert highway chauffeurs who know the cleanest food courts and scenic detours along ${p.highway}.
       </p>
 
       <h2 class="svb-art-h2">Cab vs Train vs Flight Comparison</h2>
       <table class="svb-facts-table">
         <thead><tr><th>Mode</th><th>Door-to-Door Time</th><th>Flexibility &amp; Stops</th><th>Comfort for Families</th></tr></thead>
         <tbody>
-          <tr><td><strong>Savaari Chauffeur Cab</strong></td><td>${p.duration}</td><td>Unlimited custom stops &amp; detours</td><td>Private sanitized AC cab + luggage space</td></tr>
+          <tr><td><strong>Sarath Chauffeur Cab</strong></td><td>${p.duration}</td><td>Unlimited custom stops &amp; detours</td><td>Private sanitized AC cab + luggage space</td></tr>
           <tr><td><strong>Train</strong></td><td>Fixed schedule + station transfers</td><td>No pit stops</td><td>Subject to waitlist &amp; berth availability</td></tr>
           <tr><td><strong>Flight</strong></td><td>Airport check-in + cab transfers</td><td>Strict baggage caps</td><td>Higher last-minute fares</td></tr>
         </tbody>
@@ -1553,7 +1553,7 @@
         <span class="svb-tag-pill">India</span>
         <span class="svb-tag-pill">Road Trip Guide</span>
         <span class="svb-tag-pill">${p.fromShort} to ${p.toShort} Road Trip</span>
-        <span class="svb-tag-pill">Savaari Car Rentals</span>
+        <span class="svb-tag-pill">Sarath Car Rentals</span>
       </div>
     `;
 
@@ -1781,7 +1781,7 @@
     await fetch('/api/inquiries', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'App Download User', email: 'app@safarri.in', phone, topic: 'Mobile App Download Link', message: 'Requested Android/iOS app link' }),
+      body: JSON.stringify({ name: 'App Download User', email: 'app@sarath.in', phone, topic: 'Mobile App Download Link', message: 'Requested Android/iOS app link' }),
     });
     fb.style.color = '#86efac';
     fb.textContent = `App download link request logged for +91 ${phone}!`;
@@ -1834,7 +1834,7 @@
     await fetch('/api/inquiries', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'Callback Request', email: 'callback@safarri.in', phone, topic: '24x7 Travel Concierge Callback', message: 'Requested 2-minute callback from Travel Expert modal' }),
+      body: JSON.stringify({ name: 'Callback Request', email: 'callback@sarath.in', phone, topic: '24x7 Travel Concierge Callback', message: 'Requested 2-minute callback from Travel Expert modal' }),
     });
     msg.style.color = '#1cb24a';
     msg.textContent = `Callback scheduled for +91 ${phone}. Our travel specialist will call you in 2 minutes.`;
@@ -1858,7 +1858,7 @@
   document.querySelectorAll('[data-close-modal]').forEach((btn) => btn.addEventListener('click', closeAllModals));
   modalBackdrop.addEventListener('click', closeAllModals);
 
-  // Legacy lookup form guard (replaced by Savaari OTP login)
+  // Legacy lookup form guard (replaced by Sarath OTP login)
   document.getElementById('lookupBookingForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const q = document.getElementById('lookupQuery').value.trim();
@@ -1889,7 +1889,7 @@
   }).catch(() => {});
 
   // -------------------------------------------------------------------------
-  // SAVAARI MOBILE + OTP CUSTOMER AUTH & SUPER ADMIN CONTROLLER
+  // SARATH MOBILE + OTP CUSTOMER AUTH & SUPER ADMIN CONTROLLER
   // -------------------------------------------------------------------------
   let adminToken = sessionStorage.getItem('safarri_admin_token') || '';
   let customerToken = localStorage.getItem('safarri_customer_token') || '';
@@ -2007,7 +2007,7 @@
     }
     openLoginModal();
     if (customerToken && customerPhone) {
-      showLoginStep('account', 'My Safarri Account');
+      showLoginStep('account', 'My Sarath Account');
       loadCustomerAccountInModal();
     } else {
       showLoginStep('phone', 'Enter your mobile number to proceed');
@@ -3186,7 +3186,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'safarri-bookings.csv';
+    a.download = 'sarath-bookings.csv';
     a.click();
     URL.revokeObjectURL(url);
   });
@@ -3469,7 +3469,7 @@
     function getSavaariBotReply(raw) {
       const q = (raw || '').toLowerCase();
       if (/^(hi|hello|hey|vanakkam|namaste|good\s)/i.test(q)) {
-        return 'Hello! 🐾 Welcome to <strong>Savaari</strong>. I can help you with <strong>cab fares, One Way / Round Trip / Local / Airport bookings, Char Dham 2026 packages, cancellations</strong>, or <strong>24×7 helpline</strong>. What are you planning today?';
+        return 'Hello! 🐾 Welcome to <strong>Sarath</strong>. I can help you with <strong>cab fares, One Way / Round Trip / Local / Airport bookings, Char Dham 2026 packages, cancellations</strong>, or <strong>24×7 helpline</strong>. What are you planning today?';
       }
       if (q.includes('fare') || q.includes('price') || q.includes('rate') || q.includes('cost') || q.includes('km')) {
         return 'Our transparent fares start from:<br>• <strong>One Way / Outstation</strong>: from <strong>₹13.5/km</strong> (Hatchback/Sedan), SUVs from ₹17/km<br>• <strong>Local Hourly</strong>: 8 Hr / 80 Km &amp; 12 Hr / 120 Km packages<br>• <strong>Airport Transfers</strong>: Fixed upfront fares with live flight tracking<br>Enter your route in the yellow box above and click <strong>EXPLORE CABS</strong> for exact quotes!';
@@ -3484,7 +3484,7 @@
         return 'Booking takes under 60 seconds:<br>1. Choose <strong>ONE WAY, ROUND TRIP, LOCAL, or AIRPORT</strong><br>2. Enter pickup city, destination, date &amp; time<br>3. Click <strong>EXPLORE CABS</strong>, pick your car &amp; confirm via Razorpay or ₹0 advance!';
       }
       if (q.includes('airport') || q.includes('flight')) {
-        return '<strong>Savaari Airport Cabs</strong> offer 100% on-time terminal pickup &amp; drop across all major Indian airports with live flight tracking and zero waiting stress.';
+        return '<strong>Sarath Airport Cabs</strong> offer 100% on-time terminal pickup &amp; drop across all major Indian airports with live flight tracking and zero waiting stress.';
       }
       if (q.includes('local') || q.includes('hour') || q.includes('city')) {
         return '<strong>Local Hourly Cabs</strong> are available in flexible <strong>4 Hr / 40 Km, 8 Hr / 80 Km, and 12 Hr / 120 Km</strong> packages with a dedicated chauffeur for multiple city stops.';
@@ -3499,7 +3499,7 @@
         return 'Our <strong>24×7 Travel Desk</strong> is always ready for you! Call <a href="tel:9045450000"><strong>90 4545 0000</strong></a> anytime for custom itineraries or instant booking assistance.';
       }
       if (q.includes('thank') || q.includes('bye') || q.includes('ok')) {
-        return 'You\'re most welcome! 🐾 Have a safe and happy journey with <strong>Savaari</strong>. I\'m right here at the side whenever you need me!';
+        return 'You\'re most welcome! 🐾 Have a safe and happy journey with <strong>Sarath</strong>. I\'m right here at the side whenever you need me!';
       }
       return 'Great question! For instant quotes, enter your cities in the booking bar above, or call our 24×7 Travel Expert at <a href="tel:9045450000"><strong>90 4545 0000</strong></a>. You can also tap any quick topic below!';
     }
@@ -3511,7 +3511,7 @@
       if (launcherWrap) launcherWrap.style.display = 'none';
       if (!greeted) {
         greeted = true;
-        appendChatMsg('bot', 'Hi there! 🐾 I\'m your <strong>Savaari Cat Assistant</strong>. Ask me anything about <strong>cab fares, booking, Char Dham 2026, airport transfers, or cancellations</strong>!');
+        appendChatMsg('bot', 'Hi there! 🐾 I\'m your <strong>Sarath Cat Assistant</strong>. Ask me anything about <strong>cab fares, booking, Char Dham 2026, airport transfers, or cancellations</strong>!');
       }
       if (cbInput) setTimeout(() => cbInput.focus(), 120);
     }
@@ -3675,7 +3675,7 @@
     }
   }
 
-  // Auto-popup 24x7 Travel Expert Ad Poster once per session on scroll (matching Savaari.com)
+  // Auto-popup 24x7 Travel Expert Ad Poster once per session on scroll (matching Sarath.in)
   function initScrollExpertPopup() {
     if (sessionStorage.getItem('safarri_expert_shown')) return;
     const onScrollPopup = () => {

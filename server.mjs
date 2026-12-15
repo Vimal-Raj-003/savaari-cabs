@@ -50,8 +50,8 @@ loadEnvFile('C:\\Users\\CT\\Desktop\\automation\\ai_automation_portal\\.env');
 const PORT = Number(process.env.PORT || 3070);
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || '';
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
-const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || 'admin@savaari.in';
-const SUPER_ADMIN_PASS = process.env.SUPER_ADMIN_PASS || 'savaari@123';
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || 'sarath';
+const SUPER_ADMIN_PASS = process.env.SUPER_ADMIN_PASS || 'sarath@123';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
 // ---------------------------------------------------------------------------
@@ -210,10 +210,13 @@ try { db.exec('ALTER TABLE bookings ADD COLUMN driver_phone TEXT DEFAULT ""'); }
 try { db.exec('ALTER TABLE bookings ADD COLUMN cab_number TEXT DEFAULT ""'); } catch {}
 
 const DEFAULT_COUPONS = [
-  { code: 'SAFARRI200', type: 'flat', value: 200, min_fare: 1000, max_discount: 200, label: '₹200 OFF on Intercity Cabs' },
+  { code: 'SARATH200', type: 'flat', value: 200, min_fare: 1000, max_discount: 200, label: '₹200 OFF on Intercity Cabs' },
   { code: 'WELCOME150', type: 'flat', value: 150, min_fare: 800, max_discount: 150, label: '₹150 OFF Welcome Discount' },
   { code: 'FIRST10', type: 'percent', value: 10, min_fare: 900, max_discount: 500, label: '10% OFF up to ₹500' },
 ];
+
+db.prepare('INSERT OR IGNORE INTO coupons (code, type, value, min_fare, max_discount, label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+  .run('SARATH200', 'flat', 200, 1000, 200, '₹200 OFF on Intercity Cabs', new Date().toISOString());
 
 if (db.prepare('SELECT COUNT(*) AS c FROM coupons').get().c === 0) {
   const insC = db.prepare('INSERT OR IGNORE INTO coupons (code, type, value, min_fare, max_discount, label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -387,7 +390,7 @@ async function sendSmsOtpExternal(phone10, otp, countryCode = '+91') {
     const form = new URLSearchParams({
       To: `${countryCode}${phone10}`,
       From: cfg.from_number,
-      Body: `Your Safarri Cabs login OTP is ${otp}. Valid for 5 minutes.`,
+      Body: `Your Sarath Cabs login OTP is ${otp}. Valid for 5 minutes.`,
     }).toString();
     const auth = Buffer.from(`${cfg.extra_id}:${cfg.api_key}`).toString('base64');
     const res = await httpsJsonRequest({
@@ -820,7 +823,7 @@ const server = http.createServer(async (req, res) => {
       // GET /api/config
       if (req.method === 'GET' && pathname === '/api/config') {
         return sendJson(res, 200, {
-          brand: 'SAFARRI',
+          brand: 'SARATH',
           helpline: '90 4545 0000',
           razorpayConfigured: Boolean(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET),
           razorpayKeyId: RAZORPAY_KEY_ID || '',
@@ -852,7 +855,7 @@ const server = http.createServer(async (req, res) => {
           const waRes = await sendViaBaileysQueue({
             phone10: rawPhone,
             countryCode,
-            textBody: `🚕 *SAFARRI CABS — Login OTP*\n\nYour 6-digit verification OTP is: *${otp}*\n\nValid for 5 minutes. Do not share this code with anyone.`,
+            textBody: `🚕 *SARATH CABS — Login OTP*\n\nYour 6-digit verification OTP is: *${otp}*\n\nValid for 5 minutes. Do not share this code with anyone.`,
           });
           if (waRes.sent) {
             delivered = true;
@@ -958,8 +961,15 @@ const server = http.createServer(async (req, res) => {
         const email = sanitize(body.email || '', 120).toLowerCase();
         const password = String(body.password || '');
 
-        const okEmail = timingSafeEqualStr(email, SUPER_ADMIN_EMAIL.toLowerCase()) || timingSafeEqualStr(email, 'admin@savaari.in');
-        const okPass = timingSafeEqualStr(password, SUPER_ADMIN_PASS);
+        const okEmail =
+          timingSafeEqualStr(email, SUPER_ADMIN_EMAIL.toLowerCase()) ||
+          timingSafeEqualStr(email, 'sarath') ||
+          timingSafeEqualStr(email, 'admin@sarath.in') ||
+          timingSafeEqualStr(email, 'admin@sarath.com');
+        const normalizedPass = password.trim().replace(/\s+@/, '@');
+        const okPass =
+          timingSafeEqualStr(password, SUPER_ADMIN_PASS) ||
+          timingSafeEqualStr(normalizedPass, SUPER_ADMIN_PASS);
 
         if (!okEmail || !okPass) {
           strike.count += 1;
@@ -977,7 +987,7 @@ const server = http.createServer(async (req, res) => {
         logAudit('SUPER_ADMIN_LOGIN_OK', ip, { email: SUPER_ADMIN_EMAIL });
         return sendJson(res, 200, {
           token,
-          admin: { email: SUPER_ADMIN_EMAIL, role: 'SUPER_ADMIN', name: 'Super Admin' },
+          admin: { email: 'sarath', role: 'SUPER_ADMIN', name: 'Sarath Super Admin' },
         });
       }
 
@@ -1415,7 +1425,7 @@ const server = http.createServer(async (req, res) => {
         if (getBaileysState().status === 'CONNECTED') {
           void sendViaBaileysQueue({
             phone10: customerPhone,
-            textBody: `🚕 *SAFARRI CABS — Booking Confirmed!*\n\nBooking ID: *${bookingCode}*\nVehicle: ${chosen.name} (${fuelType})\nRoute: ${fromCity}${toCity ? ' → ' + toCity : ''}\nPickup: ${pickupDate} at ${pickupTime}\nTotal Fare: *₹${totalFare}*\nStatus: ${paymentStatus}\n\nThank you for riding with Safarri! Helpline: 90 4545 0000`,
+            textBody: `🚕 *SARATH CABS — Booking Confirmed!*\n\nBooking ID: *${bookingCode}*\nVehicle: ${chosen.name} (${fuelType})\nRoute: ${fromCity}${toCity ? ' → ' + toCity : ''}\nPickup: ${pickupDate} at ${pickupTime}\nTotal Fare: *₹${totalFare}*\nStatus: ${paymentStatus}\n\nThank you for riding with Sarath! Helpline: 90 4545 0000`,
           });
         }
 
