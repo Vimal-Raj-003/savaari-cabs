@@ -1785,16 +1785,16 @@
     </button>
   </div>
 
-  <!-- Interactive Savaari Cat Chatbot Drawer (Taxi Amber-Yellow + Charcoal + White Theme) -->
+  <!-- Compact Savaari Cat Chatbot with Input-Gripping Peeking Kitty -->
   <aside class="savaari-chatbot no-print" id="savaariChatbot" aria-label="Savaari Travel Assistant" hidden>
     <div class="cb-header">
       <div class="cb-header-left">
         <div class="cb-avatar">
-          <img src="/assets/savaari-cat-mascot.png" alt="Savaari Cat" style="width:100%;height:100%;object-fit:cover;" />
+          <img src="/assets/savaari-cat-avatar.png?v=1" alt="Savaari Assistant" />
         </div>
-        <div>
-          <strong>Savaari Cat Assistant</strong>
-          <small><span class="cb-online-dot"></span> Online · Instant Cab Help</small>
+        <div class="cb-title-wrap">
+          <strong>Savaari Assistant</strong>
+          <span class="cb-online-dot" title="Online"></span>
         </div>
       </div>
       <button type="button" class="cb-close-btn" id="closeChatbotBtn" aria-label="Close Chatbot">&times;</button>
@@ -1810,10 +1810,26 @@
       <button type="button" class="cb-chip" data-q="24x7 helpline contact number">24×7 Helpline</button>
     </div>
 
-    <form class="cb-input-row" id="cbForm" autocomplete="off">
-      <input type="text" id="cbInput" placeholder="Ask about fares, routes, airport, Char Dham..." required />
-      <button type="submit" class="cb-send-btn" aria-label="Send">➤</button>
-    </form>
+    <div class="cb-input-stage" id="cbInputStage">
+      <!-- Tiny Realistic Kitty Holding Input Border & Peeking Down as You Type! -->
+      <div class="cb-input-kitty" id="cbInputKitty" aria-hidden="true">
+        <div class="cb-kitty-head" id="cbKittyHead">
+          <img src="/assets/savaari-cat-mascot.png?v=4" alt="" class="cb-kitty-img" />
+          <span class="cat-eye-socket cat-eye-l"><span class="cat-pupil" id="cbTypePupilL"></span></span>
+          <span class="cat-eye-socket cat-eye-r"><span class="cat-pupil" id="cbTypePupilR"></span></span>
+        </div>
+      </div>
+      <!-- Little Furry Paws Gripping the Top Edge of the Input Box -->
+      <div class="cb-kitty-paws" id="cbKittyPaws" aria-hidden="true">
+        <span class="cb-paw"></span>
+        <span class="cb-paw"></span>
+      </div>
+
+      <form class="cb-input-row" id="cbForm" autocomplete="off">
+        <input type="text" id="cbInput" placeholder="Type your question..." required />
+        <button type="submit" class="cb-send-btn" aria-label="Send">➤</button>
+      </form>
+    </div>
   </aside>
 
   <!-- ===================================================================== -->

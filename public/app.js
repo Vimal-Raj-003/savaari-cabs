@@ -3560,12 +3560,57 @@
       });
     });
     if (cbForm && cbInput) {
+      const cbInputStage = document.getElementById('cbInputStage');
+      const cbKittyHead = document.getElementById('cbKittyHead');
+      const cbTypePupilL = document.getElementById('cbTypePupilL');
+      const cbTypePupilR = document.getElementById('cbTypePupilR');
+      let keyTimer = null;
+
+      function updateInputKittyGaze() {
+        if (!cbTypePupilL || !cbTypePupilR || !cbKittyHead) return;
+        const pos = typeof cbInput.selectionStart === 'number' ? cbInput.selectionStart : cbInput.value.length;
+        // Map typing position (0..28 chars) smoothly from left side of input box (-2.2px) across to right (+1.8px), looking DOWN (+2.1px) at typed letters
+        const ratio = Math.min(1, Math.max(0, pos / 28));
+        const tx = -2.2 + ratio * 4.0;
+        const ty = 2.1;
+        cbTypePupilL.style.transform = `translate(${tx.toFixed(2)}px, ${ty}px)`;
+        cbTypePupilR.style.transform = `translate(${tx.toFixed(2)}px, ${ty}px)`;
+        const tilt = -4 + ratio * 8;
+        cbKittyHead.style.setProperty('--cb-kitty-tilt', `${tilt.toFixed(1)}deg`);
+      }
+
+      cbInput.addEventListener('focus', () => {
+        cbInputStage?.classList.add('is-peeking');
+        updateInputKittyGaze();
+      });
+
+      cbInput.addEventListener('blur', () => {
+        if (!cbInput.value.trim()) {
+          cbInputStage?.classList.remove('is-peeking', 'is-keystroke');
+          if (cbTypePupilL && cbTypePupilR) {
+            cbTypePupilL.style.transform = 'translate(0px, 0.8px)';
+            cbTypePupilR.style.transform = 'translate(0px, 0.8px)';
+          }
+        }
+      });
+
+      cbInput.addEventListener('input', () => {
+        cbInputStage?.classList.add('is-peeking', 'is-keystroke');
+        updateInputKittyGaze();
+        clearTimeout(keyTimer);
+        keyTimer = setTimeout(() => cbInputStage?.classList.remove('is-keystroke'), 220);
+      });
+
+      cbInput.addEventListener('keyup', updateInputKittyGaze);
+      cbInput.addEventListener('click', updateInputKittyGaze);
+
       cbForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = cbInput.value.trim();
         if (!text) return;
         appendChatMsg('user', text);
         cbInput.value = '';
+        updateInputKittyGaze();
         setTimeout(() => appendChatMsg('bot', getSavaariBotReply(text)), 280);
       });
     }
