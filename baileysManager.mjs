@@ -1,14 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  DisconnectReason,
-  fetchLatestBaileysVersion,
-  makeWASocket,
-  useMultiFileAuthState,
-} from '../national-supermarket/node_modules/@whiskeysockets/baileys/lib/index.js';
-import pino from '../national-supermarket/node_modules/pino/pino.js';
-import QRCode from '../national-supermarket/node_modules/qrcode/lib/index.js';
+
+async function loadDep(pkgName, localFallbackRel) {
+  try {
+    return await import(pkgName);
+  } catch {
+    return await import(localFallbackRel);
+  }
+}
+
+const baileysMod = await loadDep('@whiskeysockets/baileys', '../national-supermarket/node_modules/@whiskeysockets/baileys/lib/index.js');
+const { DisconnectReason, fetchLatestBaileysVersion, makeWASocket, useMultiFileAuthState } = baileysMod;
+const pinoMod = await loadDep('pino', '../national-supermarket/node_modules/pino/pino.js');
+const pino = pinoMod.default || pinoMod;
+const qrMod = await loadDep('qrcode', '../national-supermarket/node_modules/qrcode/lib/index.js');
+const QRCode = qrMod.default || qrMod;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUTH_DIR = path.resolve(__dirname, 'data', 'wa-baileys-auth');

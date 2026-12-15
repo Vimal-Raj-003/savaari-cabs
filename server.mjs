@@ -1532,7 +1532,8 @@ const server = http.createServer(async (req, res) => {
   return fs.createReadStream(indexHtml).pipe(res);
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Safarri Cabs server running at http://127.0.0.1:${PORT}`);
+const HOST = process.env.HOST || '0.0.0.0';
+server.listen(PORT, HOST, () => {
+  console.log(`Savaari Cabs server running at http://${HOST}:${PORT}`);
   initBaileysIfPreviouslyLinked();
 });
