@@ -3489,7 +3489,7 @@ body.solid-header .sv-header {
 }
 
 .cb-quick-chips {
-  padding: 6px 10px 16px;
+  padding: 6px 10px;
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -3516,78 +3516,10 @@ body.solid-header .sv-header {
   color: #1c1f24;
 }
 
-/* Input Stage with Gripping Peeking Kitty Watching Your Typing */
-.cb-input-stage {
-  position: relative;
-  background: #ffffff;
-  padding-top: 4px;
-}
-
-.cb-input-kitty {
-  position: absolute;
-  right: 54px;
-  top: -22px;
-  width: 38px;
-  height: 36px;
-  overflow: hidden;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.cb-kitty-head {
-  position: relative;
-  width: 38px;
-  height: 42px;
-  transform: translateY(11px) rotate(-3deg);
-  transform-origin: 55% 90%;
-  transition: transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.cb-input-stage.is-peeking .cb-kitty-head {
-  transform: translateY(2px) rotate(var(--cb-kitty-tilt, -1deg));
-}
-
-.cb-input-stage.is-keystroke .cb-kitty-head {
-  transform: translateY(0px) rotate(var(--cb-kitty-tilt, 1deg)) scale(1.03);
-}
-
-.cb-kitty-img {
-  width: 38px;
-  height: 42px;
-  object-fit: contain;
-  display: block;
-}
-
-/* Two Little Furry Black Paws Gripping Over the Input Box Top Edge */
-.cb-kitty-paws {
-  position: absolute;
-  right: 57px;
-  top: 7px;
-  width: 30px;
-  display: flex;
-  justify-content: space-between;
-  z-index: 4;
-  pointer-events: none;
-  opacity: 0.95;
-  transition: transform 0.2s ease;
-}
-
-.cb-paw {
-  width: 9px;
-  height: 6px;
-  background: radial-gradient(circle at 50% 35%, #2c2e33 0%, #111215 80%);
-  border-radius: 5px 5px 4px 4px;
-  box-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.28);
-  border-bottom: 1px solid #3f3a36;
-}
-
-.cb-input-stage.is-peeking .cb-kitty-paws {
-  transform: translateY(-1px);
-}
-
 .cb-input-row {
   position: relative;
   z-index: 2;
+  border-top: 1px solid #f1f3f5;
   display: flex;
   gap: 6px;
   padding: 6px 10px 9px;
