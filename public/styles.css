@@ -4417,11 +4417,11 @@ body.solid-header .sv-header {
   gap: 22px;
 }
 
-/* About Savaari Car Rentals Section (Placed Directly Above Main Website Footer) */
+/* About Savaari Car Rentals (Clean Borderless Text Directly on Canvas Above Footer — No White Bar Box) */
 .svb-about-footer-band {
-  background: #ffffff;
-  border-top: 1px solid #e5e7eb;
-  padding: 28px 0 32px;
+  background: transparent;
+  border-top: none;
+  padding: 6px 0 26px;
 }
 
 .svb-about-footer-inner {
