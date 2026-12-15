@@ -1,0 +1,14 @@
+{
+  "name": "safarri-cabs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Safarri Cabs — India's Largest Intercity & Local Cab Booking Platform (Savaari-style full-stack web app with SQLite & Razorpay)",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

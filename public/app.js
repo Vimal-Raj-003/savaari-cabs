@@ -1,0 +1,3078 @@
+/* ========================================================================= */
+/* SAFARRI CABS — INTERACTIVE FRONTEND ENGINE                                */
+/* ========================================================================= */
+(() => {
+  const POPULAR_CITIES = [
+    'Chennai, Tamil Nadu',
+    'Tiruvannamalai, Tamil Nadu',
+    'Bangalore, Karnataka',
+    'New Delhi, Delhi',
+    'Mumbai, Maharashtra',
+    'Hyderabad, Telangana',
+    'Pune, Maharashtra',
+    'Mysore, Karnataka',
+    'Coimbatore, Tamil Nadu',
+    'Pondicherry, Puducherry',
+    'Madurai, Tamil Nadu',
+    'Trichy, Tamil Nadu',
+    'Salem, Tamil Nadu',
+    'Vellore, Tamil Nadu',
+    'Kanchipuram, Tamil Nadu',
+    'Kodaikanal, Tamil Nadu',
+    'Ooty, Tamil Nadu',
+    'Rameswaram, Tamil Nadu',
+    'Kanyakumari, Tamil Nadu',
+    'Thanjavur, Tamil Nadu',
+    'Kumbakonam, Tamil Nadu',
+    'Tirunelveli, Tamil Nadu',
+    'Erode, Tamil Nadu',
+    'Yercaud, Tamil Nadu',
+    'Hosur, Tamil Nadu',
+    'Coorg, Karnataka',
+    'Chikmagalur, Karnataka',
+    'Mangalore, Karnataka',
+    'Kochi, Kerala',
+    'Munnar, Kerala',
+    'Wayanad, Kerala',
+    'Alleppey, Kerala',
+    'Trivandrum, Kerala',
+    'Tirupati, Andhra Pradesh',
+    'Vijayawada, Andhra Pradesh',
+    'Visakhapatnam, Andhra Pradesh',
+    'Ahmedabad, Gujarat',
+    'Vadodara, Gujarat',
+    'Surat, Gujarat',
+    'Chandigarh, Punjab',
+    'Kolkata, West Bengal',
+    'Goa',
+    'Jaipur, Rajasthan',
+    'Udaipur, Rajasthan',
+    'Agra, Uttar Pradesh',
+    'Varanasi, Uttar Pradesh',
+    'Dehradun, Uttarakhand',
+    'Haridwar, Uttarakhand',
+    'Rishikesh, Uttarakhand',
+    'Shimla, Himachal Pradesh',
+    'Manali, Himachal Pradesh',
+    'Lonavala, Maharashtra',
+    'Nashik, Maharashtra',
+    'Shirdi, Maharashtra',
+  ];
+
+  function getRecentCities() {
+    try {
+      const arr = JSON.parse(localStorage.getItem('safarri_recent_cities') || '[]');
+      return Array.isArray(arr) && arr.length ? arr : ['Chennai, Tamil Nadu', 'Tiruvannamalai, Tamil Nadu'];
+    } catch {
+      return ['Chennai, Tamil Nadu'];
+    }
+  }
+
+  function saveRecentCity(city) {
+    const clean = String(city || '').trim();
+    if (!clean) return;
+    const prev = getRecentCities().filter((c) => c.toLowerCase() !== clean.toLowerCase());
+    localStorage.setItem('safarri_recent_cities', JSON.stringify([clean, ...prev].slice(0, 4)));
+  }
+
+  const AIRPORTS = [
+    'Kempegowda International Airport (BLR), Bangalore',
+    'Chennai International Airport (MAA), Chennai',
+    'Indira Gandhi International Airport (DEL), New Delhi',
+    'Chhatrapati Shivaji Maharaj International Airport (BOM), Mumbai',
+    'Rajiv Gandhi International Airport (HYD), Hyderabad',
+    'Cochin International Airport (COK), Kochi',
+    'Sardar Vallabhbhai Patel International Airport (AMD), Ahmedabad',
+    'Goa International Airport (GOI), Dabolim',
+  ];
+
+  const TIME_SLOTS = [];
+  for (let h = 0; h < 24; h++) {
+    for (const m of [0, 30]) {
+      const hour12 = h % 12 === 0 ? 12 : h % 12;
+      const ampm = h < 12 ? 'AM' : 'PM';
+      const minStr = m === 0 ? '00' : '30';
+      TIME_SLOTS.push(`${hour12}:${minStr} ${ampm}`);
+    }
+  }
+
+  const LOCAL_PACKAGES = [
+    '2 hrs | 20 km',
+    '4 hrs | 40 km',
+    '6 hrs | 60 km',
+    '8 hrs | 80 km',
+    '10 hrs | 100 km',
+    '12 hrs | 120 km',
+  ];
+
+  const tomorrowIso = (() => {
+    const d = new Date(Date.now() + 86_400_000);
+    return d.toISOString().slice(0, 10);
+  })();
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const state = {
+    tripType: 'oneWay',
+    fromCity: '',
+    toCity: '',
+    stopCity: '',
+    hasStop: false,
+    pickupDate: tomorrowIso,
+    returnDate: tomorrowIso,
+    pickupTime: '7:00 AM',
+    localPackage: '8 hrs | 80 km',
+    airportDirection: 'drop', // 'drop' | 'pickup'
+    airportName: 'Kempegowda International Airport (BLR), Bangalore',
+    pickupAddress: 'Indiranagar, Bangalore',
+    quotes: [],
+    selectedCar: null,
+    selectedFuel: 'CNG',
+    luggageCarrier: false,
+    paymentTier: 'PART_PAY', // 'BOOK_ZERO' | 'PART_PAY' | 'FULL_PAY'
+    extraAddonsTotal: 0,
+    appliedCoupon: '',
+    couponDiscount: 0,
+    razorpayKeyId: '',
+  };
+
+  // DOM refs
+  const views = document.querySelectorAll('.page-view');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const fieldsRow = document.getElementById('bookingFieldsRow');
+  const searchForm = document.getElementById('cabSearchForm');
+  const searchError = document.getElementById('searchFormError');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const detailModal = document.getElementById('detailModal');
+  const detailModalBody = document.getElementById('detailModalBody');
+  const expertModal = document.getElementById('expertModal');
+  const loginModal = document.getElementById('loginModal');
+
+  // -------------------------------------------------------------------------
+  // Helpers
+  // -------------------------------------------------------------------------
+  function formatDateDisplay(iso) {
+    if (!iso || !iso.includes('-')) return iso || '';
+    const [y, m, d] = iso.split('-');
+    return `${d}-${m}-${y}`;
+  }
+
+  function formatINR(num) {
+    return '₹' + Number(num || 0).toLocaleString('en-IN');
+  }
+
+  function tripTypeLabel(t) {
+    return {
+      oneWay: 'One way',
+      roundTrip: 'Round trip',
+      local: 'Local rental',
+      airport: 'Airport transfer',
+    }[t] || 'One way';
+  }
+
+  function switchView(viewId) {
+    views.forEach((v) => v.classList.remove('active'));
+    const target = document.getElementById(`view-${viewId}`);
+    if (target) target.classList.add('active');
+
+    document.body.classList.toggle('solid-header', viewId !== 'home');
+
+    navLinks.forEach((a) => {
+      a.classList.toggle('active', a.dataset.nav === viewId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // -------------------------------------------------------------------------
+  // Mobile Drawer
+  // -------------------------------------------------------------------------
+  const drawer = document.getElementById('mobileDrawer');
+  const drawerBackdrop = document.getElementById('mobileDrawerBackdrop');
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    drawerBackdrop.classList.remove('open');
+  }
+  document.getElementById('mobileMenuToggle').addEventListener('click', () => {
+    drawer.classList.add('open');
+    drawerBackdrop.classList.add('open');
+  });
+  document.getElementById('mobileDrawerClose').addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', closeDrawer);
+
+  // -------------------------------------------------------------------------
+  // Navigation & Presets
+  // -------------------------------------------------------------------------
+  document.querySelectorAll('[data-nav]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeDrawer();
+      switchView(el.dataset.nav);
+    });
+  });
+
+  document.querySelectorAll('[data-preset]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setTripTab(el.dataset.preset);
+      switchView('home');
+      document.getElementById('bookingWidget').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  document.querySelectorAll('[data-quick-city]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.fromCity = el.dataset.quickCity;
+      setTripTab('oneWay');
+      switchView('home');
+      document.getElementById('bookingWidget').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  document.querySelectorAll('[data-quick-airport]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const city = el.dataset.quickAirport.split(',')[0];
+      const match = AIRPORTS.find((a) => a.toLowerCase().includes(city.toLowerCase()));
+      if (match) state.airportName = match;
+      state.pickupAddress = city;
+      setTripTab('airport');
+      switchView('home');
+      document.getElementById('bookingWidget').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Booking Widget Dynamic Rendering (ONE WAY / ROUND TRIP / LOCAL / AIRPORT)
+  // -------------------------------------------------------------------------
+  function timeSelectHtml(selected) {
+    return TIME_SLOTS.map((t) => `<option value="${t}" ${t === selected ? 'selected' : ''}>${t}</option>`).join('');
+  }
+
+  function renderCityDropdown(items, targetInputId) {
+    const recents = targetInputId === 'airportInput' ? [] : getRecentCities();
+    return `
+      <div class="city-dropdown" data-dropdown-for="${targetInputId}">
+        ${recents.length ? `
+          <div class="city-dropdown-head">RECENT SEARCHES <span>—</span></div>
+          ${recents.map((c) => `<div class="city-option city-option-recent" data-pick="${c}">🕒 ${c}</div>`).join('')}
+        ` : ''}
+        <div class="city-dropdown-head">${targetInputId === 'airportInput' ? 'POPULAR AIRPORTS' : 'POPULAR CITIES'} <span>—</span></div>
+        ${items.map((c) => `<div class="city-option" data-pick="${c}">📍 ${c}</div>`).join('')}
+      </div>
+    `;
+  }
+
+  function formatFriendlyDate(iso) {
+    if (!iso) return 'Select Date';
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const mons = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${days[dt.getDay()]}, ${String(d).padStart(2, '0')} ${mons[m - 1]}`;
+  }
+
+  function renderDateFieldHtml(id, label, isoVal) {
+    return `
+      <div class="bf-col bf-col-sm">
+        <label class="bf-label" for="${id}_input">${label}</label>
+        <div class="bf-input-wrap">
+          <input id="${id}_input" class="bf-input" type="text" value="${formatDateDisplay(isoVal)}" placeholder="dd-mm-yyyy" data-open-cal="${id}" />
+          <button type="button" class="bf-icon" style="background:none;border:none;cursor:pointer;pointer-events:auto;" data-open-cal="${id}" aria-label="Open Calendar">📅</button>
+        </div>
+        <div class="picker-popover" id="${id}_popover"></div>
+      </div>
+    `;
+  }
+
+  function renderTimeFieldHtml() {
+    return `
+      <div class="bf-col bf-col-sm">
+        <label class="bf-label" for="pickupTime_input">PICK UP TIME</label>
+        <div class="bf-input-wrap">
+          <input id="pickupTime_input" class="bf-input" type="text" value="${state.pickupTime}" placeholder="e.g. 7:15 AM" data-open-time="pickupTime" />
+          <button type="button" class="bf-icon" style="background:none;border:none;cursor:pointer;pointer-events:auto;" data-open-time="pickupTime" aria-label="Open Time Picker">🕒</button>
+        </div>
+        <div class="picker-popover time-popover" id="pickupTime_popover"></div>
+      </div>
+    `;
+  }
+
+  function buildCalendarPopover(fieldId, stateKey, minIso) {
+    const pop = document.getElementById(`${fieldId}_popover`);
+    if (!pop) return;
+    const currentIso = state[stateKey] || tomorrowIso;
+    const [cy, cm] = currentIso.split('-').map(Number);
+    let viewYear = cy;
+    let viewMonth = cm - 1;
+
+    function draw() {
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += '<span></span>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const disabled = iso < minIso;
+        const isSel = iso === state[stateKey];
+        const isToday = iso === todayIso;
+        cells += `<button type="button" class="cal-day ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}" data-pick-date="${iso}" ${disabled ? 'disabled' : ''}>${d}</button>`;
+      }
+
+      pop.innerHTML = `
+        <div class="cal-quick-row">
+          <button type="button" class="cal-quick-btn" data-quick-day="0">Today</button>
+          <button type="button" class="cal-quick-btn" data-quick-day="1">Tomorrow</button>
+          <button type="button" class="cal-quick-btn" data-quick-day="2">In 2 Days</button>
+        </div>
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn" data-cal-nav="-1">‹</button>
+          <strong>${monthNames[viewMonth]} ${viewYear}</strong>
+          <button type="button" class="cal-nav-btn" data-cal-nav="1">›</button>
+        </div>
+        <div class="cal-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+        <div class="cal-days-grid">${cells}</div>
+      `;
+
+      pop.querySelectorAll('[data-cal-nav]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          viewMonth += Number(b.dataset.calNav);
+          if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+          if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+          draw();
+        });
+      });
+
+      const pickIso = (iso) => {
+        if (iso < minIso) return;
+        state[stateKey] = iso;
+        if (stateKey === 'pickupDate' && state.returnDate < iso) state.returnDate = iso;
+        const inp = document.getElementById(`${fieldId}_input`);
+        if (inp) inp.value = formatDateDisplay(iso);
+        const retInp = document.getElementById('returnDateInput_input');
+        if (retInp) retInp.value = formatDateDisplay(state.returnDate);
+        pop.classList.remove('open');
+      };
+
+      pop.querySelectorAll('[data-pick-date]').forEach((b) => {
+        b.addEventListener('click', (e) => { e.stopPropagation(); pickIso(b.dataset.pickDate); });
+      });
+      pop.querySelectorAll('[data-quick-day]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dt = new Date(Date.now() + Number(b.dataset.quickDay) * 86_400_000);
+          pickIso(dt.toISOString().slice(0, 10));
+        });
+      });
+    }
+    draw();
+  }
+
+  function buildTimePopover() {
+    const pop = document.getElementById('pickupTime_popover');
+    if (!pop) return;
+    const PERIODS = {
+      morning: ['5:00 AM', '5:30 AM', '6:00 AM', '6:30 AM', '7:00 AM', '7:30 AM', '8:00 AM', '8:30 AM', '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM'],
+      afternoon: ['12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM'],
+      evening: ['5:00 PM', '5:30 PM', '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM'],
+      night: ['9:00 PM', '9:30 PM', '10:00 PM', '10:30 PM', '11:00 PM', '11:30 PM', '12:00 AM', '1:00 AM', '2:00 AM', '3:00 AM', '4:00 AM'],
+    };
+    let activePeriod = 'morning';
+    if (PERIODS.afternoon.includes(state.pickupTime)) activePeriod = 'afternoon';
+    else if (PERIODS.evening.includes(state.pickupTime)) activePeriod = 'evening';
+    else if (PERIODS.night.includes(state.pickupTime)) activePeriod = 'night';
+
+    function draw() {
+      pop.innerHTML = `
+        <div class="time-period-tabs">
+          <button type="button" class="time-period-btn ${activePeriod === 'morning' ? 'active' : ''}" data-tp="morning">🌅 Morn</button>
+          <button type="button" class="time-period-btn ${activePeriod === 'afternoon' ? 'active' : ''}" data-tp="afternoon">☀️ Aftn</button>
+          <button type="button" class="time-period-btn ${activePeriod === 'evening' ? 'active' : ''}" data-tp="evening">🌇 Eve</button>
+          <button type="button" class="time-period-btn ${activePeriod === 'night' ? 'active' : ''}" data-tp="night">🌙 Night</button>
+        </div>
+        <div class="time-chips-grid">
+          ${PERIODS[activePeriod].map((t) => `<button type="button" class="time-chip ${t === state.pickupTime ? 'selected' : ''}" data-pick-time="${t}">${t}</button>`).join('')}
+        </div>
+      `;
+      pop.querySelectorAll('[data-tp]').forEach((b) => {
+        b.addEventListener('click', (e) => { e.stopPropagation(); activePeriod = b.dataset.tp; draw(); });
+      });
+      pop.querySelectorAll('[data-pick-time]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.pickupTime = b.dataset.pickTime;
+          const inp = document.getElementById('pickupTime_input');
+          if (inp) inp.value = state.pickupTime;
+          pop.classList.remove('open');
+        });
+      });
+    }
+    draw();
+  }
+
+  function renderBookingFields() {
+    searchError.hidden = true;
+    const t = state.tripType;
+
+    if (t === 'oneWay' || t === 'roundTrip') {
+      fieldsRow.innerHTML = `
+        <div class="bf-col">
+          <label class="bf-label" for="pickupInput">FROM</label>
+          <div class="bf-input-wrap">
+            <input id="pickupInput" class="bf-input" type="text" placeholder="Enter Pickup Location" value="${state.fromCity}" />
+            <span class="bf-icon">🔍</span>
+          </div>
+          ${renderCityDropdown(POPULAR_CITIES, 'pickupInput')}
+        </div>
+
+        <button type="button" class="swap-btn" id="swapCitiesBtn" title="Swap From and To">⇄</button>
+
+        ${t === 'roundTrip' && state.hasStop ? `
+        <div class="bf-col">
+          <label class="bf-label" for="stopInput">STOP 1</label>
+          <div class="bf-input-wrap">
+            <input id="stopInput" class="bf-input" type="text" placeholder="Enter Stop Location" value="${state.stopCity}" />
+            <button type="button" class="bf-icon" id="btnRemoveStop" style="background:none;border:none;cursor:pointer;pointer-events:auto;font-weight:800;" title="Remove Stop">−</button>
+          </div>
+          ${renderCityDropdown(POPULAR_CITIES, 'stopInput')}
+        </div>` : ''}
+
+        <div class="bf-col">
+          <label class="bf-label" for="dropInput">TO</label>
+          <div class="bf-input-wrap">
+            <input id="dropInput" class="bf-input" type="text" placeholder="Enter Drop Location" value="${state.toCity}" />
+            <button type="button" class="bf-icon" id="btnAddStop" style="background:none;border:none;cursor:pointer;pointer-events:auto;font-size:17px;font-weight:800;" title="Add Stop / Multi-City">⊕</button>
+          </div>
+          ${renderCityDropdown(POPULAR_CITIES, 'dropInput')}
+        </div>
+
+        ${renderDateFieldHtml('pickupDateInput', 'PICK UP DATE', state.pickupDate)}
+        ${t === 'roundTrip' ? renderDateFieldHtml('returnDateInput', 'RETURN DATE', state.returnDate) : ''}
+        ${renderTimeFieldHtml()}
+      `;
+    } else if (t === 'local') {
+      fieldsRow.innerHTML = `
+        <div class="bf-col">
+          <label class="bf-label" for="pickupInput">CITY</label>
+          <div class="bf-input-wrap">
+            <input id="pickupInput" class="bf-input" type="text" placeholder="Enter Pickup City" value="${state.fromCity}" />
+            <span class="bf-icon">🔍</span>
+          </div>
+          ${renderCityDropdown(POPULAR_CITIES, 'pickupInput')}
+        </div>
+
+        <div class="bf-col">
+          <label class="bf-label" for="localPackageSelect">SELECT PACKAGE</label>
+          <div class="bf-input-wrap">
+            <select id="localPackageSelect" class="bf-select">
+              ${LOCAL_PACKAGES.map((p) => `<option value="${p}" ${p === state.localPackage ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        ${renderDateFieldHtml('pickupDateInput', 'PICK UP DATE', state.pickupDate)}
+        ${renderTimeFieldHtml()}
+      `;
+    } else if (t === 'airport') {
+      const isDrop = state.airportDirection === 'drop';
+      fieldsRow.innerHTML = `
+        <div class="bf-col bf-col-sm">
+          <label class="bf-label" for="airportDirSelect">TRIP</label>
+          <div class="bf-input-wrap">
+            <select id="airportDirSelect" class="bf-select">
+              <option value="drop" ${isDrop ? 'selected' : ''}>Drop to Airport</option>
+              <option value="pickup" ${!isDrop ? 'selected' : ''}>Pickup from Airport</option>
+            </select>
+          </div>
+        </div>
+
+        ${isDrop ? `
+        <div class="bf-col">
+          <label class="bf-label" for="pickupInput">PICKUP ADDRESS</label>
+          <div class="bf-input-wrap">
+            <input id="pickupInput" class="bf-input" type="text" placeholder="Enter Pickup Location" value="${state.pickupAddress}" />
+          </div>
+        </div>
+        <div class="bf-col">
+          <label class="bf-label" for="airportInput">DROP AIRPORT</label>
+          <div class="bf-input-wrap">
+            <input id="airportInput" class="bf-input" type="text" placeholder="Start typing airport name" value="${state.airportName}" />
+          </div>
+          ${renderCityDropdown(AIRPORTS, 'airportInput')}
+        </div>
+        ` : `
+        <div class="bf-col">
+          <label class="bf-label" for="airportInput">PICKUP AIRPORT</label>
+          <div class="bf-input-wrap">
+            <input id="airportInput" class="bf-input" type="text" placeholder="Start typing airport name" value="${state.airportName}" />
+          </div>
+          ${renderCityDropdown(AIRPORTS, 'airportInput')}
+        </div>
+        <div class="bf-col">
+          <label class="bf-label" for="pickupInput">DROP ADDRESS</label>
+          <div class="bf-input-wrap">
+            <input id="pickupInput" class="bf-input" type="text" placeholder="Enter Drop Location" value="${state.pickupAddress}" />
+          </div>
+        </div>
+        `}
+
+        ${renderDateFieldHtml('pickupDateInput', 'PICK UP DATE', state.pickupDate)}
+        ${renderTimeFieldHtml()}
+      `;
+    }
+
+    wireDynamicFieldEvents();
+  }
+
+  function wireDynamicFieldEvents() {
+    const bindDropdown = (inputId, stateKey) => {
+      const input = document.getElementById(inputId);
+      const dd = fieldsRow.querySelector(`[data-dropdown-for="${inputId}"]`);
+      if (!input || !dd) return;
+
+      input.addEventListener('focus', () => {
+        document.querySelectorAll('.city-dropdown').forEach((d) => d.classList.remove('open'));
+        dd.classList.add('open');
+      });
+
+      input.addEventListener('input', () => {
+        state[stateKey] = input.value;
+        const q = input.value.toLowerCase();
+        dd.querySelectorAll('.city-option').forEach((opt) => {
+          opt.style.display = opt.dataset.pick.toLowerCase().includes(q) ? 'flex' : 'none';
+        });
+        dd.classList.add('open');
+      });
+
+      dd.querySelectorAll('.city-option').forEach((opt) => {
+        opt.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          input.value = opt.dataset.pick;
+          state[stateKey] = opt.dataset.pick;
+          if (inputId !== 'airportInput') saveRecentCity(opt.dataset.pick);
+          dd.classList.remove('open');
+        });
+      });
+    };
+
+    if (state.tripType === 'airport') {
+      bindDropdown('airportInput', 'airportName');
+      const addrInput = document.getElementById('pickupInput');
+      if (addrInput) addrInput.addEventListener('input', () => (state.pickupAddress = addrInput.value));
+      const dirSelect = document.getElementById('airportDirSelect');
+      if (dirSelect) {
+        dirSelect.addEventListener('change', () => {
+          state.airportDirection = dirSelect.value;
+          renderBookingFields();
+        });
+      }
+    } else {
+      bindDropdown('pickupInput', 'fromCity');
+      bindDropdown('stopInput', 'stopCity');
+      bindDropdown('dropInput', 'toCity');
+    }
+
+    document.getElementById('btnAddStop')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (state.tripType === 'oneWay') {
+        setTripTab('roundTrip');
+      } else {
+        state.hasStop = true;
+        renderBookingFields();
+      }
+    });
+
+    document.getElementById('btnRemoveStop')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.hasStop = false;
+      state.stopCity = '';
+      renderBookingFields();
+    });
+
+    const swapBtn = document.getElementById('swapCitiesBtn');
+    if (swapBtn) {
+      swapBtn.addEventListener('click', () => {
+        const tmp = state.fromCity;
+        state.fromCity = state.toCity;
+        state.toCity = tmp;
+        renderBookingFields();
+      });
+    }
+
+    const pkgSel = document.getElementById('localPackageSelect');
+    if (pkgSel) pkgSel.addEventListener('change', () => (state.localPackage = pkgSel.value));
+
+    // Allow direct typing in Date & Time inputs as well as clicking the smooth popovers
+    const parseTypedDate = (raw, key) => {
+      const m = String(raw || '').trim().match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) {
+        const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        if (!Number.isNaN(new Date(iso).getTime())) state[key] = iso;
+      } else if (/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
+        state[key] = raw.trim();
+      }
+    };
+    document.getElementById('pickupDateInput_input')?.addEventListener('input', (e) => parseTypedDate(e.target.value, 'pickupDate'));
+    document.getElementById('returnDateInput_input')?.addEventListener('input', (e) => parseTypedDate(e.target.value, 'returnDate'));
+    document.getElementById('pickupTime_input')?.addEventListener('input', (e) => {
+      if (e.target.value.trim()) state.pickupTime = e.target.value.trim();
+    });
+
+    // Wire Custom Smooth Calendar & Visual Time Popovers
+    fieldsRow.querySelectorAll('[data-open-cal]').forEach((el) => {
+      const openCal = (e) => {
+        e.stopPropagation();
+        const id = el.dataset.openCal;
+        const pop = document.getElementById(`${id}_popover`);
+        const isInput = el.tagName === 'INPUT';
+        const wasOpen = pop.classList.contains('open');
+        document.querySelectorAll('.city-dropdown, .picker-popover').forEach((p) => p.classList.remove('open'));
+        if (isInput || !wasOpen) {
+          buildCalendarPopover(id, id === 'returnDateInput' ? 'returnDate' : 'pickupDate', id === 'returnDateInput' ? state.pickupDate : todayIso);
+          pop.classList.add('open');
+        }
+      };
+      el.addEventListener(el.tagName === 'INPUT' ? 'focus' : 'click', openCal);
+    });
+
+    fieldsRow.querySelectorAll('[data-open-time]').forEach((el) => {
+      const openTime = (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('pickupTime_popover');
+        const isInput = el.tagName === 'INPUT';
+        const wasOpen = pop.classList.contains('open');
+        document.querySelectorAll('.city-dropdown, .picker-popover').forEach((p) => p.classList.remove('open'));
+        if (isInput || !wasOpen) {
+          buildTimePopover();
+          pop.classList.add('open');
+        }
+      };
+      el.addEventListener(el.tagName === 'INPUT' ? 'focus' : 'click', openTime);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.bf-col')) {
+      document.querySelectorAll('.city-dropdown, .picker-popover').forEach((d) => d.classList.remove('open'));
+    }
+  });
+
+  const PLAN_HEADLINES = {
+    oneWay: '<span class="text-yellow">ONE WAY</span> CABS<br/>FROM JUST ₹13.5/KM',
+    roundTrip: '<span class="text-yellow">ROUND TRIP</span> CABS<br/>EXPLORE INDIA BY ROAD',
+    local: '<span class="text-yellow">LOCAL</span> RENTALS<br/>CAB AT YOUR DISPOSAL',
+    airport: '<span class="text-yellow">AIRPORT</span> TAXI<br/>ON-TIME TRANSFERS',
+  };
+
+  const HERO_TAB_CONTENT = {
+    oneWay: {
+      hasScene: false,
+      eyebrow: "INDIA'S MOST TRUSTED CAB SERVICE",
+      titleHtml: 'CELEBRATING <span class="text-yellow">20 YEARS</span><br/>OF SAVAARI',
+      cuteLine: '',
+      metricsHtml: '<span><strong>2,000+</strong> Cities</span><span class="hm-dot">•</span><span><strong>15 Lakh+</strong> Routes</span><span class="hm-dot">•</span><span><strong>5M+</strong> Happy Travellers</span>',
+    },
+    roundTrip: {
+      hasScene: true,
+      eyebrow: 'OUTSTATION ROUND TRIPS',
+      titleHtml: 'ADVENTURE AWAITS<br/><span class="text-yellow">RIDE TOGETHER</span>',
+      cuteLine: 'Zero rush, endless memories — travel together in comfort.',
+      metricsHtml: '<span><strong>Spacious</strong> SUVs &amp; Tempo</span><span class="hm-dot">•</span><span><strong>Multi-City</strong> Stops</span><span class="hm-dot">•</span><span><strong>Transparent</strong> Billing</span>',
+    },
+    local: {
+      hasScene: false,
+      eyebrow: 'LOCAL HOURLY CABS',
+      titleHtml: 'ANYWHERE IN<br/><span class="text-yellow">YOUR CITY</span>',
+      cuteLine: 'Name any spot in town — your Savaari arrives right there.',
+      metricsHtml: '<span><strong>8 Hr / 80 Km</strong> &amp; 12 Hr</span><span class="hm-dot">•</span><span><strong>Multiple</strong> Stops</span><span class="hm-dot">•</span><span><strong>Verified</strong> Drivers</span>',
+    },
+    airport: {
+      hasScene: true,
+      eyebrow: 'AIRPORT PICKUP & DROP',
+      titleHtml: 'NEVER MISS A<br/><span class="text-yellow">FLIGHT AGAIN</span>',
+      cuteLine: 'On-time terminal pickups with live flight tracking.',
+      metricsHtml: '<span><strong>100%</strong> On-Time</span><span class="hm-dot">•</span><span><strong>Live Flight</strong> Tracking</span><span class="hm-dot">•</span><span><strong>Zero</strong> Wait Stress</span>',
+    },
+  };
+
+  function syncHeroPlanBackdrop(tripType) {
+    const mode = HERO_TAB_CONTENT[tripType] ? tripType : 'oneWay';
+    const cfg = HERO_TAB_CONTENT[mode];
+    const heroEl = document.getElementById('heroSection');
+    const eyebrowEl = document.getElementById('heroEyebrow');
+    const titleEl = document.getElementById('heroTitle');
+    const cuteEl = document.getElementById('heroCuteLine');
+    const metricsEl = document.getElementById('heroTrustMetrics');
+    if (!heroEl) return;
+
+    heroEl.dataset.activeTrip = mode;
+    heroEl.classList.toggle('hero-has-scene', Boolean(cfg.hasScene));
+
+    document.querySelectorAll('.hero-scene-layer').forEach((layer) => {
+      layer.classList.toggle('active', layer.dataset.scene === mode);
+    });
+
+    if (eyebrowEl) eyebrowEl.textContent = cfg.eyebrow;
+    if (titleEl) titleEl.innerHTML = cfg.titleHtml;
+    if (cuteEl) {
+      if (cfg.cuteLine) {
+        cuteEl.textContent = cfg.cuteLine;
+        cuteEl.hidden = false;
+      } else {
+        cuteEl.textContent = '';
+        cuteEl.hidden = true;
+      }
+    }
+    if (metricsEl) metricsEl.innerHTML = cfg.metricsHtml;
+  }
+
+  function initCinemaSlideshow() {
+    syncHeroPlanBackdrop(state.tripType || 'oneWay');
+  }
+
+  function setTripTab(tripType) {
+    state.tripType = tripType;
+    document.querySelectorAll('.trip-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.trip === tripType);
+    });
+    syncHeroPlanBackdrop(tripType);
+    renderBookingFields();
+  }
+
+  document.querySelectorAll('.trip-tab').forEach((btn) => {
+    btn.addEventListener('click', () => setTripTab(btn.dataset.trip));
+  });
+
+  // -------------------------------------------------------------------------
+  // Search Cabs -> /select_cars View
+  // -------------------------------------------------------------------------
+  searchForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    searchError.hidden = true;
+
+    const fromVal = state.tripType === 'airport'
+      ? (state.airportDirection === 'drop' ? state.pickupAddress : state.airportName)
+      : state.fromCity;
+    const toVal = state.tripType === 'airport'
+      ? (state.airportDirection === 'drop' ? state.airportName : state.pickupAddress)
+      : (state.tripType === 'local' ? state.localPackage : state.toCity);
+
+    if (!fromVal.trim()) {
+      searchError.textContent = 'Please select a valid pickup location.';
+      searchError.hidden = false;
+      return;
+    }
+    if ((state.tripType === 'oneWay' || state.tripType === 'roundTrip') && !toVal.trim()) {
+      searchError.textContent = 'Please select a destination city.';
+      searchError.hidden = false;
+      return;
+    }
+
+    const btn = document.getElementById('exploreCabsBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span>SEARCHING...</span>';
+
+    try {
+      const resp = await fetch('/api/search-cabs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tripType: state.tripType,
+          fromCity: fromVal,
+          toCity: toVal,
+          localPackage: state.localPackage,
+          pickupDate: state.pickupDate,
+          returnDate: state.returnDate,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Could not fetch cabs');
+
+      state.quotes = data.quotes;
+      renderSelectCarsView(fromVal, toVal);
+      switchView('select-cars');
+    } catch (err) {
+      searchError.textContent = err.message;
+      searchError.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span>EXPLORE CABS</span> <span class="btn-arrow">↗</span>';
+    }
+  });
+
+  function renderSelectCarsView(fromVal, toVal) {
+    const shortFrom = fromVal.split(',')[0].trim();
+    const shortTo = toVal.split(',')[0].trim();
+
+    document.getElementById('summaryRouteTitle').textContent =
+      state.tripType === 'local' ? `${shortFrom} (${state.localPackage})` : `${shortFrom} - ${shortTo}`;
+    document.getElementById('summaryTripType').textContent = tripTypeLabel(state.tripType);
+    document.getElementById('summaryPickupDate').textContent = formatDateDisplay(state.pickupDate);
+    document.getElementById('summaryPickupTime').textContent = state.pickupTime;
+
+    const listEl = document.getElementById('vehicleCardsList');
+    listEl.innerHTML = state.quotes.map((car) => {
+      const fuelHtml = car.fuels.length > 1 ? `
+        <div class="fuel-selector">
+          <span class="fuel-selector-label">Select Fuel Type</span>
+          <div class="fuel-radios">
+            ${car.fuels.map((f, idx) => `
+              <label class="fuel-radio-label">
+                <input type="radio" name="fuel_${car.id}" value="${f}" ${idx === 0 ? 'checked' : ''} />
+                <span>${f}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <article class="car-result-card" data-car-id="${car.id}">
+          <div class="car-card-main">
+            <div class="car-img-col">
+              <img src="${car.image}" alt="${car.name}" />
+            </div>
+
+            <div class="car-info-col">
+              <div class="car-title-row">
+                <h3>${car.name}</h3>
+                <span class="car-similar-tag">${car.badge}</span>
+                <span class="car-rating-pill">${car.rating} <span>★</span></span>
+              </div>
+              <div class="car-seats-sub">${car.seats}</div>
+              <div class="car-meta-line">👨‍✈️ Driver allowance included</div>
+              <div class="car-meta-line">🛣️ <strong>${car.distanceKm} kms included</strong> | Post limit: ₹${car.postLimitRate}/km</div>
+              ${fuelHtml}
+              <button type="button" class="toggle-inclusions-btn" data-toggle-inc="${car.id}">
+                Inclusions and Exclusions ⌄
+              </button>
+            </div>
+
+            <div class="car-price-col">
+              <div class="discount-line">
+                <span class="discount-green">🏷️ ${car.discountPct}% OFF</span>
+                <span class="mrp-strike">${formatINR(car.mrpFare)}</span>
+              </div>
+              <div class="final-price">${formatINR(car.baseFare)}</div>
+              <div class="taxes-note">+ ${formatINR(car.taxes)} Charges and Taxes</div>
+              <button type="button" class="btn-select-car" data-select-car="${car.id}">SELECT CAR</button>
+            </div>
+          </div>
+
+          <div class="inclusions-drawer">
+            <div class="inclusions-grid">
+              ${car.inclusions.map((inc) => `<div class="inc-item"><span class="inc-check">✔</span> ${inc}</div>`).join('')}
+            </div>
+            ${car.exclusions.map((exc) => `<div class="exc-item"><span class="exc-cross">✕</span> ${exc}</div>`).join('')}
+          </div>
+
+          <div class="car-card-footer-strip">
+            🧳 Cab with Luggage Carrier @ ₹${car.carrierFee}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    // Wire expandable Inclusions & Exclusions
+    listEl.querySelectorAll('[data-toggle-inc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.car-result-card');
+        card.classList.toggle('expanded');
+        btn.textContent = card.classList.contains('expanded')
+          ? 'Inclusions and Exclusions ⌃'
+          : 'Inclusions and Exclusions ⌄';
+      });
+    });
+
+    // Wire SELECT CAR
+    listEl.querySelectorAll('[data-select-car]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const carId = btn.dataset.selectCar;
+        const car = state.quotes.find((q) => q.id === carId);
+        if (!car) return;
+        const checkedFuel = listEl.querySelector(`input[name="fuel_${carId}"]:checked`);
+        state.selectedCar = car;
+        state.selectedFuel = checkedFuel ? checkedFuel.value : car.fuels[0];
+        state.luggageCarrier = false;
+        document.getElementById('chkLuggageCarrier').checked = false;
+        document.getElementById('carrierPriceLabel').textContent = `+ ₹${car.carrierFee}`;
+        renderCheckoutSummary();
+        switchView('checkout');
+      });
+    });
+  }
+
+  document.getElementById('btnModifyBooking').addEventListener('click', () => switchView('home'));
+  document.getElementById('btnBackToCars').addEventListener('click', () => switchView('select-cars'));
+
+  // -------------------------------------------------------------------------
+  // EXACT SAVAARI /booking CHECKOUT & RAZORPAY / BOOK-AT-ZERO FLOW
+  // -------------------------------------------------------------------------
+  function computeCheckoutTotals() {
+    const car = state.selectedCar;
+    if (!car) return { baseFare: 0, taxes: 0, carrierFee: 0, extraAddons: 0, instantDisc: 0, couponDisc: 0, grossTotal: 0, finalTotal: 0, payNow: 0, payDriver: 0 };
+    const carrierFee = state.luggageCarrier ? car.carrierFee : 0;
+    const extraAddons = state.extraAddonsTotal || 0;
+    const grossTotal = car.baseFare + car.taxes + carrierFee + extraAddons;
+    const instantDisc = state.paymentTier === 'BOOK_ZERO' ? 0 : 104;
+    const couponDisc = state.couponDiscount || 0;
+    const finalTotal = Math.max(1, grossTotal - instantDisc - couponDisc);
+
+    let payNow = 0;
+    if (state.paymentTier === 'PART_PAY') payNow = Math.round(finalTotal * 0.25);
+    else if (state.paymentTier === 'FULL_PAY') payNow = finalTotal;
+    const payDriver = Math.max(0, finalTotal - payNow);
+    return { baseFare: car.baseFare, taxes: car.taxes, carrierFee, extraAddons, instantDisc, couponDisc, grossTotal, finalTotal, payNow, payDriver };
+  }
+
+  function renderCheckoutSummary() {
+    const car = state.selectedCar;
+    if (!car) return;
+
+    const fromShort = (state.fromCity || 'Chennai').split(',')[0].trim();
+    const toShort = (state.toCity || 'Tiruvannamalai').split(',')[0].trim();
+    const routeText = state.tripType === 'roundTrip'
+      ? `${fromShort} → ${toShort} → ${fromShort} <span>(Roundtrip)</span>`
+      : state.tripType === 'local'
+        ? `${fromShort} <span>(${state.localPackage})</span>`
+        : state.tripType === 'airport'
+          ? `${state.pickupAddress} → ${state.airportName} <span>(Airport)</span>`
+          : `${fromShort} → ${toShort} <span>(One Way)</span>`;
+
+    const revEl = document.getElementById('bkReviewSummary');
+    if (revEl) {
+      revEl.innerHTML = `
+        <div class="bk-route-title">${routeText}</div>
+        <div class="bk-summary-line">Car Type: <strong>${car.name}</strong> <span style="color:var(--text-muted);">(${car.badge})</span></div>
+        <div class="bk-summary-line">Fuel Type: <strong>${state.selectedFuel}</strong></div>
+        <div class="bk-summary-line">
+          Pickup Date: <strong>${formatFriendlyDate(state.pickupDate)}, ${state.pickupTime}</strong>
+          ${state.tripType === 'roundTrip' ? ` • Return Date: <strong>${formatFriendlyDate(state.returnDate)}</strong>` : ''}
+          • Kms included: <strong>${car.distanceKm} kms</strong>
+        </div>
+      `;
+    }
+
+    const incEl = document.getElementById('bkInclusionsList');
+    if (incEl) {
+      const items = [
+        [`${car.distanceKm} Km included`, `₹${car.postLimitRate}/km will apply beyond the included kms`],
+        ['Toll, tax and charges', 'Toll and state tax charges are included'],
+        ['Driver allowance', 'Driver food and stay charges are included'],
+        ['Fuel charges included', 'Fuel cost for your trip is included in the fare'],
+        ['GST included', '5% GST is included in the fare'],
+        ['Waiting time up to 45 mins', 'Extra charges apply after 45 mins of waiting'],
+      ];
+      incEl.innerHTML = items.map(([t, s]) => `<div class="bk-inc-item"><span class="bk-chk">✓</span><div><strong>${t}</strong><small>${s}</small></div></div>`).join('');
+    }
+
+    const tot = computeCheckoutTotals();
+    const discBar = document.getElementById('bkInstantDiscountBar');
+    if (discBar) {
+      discBar.hidden = state.paymentTier === 'BOOK_ZERO';
+      discBar.textContent = `✓ ₹${tot.instantDisc + tot.couponDisc} total discount applied`;
+    }
+
+    const zeroSub = document.getElementById('payZeroSub');
+    if (zeroSub) zeroSub.textContent = `Pay ${formatINR(tot.grossTotal - tot.couponDisc)} Later`;
+    const partMrp = document.getElementById('payPartMrp');
+    const partNow = document.getElementById('payPartNow');
+    if (partMrp) partMrp.textContent = formatINR(Math.round(tot.grossTotal * 0.25));
+    if (partNow) partNow.textContent = formatINR(Math.round(Math.max(1, tot.grossTotal - 104 - tot.couponDisc) * 0.25));
+    const fullMrp = document.getElementById('payFullMrp');
+    const fullNow = document.getElementById('payFullNow');
+    if (fullMrp) fullMrp.textContent = formatINR(tot.grossTotal);
+    if (fullNow) fullNow.textContent = formatINR(Math.max(1, tot.grossTotal - 104 - tot.couponDisc));
+
+    document.getElementById('checkoutSummaryBody').innerHTML = `
+      <div class="summary-row"><span>Base Fare</span><strong>${formatINR(tot.baseFare)}</strong></div>
+      <div class="summary-row"><span>Driver Allowance &amp; GST</span><strong>${formatINR(tot.taxes)}</strong></div>
+      ${tot.carrierFee ? `<div class="summary-row"><span>Luggage Carrier</span><strong>${formatINR(tot.carrierFee)}</strong></div>` : ''}
+      ${tot.extraAddons ? `<div class="summary-row"><span>Journey Add-ons</span><strong>${formatINR(tot.extraAddons)}</strong></div>` : ''}
+      ${tot.instantDisc ? `<div class="summary-row" style="color:#007e7d;"><span>Instant Discount</span><strong>- ${formatINR(tot.instantDisc)}</strong></div>` : ''}
+      ${tot.couponDisc ? `<div class="summary-row" style="color:#007e7d;"><span>Coupon (${state.appliedCoupon})</span><strong>- ${formatINR(tot.couponDisc)}</strong></div>` : ''}
+      <div class="summary-row total"><span>Total Fare</span><span>${formatINR(tot.finalTotal)}</span></div>
+      ${state.paymentTier === 'PART_PAY' ? `
+        <div class="bk-pay-split">
+          <div><small>Pay now (25%)</small><br/><strong>${formatINR(tot.payNow)}</strong></div>
+          <div style="text-align:right;"><small>Pay to driver</small><br/><strong>${formatINR(tot.payDriver)}</strong></div>
+        </div>` : ''}
+    `;
+  }
+
+  // Toggle buttons on /booking page
+  document.getElementById('btnToggleAltEmail')?.addEventListener('click', (e) => {
+    const w = document.getElementById('altEmailWrap');
+    w.hidden = !w.hidden;
+    e.target.textContent = w.hidden ? '+ Alternate email' : '− Alternate email';
+  });
+  document.getElementById('btnToggleGst')?.addEventListener('click', (e) => {
+    const w = document.getElementById('gstFieldsWrap');
+    w.hidden = !w.hidden;
+    e.target.textContent = w.hidden ? '+ Add GST' : '− Add GST';
+  });
+  document.getElementById('btnToggleExclusions')?.addEventListener('click', () => {
+    const b = document.getElementById('bkExclusionsBody');
+    b.hidden = !b.hidden;
+  });
+  document.getElementById('btnToggleTerms')?.addEventListener('click', () => {
+    const b = document.getElementById('bkTermsBody');
+    b.hidden = !b.hidden;
+  });
+  document.getElementById('btnToggleFareBreakup')?.addEventListener('click', () => {
+    const b = document.getElementById('checkoutSummaryBody');
+    b.hidden = !b.hidden;
+  });
+
+  document.getElementById('chkLuggageCarrier')?.addEventListener('change', (e) => {
+    state.luggageCarrier = e.target.checked;
+    renderCheckoutSummary();
+  });
+
+  document.querySelectorAll('.bk-extra-addon').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      let sum = 0;
+      document.querySelectorAll('.bk-extra-addon:checked').forEach((c) => {
+        sum += Number(c.dataset.addonPrice || 0);
+      });
+      state.extraAddonsTotal = sum;
+      renderCheckoutSummary();
+    });
+  });
+
+  document.querySelectorAll('.bk-pay-option').forEach((opt) => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.bk-pay-option').forEach((o) => o.classList.remove('active'));
+      opt.classList.add('active');
+      state.paymentTier = opt.dataset.payTier;
+      const rad = opt.querySelector('input[type="radio"]');
+      if (rad) rad.checked = true;
+      renderCheckoutSummary();
+    });
+  });
+
+  document.getElementById('btnApplyCoupon')?.addEventListener('click', async () => {
+    const code = (document.getElementById('bkCouponInput').value || '').trim().toUpperCase();
+    const msg = document.getElementById('bkCouponMsg');
+    msg.hidden = true;
+    if (!code) return;
+    const tot = computeCheckoutTotals();
+    try {
+      const resp = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotal: tot.grossTotal }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.valid) throw new Error(data.message || 'Invalid coupon');
+      state.appliedCoupon = data.code;
+      state.couponDiscount = data.discount;
+      msg.style.color = '#1cb24a';
+      msg.textContent = `✓ Coupon ${data.code} applied (- ₹${data.discount})`;
+      msg.hidden = false;
+      renderCheckoutSummary();
+    } catch (err) {
+      state.appliedCoupon = '';
+      state.couponDiscount = 0;
+      msg.style.color = '#dc3545';
+      msg.textContent = err.message;
+      msg.hidden = false;
+      renderCheckoutSummary();
+    }
+  });
+
+  document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('checkoutError');
+    errEl.hidden = true;
+
+    const customerName = document.getElementById('custName').value.trim();
+    const customerPhone = document.getElementById('custPhone').value.trim();
+    const customerEmail = document.getElementById('custEmail').value.trim();
+    const pickupAddress = document.getElementById('custPickupAddr').value.trim();
+    const paymentMode = state.paymentTier === 'BOOK_ZERO' ? 'PAY_LATER' : 'RAZORPAY';
+
+    if (!customerName || !customerPhone || !customerEmail || !pickupAddress) {
+      errEl.textContent = 'Please fill in Full Name, Mobile No., Email ID, and Pickup Location.';
+      errEl.hidden = false;
+      return;
+    }
+
+    const btn = document.getElementById('btnConfirmBooking');
+    btn.disabled = true;
+    btn.textContent = 'PROCESSING...';
+
+    try {
+      const fromVal = state.tripType === 'airport'
+        ? (state.airportDirection === 'drop' ? state.pickupAddress : state.airportName)
+        : state.fromCity;
+      const toVal = state.tripType === 'airport'
+        ? (state.airportDirection === 'drop' ? state.airportName : state.pickupAddress)
+        : (state.tripType === 'local' ? state.localPackage : state.toCity);
+
+      const resp = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tripType: state.tripType,
+          fromCity: fromVal,
+          toCity: toVal,
+          pickupDate: state.pickupDate,
+          returnDate: state.returnDate,
+          pickupTime: state.pickupTime,
+          localPackage: state.localPackage,
+          airportDirection: state.airportDirection,
+          carId: state.selectedCar.id,
+          fuelType: state.selectedFuel,
+          luggageCarrier: state.luggageCarrier,
+          couponCode: state.appliedCoupon,
+          customerName,
+          customerEmail,
+          customerPhone,
+          pickupAddress,
+          paymentMode,
+        }),
+      });
+      const booking = await resp.json();
+      if (!resp.ok) throw new Error(booking.error || 'Booking failed');
+
+      if (paymentMode === 'RAZORPAY') {
+        await launchRazorpayFlow(booking, { customerName, customerEmail, customerPhone });
+      } else {
+        showConfirmation(booking, { customerName, customerPhone, pickupAddress });
+      }
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'PROCEED';
+    }
+  });
+
+  async function launchRazorpayFlow(booking, customer) {
+    // If live Razorpay Checkout SDK & key are available, open real Razorpay Checkout
+    if (window.Razorpay && booking.razorpayKeyId && booking.razorpayOrder?.mode === 'live') {
+      return new Promise((resolve) => {
+        const rzp = new window.Razorpay({
+          key: booking.razorpayKeyId,
+          amount: booking.totalFare * 100,
+          currency: 'INR',
+          name: 'Safarri Cabs',
+          description: `Cab Booking ${booking.bookingCode} (${booking.carName})`,
+          order_id: booking.razorpayOrder.id,
+          prefill: {
+            name: customer.customerName,
+            email: customer.customerEmail,
+            contact: customer.customerPhone,
+          },
+          theme: { color: '#20a8d9' },
+          handler: async (response) => {
+            const vResp = await fetch('/api/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bookingCode: booking.bookingCode,
+                ...response,
+              }),
+            });
+            const vData = await vResp.json();
+            booking.paymentStatus = vData.paymentStatus || 'PAID';
+            showConfirmation(booking, {
+              customerName: customer.customerName,
+              customerPhone: customer.customerPhone,
+              pickupAddress: document.getElementById('custPickupAddr').value.trim(),
+            });
+            resolve();
+          },
+        });
+        rzp.open();
+      });
+    }
+
+    // Graceful sandbox/demo verification when offline or keys not set
+    const vResp = await fetch('/api/razorpay/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        bookingCode: booking.bookingCode,
+        razorpay_order_id: booking.razorpayOrder?.id || 'order_demo_local',
+        razorpay_payment_id: 'pay_demo_' + Date.now(),
+        razorpay_signature: 'demo_sig',
+      }),
+    });
+    const vData = await vResp.json();
+    booking.paymentStatus = vData.paymentStatus || 'PAID_DEMO';
+    showConfirmation(booking, {
+      customerName: customer.customerName,
+      customerPhone: customer.customerPhone,
+      pickupAddress: document.getElementById('custPickupAddr').value.trim(),
+    });
+  }
+
+  function showConfirmation(booking, extra) {
+    document.getElementById('confirmationDetails').innerHTML = `
+      <div><strong>Booking ID:</strong> ${booking.bookingCode}</div>
+      <div><strong>Status:</strong> ${booking.paymentStatus}</div>
+      <div><strong>Vehicle:</strong> ${booking.carName} (${booking.fuelType})</div>
+      <div><strong>Total Fare:</strong> ${formatINR(booking.totalFare)}</div>
+      <div><strong>Passenger:</strong> ${extra.customerName}</div>
+      <div><strong>Phone:</strong> ${extra.customerPhone}</div>
+      <div><strong>Pickup Date:</strong> ${formatDateDisplay(state.pickupDate)} at ${state.pickupTime}</div>
+      <div><strong>Pickup Address:</strong> ${extra.pickupAddress}</div>
+    `;
+    switchView('confirmation');
+  }
+
+  // -------------------------------------------------------------------------
+  // Contact Form -> /api/inquiries
+  // -------------------------------------------------------------------------
+  document.getElementById('contactForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('contactFeedback');
+    fb.hidden = true;
+    try {
+      const resp = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('inqName').value.trim(),
+          email: document.getElementById('inqEmail').value.trim(),
+          phone: document.getElementById('inqPhone').value.trim(),
+          topic: document.getElementById('inqTopic').value,
+          message: document.getElementById('inqMessage').value.trim(),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Submission failed');
+      fb.style.color = '#1cb24a';
+      fb.textContent = data.message;
+      fb.hidden = false;
+      e.target.reset();
+    } catch (err) {
+      fb.style.color = '#dc3545';
+      fb.textContent = err.message;
+      fb.hidden = false;
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Modals (Detail, Legal, App Download, 24x7 Expert, Login / Lookup)
+  // -------------------------------------------------------------------------
+  const MODAL_CONTENT = {
+    'promo-zero': {
+      title: 'Book Now at Zero Cost',
+      body: '<p>Reserve your outstation or airport cab with <strong>₹0 advance payment</strong>. Pay the driver directly at the end of your trip or pay online via Razorpay anytime before pickup.</p>',
+    },
+    'promo-chardham': {
+      title: 'Exclusive Chardham & Temple Cab Packages',
+      body: '<p>Curated multi-day pilgrimage cab packages for Chardham, Tirupati, Rameswaram, Shirdi &amp; Varanasi with hill-certified chauffeurs and transparent per-day billing.</p>',
+    },
+    'promo-cancel': {
+      title: 'Free Cancellations up to 1 Hour Before Pickup',
+      body: '<p>Plans changed? Cancel up to 60 minutes before your scheduled pickup time for a <strong>100% instant refund</strong> with zero cancellation fees.</p>',
+    },
+    'service-roundtrip': {
+      title: 'Roundtrip Outstation Cabs',
+      body: '<p>Ideal for family holidays and weekend road trips. Enjoy doorstep pickup, multiple sightseeing stops, and experienced highway chauffeurs across 2000+ Indian cities.</p>',
+    },
+    'service-oneway': {
+      title: 'One-Way Intercity Drops',
+      body: '<p>Pay only for the distance you travel across 15 Lakh+ one-way routes. Zero return-fare charges with all-inclusive state tax &amp; toll options.</p>',
+    },
+    'service-local': {
+      title: 'Local Hourly Car Rentals',
+      body: '<p>Keep a dedicated AC cab at your disposal for 4 hrs/40 km, 8 hrs/80 km, or 12 hrs/120 km. Perfect for business meetings, shopping, and city tours.</p>',
+    },
+    'service-airport': {
+      title: 'Reliable Airport Transfers',
+      body: '<p>Punctual pickups and drops across 40+ Indian airports with real-time flight tracking and courteous meet-and-greet chauffeurs.</p>',
+    },
+    'gallery-hatchback': {
+      title: 'Wagon R / Swift — AC Hatchback',
+      body: '<p>Compact, fuel-efficient 4-seater AC cabs available in CNG, EV, and Diesel options. Great for solo travelers and couples with 2 medium bags.</p>',
+    },
+    'gallery-sedan': {
+      title: 'Dzire / Etios — AC Sedan',
+      body: '<p>India’s favourite highway sedan with generous boot space (3 bags), comfortable rear legroom, and chilled dual-zone AC.</p>',
+    },
+    'gallery-suv': {
+      title: 'Ertiga & Toyota Innova Crysta (6+1)',
+      body: '<p>Spacious 6-7 seater highway cruisers ideal for families, hill stations, and group luggage with optional roof carrier.</p>',
+    },
+    'gallery-interior': {
+      title: '25-Point Sanitized Cabin Interiors',
+      body: '<p>Every Safarri cab is deep-cleaned before dispatch and stocked with fresh seat covers, AC vents, and sealed mineral water.</p>',
+    },
+    'legal-privacy': {
+      title: 'Privacy Policy',
+      body: '<p>Safarri Cabs respects your privacy under India’s DPDP Act. Your phone number, email, and pickup address are used solely to dispatch your chauffeur, send trip alerts, and generate GST invoices. We never sell personal data to third parties.</p>',
+    },
+    'legal-terms': {
+      title: 'Terms & Conditions',
+      body: '<p>Distance is calculated from pickup to drop location. Extra kilometers beyond the selected package are billed transparently at the displayed per-km rate. Night driving allowance (10 PM – 6 AM) is disclosed upfront on the fare card.</p>',
+    },
+    'legal-refund': {
+      title: 'Cancellation & Refund Policy',
+      body: '<p>Cancellations made more than 1 hour before scheduled pickup are eligible for a 100% refund to the original Razorpay payment source within 3–5 business days.</p>',
+    },
+    'download-app': {
+      title: 'Download the Safarri Mobile App',
+      body: '<p>Book outstation &amp; airport cabs in 30 seconds, track your chauffeur live on GPS, and access app-exclusive ₹250 off coupons on Android &amp; iOS.</p><p><strong>Rated 4.8 ★ across 25,000+ reviews on Google Play &amp; App Store.</strong></p>',
+    },
+    'blog': {
+      title: 'Safarri Travel Blog — Road Trips Across India',
+      body: '<p>Explore curated highway itineraries, hidden food stops, and weekend getaway guides across India:</p><ul><li><strong>Bangalore to Coorg &amp; Mysore</strong> — Best coffee estate stops &amp; ghat viewpoints</li><li><strong>Chennai to Pondicherry ECR</strong> — Coastal cafes, Mahabalipuram &amp; French Quarter</li><li><strong>Mumbai to Lonavala &amp; Mahabaleshwar</strong> — Monsoon waterfall drives</li><li><strong>Delhi to Jaipur &amp; Agra</strong> — Golden Triangle heritage road trip guide</li></ul>',
+    },
+  };
+
+  function closeAllModals() {
+    modalBackdrop.hidden = true;
+    detailModal.hidden = true;
+    expertModal.hidden = true;
+    loginModal.hidden = true;
+  }
+
+  function openDetailModal(key) {
+    const item = MODAL_CONTENT[key];
+    if (!item) return;
+    detailModalBody.innerHTML = `<h2 class="modal-heading-cyan">${item.title}</h2>${item.body}`;
+    modalBackdrop.hidden = false;
+    detailModal.hidden = false;
+  }
+
+  document.querySelectorAll('[data-modal]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('button[data-preset]')) return;
+      e.preventDefault();
+      openDetailModal(el.dataset.modal);
+    });
+  });
+
+  // Full-Page Safarri Travel Blog Engine
+  const BLOG_POSTS = [
+    {
+      id: 'chennai-tiruvannamalai',
+      cat: 'pilgrimage',
+      catLabel: 'Pilgrimage & Heritage',
+      readTime: '5 min read',
+      img: '/assets/service-oneway.jpg',
+      title: 'Chennai to Tiruvannamalai Road Trip Guide: Girivalam, Temples & Best Stops',
+      excerpt: 'Plan a peaceful 195 km chauffeur-driven drive from Chennai to Arunachaleswarar Temple with top breakfast stops on NH 38.',
+      body: '<p>Driving from Chennai to Tiruvannamalai takes around 4 hours via Tindivanam and Gingee. Stop at Murugan Idli Shop near Tindivanam for authentic filter coffee, visit Gingee Fort en route, and reach Arunachaleswarar Temple comfortably in an AC Sedan or Innova Crysta.</p>',
+      from: 'Chennai, Tamil Nadu',
+      to: 'Tiruvannamalai, Tamil Nadu',
+    },
+    {
+      id: 'bangalore-coorg',
+      cat: 'hills',
+      catLabel: 'Hill Stations',
+      readTime: '6 min read',
+      img: '/assets/service-roundtrip.jpg',
+      title: 'Bangalore to Coorg & Mysore: The Ultimate Coffee-Estate Weekend Drive',
+      excerpt: 'Wind through lush Western Ghats coffee plantations, Abbey Falls, and Mysore Palace with a seasoned hill chauffeur.',
+      body: '<p>Cover 265 km from Bengaluru through Mysuru and Kushalnagar into misty Madikeri. A dedicated roundtrip cab lets you explore Dubare Elephant Camp, Raja’s Seat, and Talacauvery at your own pace.</p>',
+      from: 'Bangalore, Karnataka',
+      to: 'Coorg, Karnataka',
+    },
+    {
+      id: 'chennai-pondicherry',
+      cat: 'roadtrips',
+      catLabel: 'Road Trips',
+      readTime: '4 min read',
+      img: '/assets/hero-banner.jpg?v=3',
+      title: 'Chennai to Pondicherry on East Coast Road (ECR): Cafes, Beaches & Mahabalipuram',
+      excerpt: 'One of South India’s most iconic coastal drives — 155 km of ocean breeze, Shore Temple heritage, and French Quarter cafes.',
+      body: '<p>Start early at 6:30 AM from Chennai along ECR. Pause at Mahabalipuram Shore Temple and Alamparai Fort before strolling through White Town in Pondicherry.</p>',
+      from: 'Chennai, Tamil Nadu',
+      to: 'Pondicherry, Puducherry',
+    },
+    {
+      id: 'chardham-yatra',
+      cat: 'pilgrimage',
+      catLabel: 'Pilgrimage & Heritage',
+      readTime: '8 min read',
+      img: '/assets/service-roundtrip.jpg',
+      title: 'Char Dham Yatra by Cab: Complete 10-Day Route, Permits & Innova Tips',
+      excerpt: 'Everything families need for Yamunotri, Gangotri, Kedarnath & Badrinath with experienced Himalayan hill chauffeurs.',
+      body: '<p>Book an Innova Crysta from Haridwar or Dehradun with our mountain-certified drivers. Transparent per-day billing ensures zero surprises on high-altitude stretches.</p>',
+      from: 'New Delhi, Delhi',
+      to: 'Dehradun, Uttarakhand',
+    },
+    {
+      id: 'city-local-rentals',
+      cat: 'airport',
+      catLabel: 'City & Airport Guides',
+      readTime: '4 min read',
+      img: '/assets/service-local.jpg',
+      title: 'How to Save 30% on Full-Day Business Meetings with 8 Hr / 80 Km Local Rentals',
+      excerpt: 'Skip surge pricing and multiple ride waits — keep one sanitized chauffeur-driven cab at your disposal all day.',
+      body: '<p>Whether you have back-to-back client meetings in Bengaluru, Chennai, or Mumbai, an 8-hour local package gives you uninterrupted AC comfort and predictable billing.</p>',
+      from: 'Bangalore, Karnataka',
+      to: 'Mysore, Karnataka',
+    },
+    {
+      id: 'airport-transfers',
+      cat: 'airport',
+      catLabel: 'City & Airport Guides',
+      readTime: '3 min read',
+      img: '/assets/service-airport.jpg',
+      title: 'Stress-Free Early Morning Airport Transfers Across 40+ Indian Terminals',
+      excerpt: 'Guaranteed on-time 4 AM pickups at BLR, MAA, DEL, BOM & HYD with zero last-minute driver cancellations.',
+      body: '<p>Pre-book your airport drop or pickup up to 30 days in advance. Receive driver & car details 2 hours prior and enjoy flight-tracked terminal meet-and-greet.</p>',
+      from: 'Bangalore, Karnataka',
+      to: 'Kempegowda International Airport (BLR), Bangalore',
+    },
+  ];
+
+  let activeBlogCat = 'all';
+  function renderBlogGrid() {
+    const grid = document.getElementById('blogArticlesGrid');
+    if (!grid) return;
+    const q = (document.getElementById('blogSearchInput')?.value || '').trim().toLowerCase();
+    const filtered = BLOG_POSTS.filter((p) => {
+      const catOk = activeBlogCat === 'all' || p.cat === activeBlogCat;
+      const qOk = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+
+    grid.innerHTML = filtered.length
+      ? filtered.map((p) => `
+        <article class="blog-card">
+          <img src="${p.img}" alt="${p.title}" loading="lazy" />
+          <div class="blog-card-body">
+            <div class="blog-card-meta"><span>${p.catLabel}</span><span>${p.readTime}</span></div>
+            <h3>${p.title}</h3>
+            <p>${p.excerpt}</p>
+            <div class="blog-card-actions">
+              <button type="button" class="sv-text-link" data-read-blog="${p.id}">Read Full Guide →</button>
+              <button type="button" class="btn-cyan-solid btn-sm" data-book-blog="${p.id}">Book Cab ↗</button>
+            </div>
+          </div>
+        </article>
+      `).join('')
+      : '<p>No articles match your search.</p>';
+
+    grid.querySelectorAll('[data-read-blog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const post = BLOG_POSTS.find((x) => x.id === btn.dataset.readBlog);
+        if (!post) return;
+        detailModalBody.innerHTML = `<h2 class="modal-heading-cyan">${post.title}</h2>${post.body}`;
+        modalBackdrop.hidden = false;
+        detailModal.hidden = false;
+      });
+    });
+
+    grid.querySelectorAll('[data-book-blog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const post = BLOG_POSTS.find((x) => x.id === btn.dataset.bookBlog);
+        if (!post) return;
+        state.fromCity = post.from;
+        state.toCity = post.to;
+        setTripTab('oneWay');
+        switchView('home');
+        document.getElementById('bookingWidget')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-blog-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeBlogCat = btn.dataset.blogCat;
+      document.querySelectorAll('[data-blog-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderBlogGrid();
+    });
+  });
+  document.getElementById('blogSearchInput')?.addEventListener('input', renderBlogGrid);
+
+  function openBlogPage(e) {
+    if (e) e.preventDefault();
+    closeDrawer();
+    renderBlogGrid();
+    switchView('blog');
+  }
+
+  document.getElementById('btnDownloadApp').addEventListener('click', () => switchView('mobile-app'));
+
+  document.getElementById('appSmsLinkForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const phone = document.getElementById('appSmsPhone').value.trim();
+    const fb = document.getElementById('appSmsFeedback');
+    fb.hidden = true;
+    if (phone.replace(/\D/g, '').length !== 10) {
+      fb.style.color = '#ff8a8a';
+      fb.textContent = 'Please enter a valid 10-digit mobile number.';
+      fb.hidden = false;
+      return;
+    }
+    await fetch('/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'App Download User', email: 'app@safarri.in', phone, topic: 'Mobile App Download Link', message: 'Requested Android/iOS app link' }),
+    });
+    fb.style.color = '#86efac';
+    fb.textContent = `App download link request logged for +91 ${phone}!`;
+    fb.hidden = false;
+    e.target.reset();
+  });
+
+  document.getElementById('corpPartnerForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('corpFeedback');
+    fb.hidden = true;
+    try {
+      const resp = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('corpName').value.trim(),
+          email: document.getElementById('corpEmail').value.trim(),
+          phone: document.getElementById('corpPhone').value.trim(),
+          topic: document.getElementById('corpType').value,
+          message: 'Corporate / Travel Agent onboarding request',
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Submission failed');
+      fb.style.color = '#1cb24a';
+      fb.textContent = 'Partner request submitted! Our B2B desk will contact you shortly.';
+      fb.hidden = false;
+      e.target.reset();
+    } catch (err) {
+      fb.style.color = '#dc3545';
+      fb.textContent = err.message;
+      fb.hidden = false;
+    }
+  });
+  document.getElementById('btnBlog')?.addEventListener('click', openBlogPage);
+  document.getElementById('drawerBlogLink')?.addEventListener('click', openBlogPage);
+  document.getElementById('footerBlogIcon')?.addEventListener('click', openBlogPage);
+  document.getElementById('expertCallbackForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const phone = document.getElementById('expertCbPhone').value.trim();
+    const msg = document.getElementById('expertCbMsg');
+    msg.hidden = true;
+    if (phone.replace(/\D/g, '').length !== 10) {
+      msg.style.color = '#dc3545';
+      msg.textContent = 'Enter a valid 10-digit mobile number.';
+      msg.hidden = false;
+      return;
+    }
+    await fetch('/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Callback Request', email: 'callback@safarri.in', phone, topic: '24x7 Travel Concierge Callback', message: 'Requested 2-minute callback from Travel Expert modal' }),
+    });
+    msg.style.color = '#1cb24a';
+    msg.textContent = `Callback scheduled for +91 ${phone}. Our travel specialist will call you in 2 minutes.`;
+    msg.hidden = false;
+    e.target.reset();
+  });
+
+  document.getElementById('btnOpenExpert').addEventListener('click', () => {
+    modalBackdrop.hidden = false;
+    expertModal.hidden = false;
+  });
+
+  function openLoginModal() {
+    closeDrawer();
+    modalBackdrop.hidden = false;
+    loginModal.hidden = false;
+  }
+  document.getElementById('btnLogin').addEventListener('click', openLoginModal);
+  document.getElementById('drawerLoginBtn').addEventListener('click', openLoginModal);
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => btn.addEventListener('click', closeAllModals));
+  modalBackdrop.addEventListener('click', closeAllModals);
+
+  // Legacy lookup form guard (replaced by Savaari OTP login)
+  document.getElementById('lookupBookingForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = document.getElementById('lookupQuery').value.trim();
+    const resBox = document.getElementById('lookupResults');
+    resBox.innerHTML = '<p>Searching...</p>';
+    const param = q.toUpperCase().startsWith('SFR') ? `code=${encodeURIComponent(q.toUpperCase())}` : `phone=${encodeURIComponent(q)}`;
+    try {
+      const resp = await fetch(`/api/bookings?${param}`);
+      const data = await resp.json();
+      if (!data.bookings || !data.bookings.length) {
+        resBox.innerHTML = '<p>No bookings found for that number or Booking ID.</p>';
+        return;
+      }
+      resBox.innerHTML = data.bookings.map((b) => `
+        <div class="lookup-item">
+          <strong>${b.booking_code}</strong> · ${b.car_name} (${b.payment_status})<br/>
+          ${b.from_city}${b.to_city ? ' → ' + b.to_city : ''} · ${formatDateDisplay(b.pickup_date)} · <strong>${formatINR(b.total_fare)}</strong>
+        </div>
+      `).join('');
+    } catch {
+      resBox.innerHTML = '<p>Unable to load bookings right now.</p>';
+    }
+  });
+
+  // Load config & initial render
+  fetch('/api/config').then((r) => r.json()).then((cfg) => {
+    state.razorpayKeyId = cfg.razorpayKeyId || '';
+  }).catch(() => {});
+
+  // -------------------------------------------------------------------------
+  // SAVAARI MOBILE + OTP CUSTOMER AUTH & SUPER ADMIN CONTROLLER
+  // -------------------------------------------------------------------------
+  let adminToken = sessionStorage.getItem('safarri_admin_token') || '';
+  let customerToken = localStorage.getItem('safarri_customer_token') || '';
+  let customerPhone = localStorage.getItem('safarri_customer_phone') || '';
+  let pendingOtpPhone = '';
+  let pendingOtpCountry = '+91';
+  let adminCache = null;
+
+  function showLoginStep(stepName, titleText) {
+    document.querySelectorAll('.login-step').forEach((s) => {
+      s.classList.toggle('active', s.id === `loginStep-${stepName}`);
+    });
+    const titleEl = document.getElementById('loginModalTitle');
+    if (titleEl && titleText) titleEl.textContent = titleText;
+  }
+
+  function updateHeaderAdminState() {
+    const btn = document.getElementById('btnLogin');
+    if (!btn) return;
+    if (adminToken) {
+      btn.title = 'Super Admin Console';
+      btn.classList.add('is-logged-in');
+    } else if (customerToken && customerPhone) {
+      btn.title = `Signed in: +91 ${customerPhone}`;
+      btn.classList.add('is-logged-in');
+    } else {
+      btn.title = 'Login / Account';
+      btn.classList.remove('is-logged-in');
+    }
+  }
+
+  async function loadCustomerAccountInModal() {
+    const listEl = document.getElementById('customerBookingsList');
+    const phoneEl = document.getElementById('accountPhoneLabel');
+    if (phoneEl) phoneEl.textContent = `+91 ${customerPhone}`;
+    if (listEl) listEl.innerHTML = '<p>Loading your bookings...</p>';
+    try {
+      const resp = await fetch('/api/auth/me', {
+        headers: { Authorization: `Bearer ${customerToken}` },
+      });
+      if (!resp.ok) {
+        customerToken = '';
+        customerPhone = '';
+        localStorage.removeItem('safarri_customer_token');
+        localStorage.removeItem('safarri_customer_phone');
+        // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
+  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.aboutTab;
+      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.about-tab-panel').forEach((p) => {
+        p.hidden = p.id !== `aboutPanel-${t}`;
+      });
+    });
+  });
+
+  // Careers Role Filter
+  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.careerCat;
+      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
+        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
+      });
+    });
+  });
+
+  updateHeaderAdminState();
+        showLoginStep('phone', 'Enter your mobile number to proceed');
+        return;
+      }
+      const data = await resp.json();
+      if (!data.bookings || !data.bookings.length) {
+        listEl.innerHTML = '<p style="font-size:13px;color:#6c757d;">No cab bookings yet. Search and book your first ride!</p>';
+        return;
+      }
+      listEl.innerHTML = data.bookings.map((b) => `
+        <div class="lookup-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>${b.booking_code} · ${b.car_name}</strong>
+            <span style="font-size:11.5px;font-weight:700;color:${b.payment_status === 'CANCELLED' ? '#dc3545' : '#1cb24a'};">${b.payment_status}</span>
+          </div>
+          <div>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''} · ${formatDateDisplay(b.pickup_date)} · <strong>${formatINR(b.total_fare)}</strong></div>
+          ${b.payment_status !== 'CANCELLED' && b.payment_status !== 'COMPLETED'
+            ? `<div style="margin-top:6px;"><button type="button" class="sv-text-link" style="color:#dc3545;font-size:12px;" data-cancel-booking="${b.booking_code}">Cancel Booking (Free Cancellation)</button></div>`
+            : ''}
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-cancel-booking]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.cancelBooking;
+          btn.textContent = 'Cancelling...';
+          const resp = await fetch(`/api/bookings/${encodeURIComponent(code)}/cancel`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${customerToken}` },
+          });
+          if (resp.ok) loadCustomerAccountInModal();
+        });
+      });
+    } catch {
+      if (listEl) listEl.innerHTML = '<p>Could not load bookings.</p>';
+    }
+  }
+
+  // Override Login button
+  const btnLoginEl = document.getElementById('btnLogin');
+  const newBtnLogin = btnLoginEl.cloneNode(true);
+  btnLoginEl.parentNode.replaceChild(newBtnLogin, btnLoginEl);
+  newBtnLogin.addEventListener('click', () => {
+    if (adminToken) {
+      loadAdminDashboard();
+      switchView('admin');
+      return;
+    }
+    openLoginModal();
+    if (customerToken && customerPhone) {
+      showLoginStep('account', 'My Safarri Account');
+      loadCustomerAccountInModal();
+    } else {
+      showLoginStep('phone', 'Enter your mobile number to proceed');
+    }
+  });
+
+  // Switch between Customer OTP and Super Admin inside Login modal
+  document.getElementById('btnSwitchToAdmin')?.addEventListener('click', () => {
+    showLoginStep('admin', 'Super Admin Sign In');
+  });
+  document.getElementById('btnBackToCustomerOtp')?.addEventListener('click', () => {
+    showLoginStep('phone', 'Enter your mobile number to proceed');
+  });
+  document.getElementById('btnChangePhone')?.addEventListener('click', () => {
+    showLoginStep('phone', 'Enter your mobile number to proceed');
+  });
+
+  // Step 1: Send OTP
+  async function requestOtpForPending(phone, countryCode) {
+    const errEl = document.getElementById('otpPhoneError');
+    if (errEl) errEl.hidden = true;
+    const btn = document.getElementById('btnSendOtp');
+    if (btn) { btn.disabled = true; btn.textContent = 'SENDING OTP...'; }
+
+    try {
+      const resp = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, countryCode }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to send OTP');
+
+      pendingOtpPhone = data.phone;
+      pendingOtpCountry = data.countryCode || '+91';
+      document.getElementById('otpTargetPhone').textContent = `${pendingOtpCountry} ${pendingOtpPhone}`;
+      document.getElementById('loginOtpInput').value = '';
+      document.getElementById('otpVerifyError').hidden = true;
+
+      const demoBanner = document.getElementById('demoOtpBanner');
+      if (demoBanner) {
+        demoBanner.hidden = true;
+      }
+      showLoginStep('otp', 'Verify OTP to Login');
+    } catch (err) {
+      if (errEl) { errEl.textContent = err.message; errEl.hidden = false; }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'CONTINUE'; }
+    }
+  }
+
+  document.getElementById('otpSendForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const phone = document.getElementById('loginPhoneInput').value.trim();
+    const cc = document.getElementById('loginCountryCode').value;
+    requestOtpForPending(phone, cc);
+  });
+
+  document.getElementById('btnResendOtp')?.addEventListener('click', () => {
+    if (pendingOtpPhone) requestOtpForPending(pendingOtpPhone, pendingOtpCountry);
+  });
+
+  // Step 2: Verify OTP
+  document.getElementById('otpVerifyForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('otpVerifyError');
+    errEl.hidden = true;
+    const otp = document.getElementById('loginOtpInput').value.trim();
+    const btn = document.getElementById('btnVerifyOtp');
+    btn.disabled = true;
+    btn.textContent = 'VERIFYING...';
+
+    try {
+      const resp = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: pendingOtpPhone, countryCode: pendingOtpCountry, otp }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Invalid OTP');
+
+      customerToken = data.token;
+      customerPhone = data.user.phone;
+      localStorage.setItem('safarri_customer_token', customerToken);
+      localStorage.setItem('safarri_customer_phone', customerPhone);
+      const custPhoneField = document.getElementById('custPhone');
+      if (custPhoneField && !custPhoneField.value) custPhoneField.value = customerPhone;
+      // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
+  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.aboutTab;
+      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.about-tab-panel').forEach((p) => {
+        p.hidden = p.id !== `aboutPanel-${t}`;
+      });
+    });
+  });
+
+  // Careers Role Filter
+  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.careerCat;
+      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
+        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
+      });
+    });
+  });
+
+  updateHeaderAdminState();
+      closeAllModals();
+      switchView('home');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'VERIFY & LOGIN';
+    }
+  });
+
+  document.getElementById('btnCustomerLogout')?.addEventListener('click', () => {
+    customerToken = '';
+    customerPhone = '';
+    localStorage.removeItem('safarri_customer_token');
+    localStorage.removeItem('safarri_customer_phone');
+    // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
+  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.aboutTab;
+      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.about-tab-panel').forEach((p) => {
+        p.hidden = p.id !== `aboutPanel-${t}`;
+      });
+    });
+  });
+
+  // Careers Role Filter
+  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.careerCat;
+      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
+        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
+      });
+    });
+  });
+
+  updateHeaderAdminState();
+    showLoginStep('phone', 'Enter your mobile number to proceed');
+  });
+
+  // Single Google-Style Animated Password Eye Toggle (Closed -> Click to Open -> Click to Close)
+  document.getElementById('toggleAdminPwd')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    const inp = document.getElementById('adminPassInput');
+    if (!inp) return;
+    const revealing = inp.type === 'password';
+    inp.type = revealing ? 'text' : 'password';
+    btn.classList.toggle('is-open', revealing);
+    btn.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
+    btn.title = revealing ? 'Hide password' : 'Show password';
+  });
+
+  // Super Admin Login Submit
+  document.getElementById('superAdminLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('adminLoginError');
+    errEl.hidden = true;
+    const email = document.getElementById('adminEmailInput').value.trim();
+    const password = document.getElementById('adminPassInput').value;
+    const btn = document.getElementById('btnSuperAdminSubmit');
+    btn.disabled = true;
+    btn.textContent = 'SIGNING IN...';
+
+    try {
+      const resp = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Login failed');
+      adminToken = data.token;
+      sessionStorage.setItem('safarri_admin_token', adminToken);
+      // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
+  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.aboutTab;
+      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.about-tab-panel').forEach((p) => {
+        p.hidden = p.id !== `aboutPanel-${t}`;
+      });
+    });
+  });
+
+  // Careers Role Filter
+  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.careerCat;
+      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
+        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
+      });
+    });
+  });
+
+  updateHeaderAdminState();
+      closeAllModals();
+      await loadAdminDashboard();
+      switchView('admin');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'SIGN IN AS SUPER ADMIN';
+    }
+  });
+
+  // Admin Dashboard Sub-Tabs
+  document.querySelectorAll('.admin-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const t = tab.dataset.adminTab;
+      document.querySelectorAll('.admin-tab').forEach((b) => b.classList.toggle('active', b === tab));
+      document.querySelectorAll('.admin-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === `adminPanel-${t}`);
+      });
+    });
+  });
+
+  async function loadAdminDashboard() {
+    if (!adminToken) return;
+    try {
+      const resp = await fetch('/api/admin/dashboard', {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (resp.status === 401) {
+        adminToken = '';
+        sessionStorage.removeItem('safarri_admin_token');
+        // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
+  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.aboutTab;
+      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.about-tab-panel').forEach((p) => {
+        p.hidden = p.id !== `aboutPanel-${t}`;
+      });
+    });
+  });
+
+  // Careers Role Filter
+  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.careerCat;
+      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
+        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
+      });
+    });
+  });
+
+  updateHeaderAdminState();
+        switchView('home');
+        return;
+      }
+      const data = await resp.json();
+      adminCache = data;
+      pollWaStatus();
+      const smsStat = document.getElementById('smsCurrentStatus');
+      if (smsStat && data.smsGateway) {
+        smsStat.textContent = data.smsGateway.configured
+          ? `✅ LIVE SMS ACTIVE — Provider: ${data.smsGateway.provider.toUpperCase()}`
+          : 'ℹ️ Currently in Demo Mode — Select a provider below and save your API key to enable live carrier SMS.';
+        const sel = document.getElementById('smsProviderSel');
+        if (sel) sel.value = data.smsGateway.provider || 'none';
+      }
+      document.getElementById('kpiBookings').textContent = data.kpis.totalBookings;
+      document.getElementById('kpiRevenue').textContent = formatINR(data.kpis.totalRevenue);
+      const uEl = document.getElementById('kpiUsers');
+      if (uEl) uEl.textContent = data.kpis.totalUsers ?? 0;
+      document.getElementById('kpiFleet').textContent = data.kpis.fleetCount;
+
+      if (data.analytics) renderAdminCharts(data.analytics);
+
+      const bBody = document.getElementById('adminBookingsBody');
+      bBody.innerHTML = data.bookings.length
+        ? data.bookings.map((b) => `
+          <tr>
+            <td><strong>${b.booking_code}</strong><br/><small>${b.payment_mode}</small></td>
+            <td>${b.customer_name}<br/><small>${b.customer_phone}</small></td>
+            <td>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''}<br/><small>${formatDateDisplay(b.pickup_date)} · ${b.pickup_time}</small></td>
+            <td>${b.car_name}<br/><small>${b.fuel_type} · ${b.distance_km} km</small></td>
+            <td><strong>${formatINR(b.total_fare)}</strong></td>
+            <td>
+              ${b.driver_name
+                ? `<small><strong>${b.driver_name}</strong><br/>${b.cab_number} · ${b.driver_phone}</small>`
+                : `<button type="button" class="btn-cyan-solid btn-sm" data-assign-driver="${b.booking_code}">Assign Driver</button>`}
+            </td>
+            <td>
+              <select class="admin-status-select" data-status-code="${b.booking_code}">
+                ${['CONFIRMED_PAY_LATER', 'PAID', 'PAID_DEMO', 'DRIVER_ASSIGNED', 'COMPLETED', 'CANCELLED'].map((st) =>
+                  `<option value="${st}" ${b.payment_status === st ? 'selected' : ''}>${st}</option>`
+                ).join('')}
+              </select>
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="7">No bookings yet.</td></tr>';
+
+      bBody.querySelectorAll('[data-assign-driver]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.assignDriver;
+          const driverName = prompt('Driver Name (e.g. Murugan K):');
+          if (!driverName) return;
+          const driverPhone = prompt('Driver 10-Digit Phone:');
+          if (!driverPhone) return;
+          const cabNumber = prompt('Cab Plate Number (e.g. TN 09 CK 4521):');
+          if (!cabNumber) return;
+          await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/assign-driver`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+            body: JSON.stringify({ driverName, driverPhone, cabNumber }),
+          });
+          loadAdminDashboard();
+        });
+      });
+
+      bBody.querySelectorAll('[data-status-code]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const code = sel.dataset.statusCode;
+          const next = sel.value === 'PAID_DEMO' ? 'PAID' : sel.value;
+          await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/status`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${adminToken}`,
+            },
+            body: JSON.stringify({ status: next }),
+          });
+          loadAdminDashboard();
+        });
+      });
+
+      const fBody = document.getElementById('adminFleetBody');
+      fBody.innerHTML = data.fleet.map((car) => `
+        <tr>
+          <td><strong>${car.name}</strong> <small>(${car.badge})</small></td>
+          <td>${car.seats}</td>
+          <td><input type="number" step="0.25" class="admin-num-input" id="rate_${car.id}" value="${car.ratePerKm}" /></td>
+          <td><input type="number" step="1" class="admin-num-input" id="disc_${car.id}" value="${car.discountPct}" /></td>
+          <td>
+            <button type="button" class="btn-cyan-solid btn-sm" data-save-fleet="${car.id}">Save Fare</button>
+            <button type="button" class="btn-danger-sm" data-del-fleet="${car.id}">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+
+      fBody.querySelectorAll('[data-del-fleet]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.delFleet;
+          if (!confirm('Remove this car from fleet?')) return;
+          await fetch(`/api/admin/fleet/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${adminToken}` },
+          });
+          loadAdminDashboard();
+        });
+      });
+
+      const cBody = document.getElementById('adminCouponsBody');
+      if (cBody && data.coupons) {
+        cBody.innerHTML = data.coupons.map((c) => `
+          <tr>
+            <td><strong>${c.code}</strong></td>
+            <td>${c.type}</td>
+            <td>${c.type === 'percent' ? c.value + '%' : '₹' + c.value}</td>
+            <td>₹${c.min_fare}</td>
+            <td><button type="button" class="btn-danger-sm" data-del-coupon="${c.code}">Delete</button></td>
+          </tr>
+        `).join('');
+        cBody.querySelectorAll('[data-del-coupon]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            await fetch(`/api/admin/coupons/${encodeURIComponent(btn.dataset.delCoupon)}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${adminToken}` },
+            });
+            loadAdminDashboard();
+          });
+        });
+      }
+
+      const custBody = document.getElementById('adminCustomersBody');
+      if (custBody && data.users) {
+        custBody.innerHTML = data.users.length
+          ? data.users.map((u) => `
+            <tr>
+              <td>#${u.id}</td>
+              <td><strong>${u.country_code} ${u.phone}</strong></td>
+              <td><small>${new Date(u.last_login_at).toLocaleString()}</small></td>
+              <td><small>${new Date(u.created_at).toLocaleDateString()}</small></td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="4">No registered customers yet.</td></tr>';
+      }
+
+      fBody.querySelectorAll('[data-save-fleet]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.saveFleet;
+          const ratePerKm = Number(document.getElementById(`rate_${id}`).value);
+          const discountPct = Number(document.getElementById(`disc_${id}`).value);
+          btn.textContent = 'Saving...';
+          await fetch(`/api/admin/fleet/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${adminToken}`,
+            },
+            body: JSON.stringify({ ratePerKm, discountPct }),
+          });
+          btn.textContent = 'Saved ✓';
+          setTimeout(() => (btn.textContent = 'Save Fare'), 1500);
+        });
+      });
+
+      const iBody = document.getElementById('adminInquiriesBody');
+      iBody.innerHTML = data.inquiries.length
+        ? data.inquiries.map((inq) => `
+          <tr>
+            <td><strong>${inq.name}</strong></td>
+            <td>${inq.email}<br/><small>${inq.phone || '-'}</small></td>
+            <td>${inq.topic}</td>
+            <td>${inq.message}</td>
+            <td><small>${new Date(inq.created_at).toLocaleString()}</small></td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="5">No customer inquiries yet.</td></tr>';
+
+      const aBody = document.getElementById('adminAuditBody');
+      aBody.innerHTML = data.auditLogs.map((log) => `
+        <tr>
+          <td><strong>${log.event}</strong></td>
+          <td><code>${log.ip}</code></td>
+          <td><small>${log.meta}</small></td>
+          <td><small>${new Date(log.created_at).toLocaleString()}</small></td>
+        </tr>
+      `).join('');
+    } catch {
+      // Ignore transient errors
+    }
+  }
+
+  document.getElementById('adminSmsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('smsSaveFeedback');
+    fb.hidden = true;
+    try {
+      const resp = await fetch('/api/admin/sms-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({
+          provider: document.getElementById('smsProviderSel').value,
+          apiKey: document.getElementById('smsApiKeyInput').value.trim(),
+          extraId: document.getElementById('smsExtraIdInput').value.trim(),
+          fromNumber: document.getElementById('smsFromNumInput').value.trim(),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Could not save SMS config');
+      fb.style.color = '#1cb24a';
+      fb.textContent = data.configured
+        ? `Live SMS Gateway (${data.provider.toUpperCase()}) saved & activated!`
+        : 'Switched to Demo OTP Mode.';
+      fb.hidden = false;
+      loadAdminDashboard();
+    } catch (err) {
+      fb.style.color = '#dc3545';
+      fb.textContent = err.message;
+      fb.hidden = false;
+    }
+  });
+
+  // Render Super Admin Analytics Canvas Charts (Bar Chart + Donut Chart)
+  function renderAdminCharts(analytics) {
+    // 1. Revenue Bar Chart by Trip Type
+    const revCanvas = document.getElementById('adminRevenueChart');
+    if (revCanvas && revCanvas.getContext) {
+      const ctx = revCanvas.getContext('2d');
+      const W = revCanvas.width;
+      const H = revCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const entries = [
+        { label: 'One Way', rev: analytics.byTripType.oneWay.rev, cnt: analytics.byTripType.oneWay.count },
+        { label: 'Round Trip', rev: analytics.byTripType.roundTrip.rev, cnt: analytics.byTripType.roundTrip.count },
+        { label: 'Local', rev: analytics.byTripType.local.rev, cnt: analytics.byTripType.local.count },
+        { label: 'Airport', rev: analytics.byTripType.airport.rev, cnt: analytics.byTripType.airport.count },
+      ];
+      const maxRev = Math.max(1000, ...entries.map((e) => e.rev));
+      const padL = 56;
+      const padB = 40;
+      const padT = 26;
+      const chartH = H - padT - padB;
+      const barW = 64;
+      const gap = (W - padL - 20 - entries.length * barW) / (entries.length + 1);
+
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (chartH / 4) * g;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - 14, y); ctx.stroke();
+      }
+
+      entries.forEach((e, i) => {
+        const x = padL + gap + i * (barW + gap);
+        const barH = Math.max(6, (e.rev / maxRev) * chartH);
+        const y = padT + chartH - barH;
+        const grad = ctx.createLinearGradient(0, y, 0, padT + chartH);
+        grad.addColorStop(0, '#ffb71b');
+        grad.addColorStop(1, '#f5a600');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = '#1c1f24';
+        ctx.font = 'bold 12px Poppins, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('₹' + e.rev.toLocaleString('en-IN'), x + barW / 2, y - 7);
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '600 12px Poppins, sans-serif';
+        ctx.fillText(`${e.label} (${e.cnt})`, x + barW / 2, H - 14);
+      });
+    }
+
+    // 2. Booking Status Donut Chart
+    const stCanvas = document.getElementById('adminStatusChart');
+    if (stCanvas && stCanvas.getContext) {
+      const ctx = stCanvas.getContext('2d');
+      const W = stCanvas.width;
+      const H = stCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const slices = [
+        { label: 'Confirmed / Paid', val: analytics.byStatus.CONFIRMED, color: '#f5a600' },
+        { label: 'Driver Assigned', val: analytics.byStatus.DRIVER_ASSIGNED, color: '#2563eb' },
+        { label: 'Completed', val: analytics.byStatus.COMPLETED, color: '#1cb24a' },
+        { label: 'Cancelled', val: analytics.byStatus.CANCELLED, color: '#dc3545' },
+      ];
+      const total = slices.reduce((s, x) => s + x.val, 0) || 1;
+      const cx = 110;
+      const cy = H / 2;
+      const r = 74;
+      let start = -Math.PI / 2;
+
+      slices.forEach((sl) => {
+        const angle = (sl.val / total) * Math.PI * 2;
+        if (angle > 0) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, start + angle);
+          ctx.closePath();
+          ctx.fillStyle = sl.color;
+          ctx.fill();
+          start += angle;
+        }
+      });
+
+      // Inner donut hole
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.fillStyle = '#1c1f24';
+      ctx.font = 'bold 20px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(slices.reduce((s, x) => s + x.val, 0)), cx, cy + 6);
+
+      // Legend on right
+      slices.forEach((sl, i) => {
+        const ly = 56 + i * 38;
+        ctx.fillStyle = sl.color;
+        ctx.fillRect(216, ly - 10, 14, 14);
+        ctx.fillStyle = '#1c1f24';
+        ctx.font = '600 13px Poppins, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${sl.label}: ${sl.val}`, 238, ly + 2);
+      });
+    }
+  }
+
+  document.getElementById('adminAddCarForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('addCarFeedback');
+    fb.hidden = true;
+    try {
+      const resp = await fetch('/api/admin/fleet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({
+          name: document.getElementById('newCarName').value.trim(),
+          seats: document.getElementById('newCarSeats').value.trim(),
+          bags: document.getElementById('newCarBags').value.trim(),
+          ratePerKm: Number(document.getElementById('newCarRate').value),
+          discountPct: Number(document.getElementById('newCarDiscount').value),
+          image: document.getElementById('newCarImage').value,
+          fuels: document.getElementById('newCarFuels').value.trim(),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to add car');
+      fb.style.color = '#1cb24a';
+      fb.textContent = `✅ Added "${data.car.name}" to live fleet!`;
+      fb.hidden = false;
+      e.target.reset();
+      loadAdminDashboard();
+    } catch (err) {
+      fb.style.color = '#dc3545';
+      fb.textContent = err.message;
+      fb.hidden = false;
+    }
+  });
+
+  document.getElementById('adminAddCouponForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await fetch('/api/admin/coupons', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        code: document.getElementById('newCouponCode').value.trim(),
+        type: document.getElementById('newCouponType').value,
+        value: Number(document.getElementById('newCouponVal').value),
+        minFare: Number(document.getElementById('newCouponMin').value),
+      }),
+    });
+    e.target.reset();
+    loadAdminDashboard();
+  });
+
+  // Super Admin WhatsApp QR Link Controller
+  let waPollTimer = null;
+
+  function renderWaState(wa) {
+    const dot = document.getElementById('waStatusDot');
+    const txt = document.getElementById('waStatusText');
+    const btnConn = document.getElementById('btnWaConnect');
+    const btnDisc = document.getElementById('btnWaDisconnect');
+    const qrPanel = document.getElementById('waQrPanel');
+    const qrImg = document.getElementById('waQrImg');
+    if (!dot || !txt) return;
+
+    if (wa.status === 'CONNECTED') {
+      dot.className = 'wa-dot connected';
+      txt.innerHTML = `<strong>WhatsApp Linked (${wa.connectedPhone || 'Connected'})</strong> · Auto-OTP &amp; Receipt Trigger ON (${wa.messagesSentCount || 0} sent)`;
+      btnConn.hidden = true;
+      btnDisc.hidden = false;
+      qrPanel.hidden = true;
+      if (waPollTimer) { clearInterval(waPollTimer); waPollTimer = null; }
+    } else if (wa.status === 'QR_READY' && wa.qrDataUrl) {
+      dot.className = 'wa-dot connecting';
+      txt.innerHTML = '<strong>Scan WhatsApp QR Code below</strong> · Waiting for phone scan...';
+      btnConn.hidden = true;
+      btnDisc.hidden = false;
+      qrImg.src = wa.qrDataUrl;
+      qrPanel.hidden = false;
+    } else if (wa.status === 'CONNECTING') {
+      dot.className = 'wa-dot connecting';
+      txt.innerHTML = '<strong>Connecting to WhatsApp...</strong> · Generating live QR code...';
+      btnConn.hidden = true;
+      btnDisc.hidden = false;
+    } else {
+      dot.className = 'wa-dot disconnected';
+      txt.innerHTML = `<strong>WhatsApp Not Linked</strong> · ${wa.lastError || 'Link your WhatsApp to send real Login OTPs & Booking Receipts'}`;
+      btnConn.hidden = false;
+      btnDisc.hidden = true;
+      qrPanel.hidden = true;
+    }
+  }
+
+  async function pollWaStatus() {
+    if (!adminToken) return;
+    try {
+      const resp = await fetch('/api/admin/whatsapp/status', {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      if (resp.ok) renderWaState(await resp.json());
+    } catch {}
+  }
+
+  document.getElementById('btnWaConnect')?.addEventListener('click', async () => {
+    if (!adminToken) return;
+    renderWaState({ status: 'CONNECTING' });
+    await fetch('/api/admin/whatsapp/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ fresh: true }),
+    });
+    pollWaStatus();
+    if (waPollTimer) clearInterval(waPollTimer);
+    waPollTimer = setInterval(pollWaStatus, 2000);
+  });
+
+  document.getElementById('btnWaDisconnect')?.addEventListener('click', async () => {
+    if (!adminToken) return;
+    if (waPollTimer) { clearInterval(waPollTimer); waPollTimer = null; }
+    const resp = await fetch('/api/admin/whatsapp/disconnect', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    if (resp.ok) renderWaState(await resp.json());
+  });
+
+  document.getElementById('btnAdminRefresh').addEventListener('click', () => {
+    loadAdminDashboard();
+    pollWaStatus();
+  });
+  document.getElementById('btnAdminLogout').addEventListener('click', () => {
+    adminToken = '';
+    sessionStorage.removeItem('safarri_admin_token');
+    // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
+  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.aboutTab;
+      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.about-tab-panel').forEach((p) => {
+        p.hidden = p.id !== `aboutPanel-${t}`;
+      });
+    });
+  });
+
+  // Careers Role Filter
+  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.careerCat;
+      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
+        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
+      });
+    });
+  });
+
+  updateHeaderAdminState();
+    switchView('home');
+  });
+
+  document.getElementById('btnAdminExportCsv').addEventListener('click', () => {
+    if (!adminCache || !adminCache.bookings.length) return;
+    const headers = ['BookingCode', 'Customer', 'Phone', 'From', 'To', 'PickupDate', 'Vehicle', 'TotalFare', 'Status'];
+    const rows = adminCache.bookings.map((b) => [
+      b.booking_code, b.customer_name, b.customer_phone, b.from_city, b.to_city || '',
+      b.pickup_date, b.car_name, b.total_fare, b.payment_status,
+    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'safarri-bookings.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // -------------------------------------------------------------------------
+  // 3D PERSPECTIVE HIGHWAY & GLASS DEPTH CANVAS + HERO PARALLAX
+  // -------------------------------------------------------------------------
+  function initHero3DCanvas() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const canvas = document.getElementById('hero3dCanvas');
+    const heroSec = document.getElementById('heroSection');
+    const heroBg = document.getElementById('heroBg');
+    if (!canvas || !heroSec) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+
+    function resize() {
+      width = canvas.width = heroSec.offsetWidth;
+      height = canvas.height = heroSec.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    heroSec.addEventListener('mousemove', (e) => {
+      const r = heroSec.getBoundingClientRect();
+      mouseX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      mouseY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      if (heroBg) {
+        heroBg.style.transform = `scale(1.06) translate3d(${(-mouseX * 10).toFixed(1)}px, ${(-mouseY * 8).toFixed(1)}px, 0)`;
+      }
+    });
+
+    const nodes = Array.from({ length: 42 }, () => ({
+      x: (Math.random() - 0.5) * 1400,
+      y: (Math.random() - 0.5) * 520,
+      z: Math.random() * 900 + 120,
+      r: Math.random() * 2.2 + 0.9,
+      hue: Math.random() > 0.72 ? '243,109,37' : '56,208,255',
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      const cx = width / 2 + mouseX * 36;
+      const cy = height * 0.48 + mouseY * 20;
+
+      // Subtle 3D perspective horizon grid lines
+      ctx.strokeStyle = 'rgba(130, 224, 255, 0.11)';
+      ctx.lineWidth = 1;
+      for (let i = -6; i <= 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * 24, cy + 40);
+        ctx.lineTo(cx + i * 220, height + 40);
+        ctx.stroke();
+      }
+
+      // 3D depth particles drifting smoothly toward camera
+      for (const n of nodes) {
+        n.z -= 1.35;
+        if (n.z <= 80) {
+          n.z = 1000;
+          n.x = (Math.random() - 0.5) * 1400;
+          n.y = (Math.random() - 0.5) * 520;
+        }
+        const scale = 340 / n.z;
+        const px = cx + n.x * scale;
+        const py = cy + n.y * scale;
+        const alpha = Math.min(0.65, (1000 - n.z) / 900);
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${n.hue}, ${alpha.toFixed(2)})`;
+        ctx.arc(px, py, Math.max(0.8, n.r * scale * 1.4), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // -------------------------------------------------------------------------
+  // Interactive 3D Pointer-Tracking Tilt & Scroll-Triggered 3D Reveals
+  // -------------------------------------------------------------------------
+  function init3DTilt() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tiltTargets = document.querySelectorAll('.promo-card, .trip-card, .gallery-card');
+    tiltTargets.forEach((card) => {
+      card.classList.add('tilt-card');
+      const glare = document.createElement('div');
+      glare.className = 'tilt-glare';
+      card.appendChild(glare);
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const rotateY = (x - 0.5) * 9;
+        const rotateX = (0.5 - y) * 9;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+        glare.style.opacity = '1';
+        glare.style.background = `radial-gradient(circle at ${Math.round(x * 100)}% ${Math.round(y * 100)}%, rgba(255,255,255,0.28), transparent 58%)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+        glare.style.opacity = '0';
+      });
+    });
+  }
+
+  function initScrollReveals() {
+    const revealEls = document.querySelectorAll(
+      '.section-promos, .section-usp, .section-services, .section-intro, .section-editorial, .seo-category'
+    );
+    revealEls.forEach((el) => el.classList.add('reveal-3d'));
+
+    if (!('IntersectionObserver' in window)) {
+      revealEls.forEach((el) => el.classList.add('in-view'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  }
+
+  // -------------------------------------------------------------------------
+  // TRIPTITAN-INSPIRED CINEMA SLIDESHOW, HEADER SCROLL, FLEET ACCORDION & SPLIT SERVICES
+  // -------------------------------------------------------------------------
+  function initScrollHeader() {
+    const header = document.getElementById('sv_header');
+    if (!header) return;
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  function initCinemaSlideshow() {
+    const slides = document.querySelectorAll('#heroPlanScenes .hero-car-slide');
+    if (!slides.length) return;
+    let userClickedTab = false;
+    document.querySelectorAll('.trip-tab').forEach((btn) => {
+      btn.addEventListener('click', () => { userClickedTab = true; });
+    });
+    document.querySelectorAll('#heroSlideDots .h-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        userClickedTab = true;
+        setTripTab(dot.dataset.dotTrip);
+      });
+    });
+
+    const planOrder = ['oneWay', 'roundTrip', 'local', 'airport'];
+    let idx = 0;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        if (userClickedTab) return;
+        idx = (idx + 1) % planOrder.length;
+        syncHeroPlanBackdrop(planOrder[idx]);
+      }, 4800);
+    }
+  }
+
+  function initFleetAccordion() {
+    const cards = document.querySelectorAll('.fleet-acc-card');
+    cards.forEach((card) => {
+      const activate = () => {
+        cards.forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+      };
+      card.addEventListener('mouseenter', activate);
+      card.addEventListener('click', activate);
+    });
+
+    document.querySelectorAll('[data-quick-explore]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setTripTab(btn.dataset.quickExplore);
+        searchForm.requestSubmit();
+      });
+    });
+  }
+
+  function initServicesSplitShowcase() {
+    const SERVICE_DATA = {
+      roundtrip: {
+        img: '/assets/service-roundtrip.jpg',
+        pill: '01 · OUTSTATION',
+        title: 'ROUNDTRIP CABS',
+        desc: 'Our premium roundtrip services will pamper you with an absolutely comfortable drive from your doorstep & back. Our chauffeurs are not only courteous but are also expert travel companions that will make your road travel memorable.',
+        benefits: ['👨‍✈️ Expert Chauffeurs', '🛡️ Safety Certified', '📍 Multiple Stops'],
+        preset: 'roundTrip',
+        cta: 'Book Roundtrip Cab ↗',
+      },
+      oneway: {
+        img: '/assets/service-oneway.jpg',
+        pill: '02 · INTERCITY',
+        title: 'ONEWAY DROPS',
+        desc: 'Our network of over 15 lakh one way routes ensures that there is no corner of the country that you can’t travel with us. Pay only one side charge at rock bottom rates. If you need to be somewhere, we’ll get you there.',
+        benefits: ['🗺️ 15 Lakh Routes', '💰 Lowest Fares', '✅ All Inclusive Prices'],
+        preset: 'oneWay',
+        cta: 'Book One-Way Drop ↗',
+      },
+      local: {
+        img: '/assets/service-local.jpg',
+        pill: '03 · CITY HOURLY',
+        title: 'LOCAL RENTALS',
+        desc: 'Book our flexible hourly rental cabs and get chauffeured within the city for your business meetings or shopping chores. Our local rentals are available for 4 hours, 8 hours or 12 hours, based on your needs.',
+        benefits: ['📦 Flexible Packages', '🚘 Cab At Your Disposal', '📍 Multiple Stops'],
+        preset: 'local',
+        cta: 'Book Local Rental ↗',
+      },
+      airport: {
+        img: '/assets/service-airport.jpg',
+        pill: '04 · TERMINAL EXPRESS',
+        title: 'AIRPORT TRANSFERS',
+        desc: 'We care about your flight as much as you do. Our airport transfer services across airports in the country offer pickups and drops with complete reliability. Book in advance and rest easy — we will take care of the rest.',
+        benefits: ['⏰ Reliability Guaranteed', '💰 Lowest Fares', '🤝 Courteous Chauffeurs'],
+        preset: 'airport',
+        cta: 'Book Airport Transfer ↗',
+      },
+    };
+
+    const buttons = document.querySelectorAll('.svc-sel-card');
+    const stageImg = document.getElementById('serviceStageImg');
+    const stagePill = document.getElementById('serviceStagePill');
+    const stageTitle = document.getElementById('serviceStageTitle');
+    const stageDesc = document.getElementById('serviceStageDesc');
+    const stageBenefits = document.getElementById('serviceStageBenefits');
+    const stageCta = document.getElementById('serviceStageCta');
+
+    function selectService(key) {
+      const d = SERVICE_DATA[key];
+      if (!d) return;
+      buttons.forEach((b) => b.classList.toggle('active', b.dataset.svc === key));
+      if (stageImg) stageImg.src = d.img;
+      if (stagePill) stagePill.textContent = d.pill;
+      if (stageTitle) stageTitle.textContent = d.title;
+      if (stageDesc) stageDesc.textContent = d.desc;
+      if (stageBenefits) stageBenefits.innerHTML = d.benefits.map((b) => `<span>${b}</span>`).join('');
+      if (stageCta) {
+        stageCta.dataset.preset = d.preset;
+        stageCta.textContent = d.cta;
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => selectService(btn.dataset.svc));
+      btn.addEventListener('mouseenter', () => selectService(btn.dataset.svc));
+    });
+
+    const floatingConcierge = document.getElementById('floatingConciergeBtn');
+    const chatbotEl = document.getElementById('savaariChatbot');
+    const launcherWrap = document.getElementById('catBotLauncherWrap');
+    const closeChatbotBtn = document.getElementById('closeChatbotBtn');
+    const cbMessages = document.getElementById('cbMessages');
+    const cbForm = document.getElementById('cbForm');
+    const cbInput = document.getElementById('cbInput');
+
+    function appendChatMsg(role, html) {
+      if (!cbMessages) return;
+      const div = document.createElement('div');
+      div.className = `cb-msg ${role}`;
+      div.innerHTML = html;
+      cbMessages.appendChild(div);
+      cbMessages.scrollTop = cbMessages.scrollHeight;
+    }
+
+    function getSavaariBotReply(raw) {
+      const q = (raw || '').toLowerCase();
+      if (/^(hi|hello|hey|vanakkam|namaste|good\s)/i.test(q)) {
+        return 'Hello! 🐾 Welcome to <strong>Savaari</strong>. I can help you with <strong>cab fares, One Way / Round Trip / Local / Airport bookings, Char Dham 2026 packages, cancellations</strong>, or <strong>24×7 helpline</strong>. What are you planning today?';
+      }
+      if (q.includes('fare') || q.includes('price') || q.includes('rate') || q.includes('cost') || q.includes('km')) {
+        return 'Our transparent fares start from:<br>• <strong>One Way / Outstation</strong>: from <strong>₹13.5/km</strong> (Hatchback/Sedan), SUVs from ₹17/km<br>• <strong>Local Hourly</strong>: 8 Hr / 80 Km &amp; 12 Hr / 120 Km packages<br>• <strong>Airport Transfers</strong>: Fixed upfront fares with live flight tracking<br>Enter your route in the yellow box above and click <strong>EXPLORE CABS</strong> for exact quotes!';
+      }
+      if (q.includes('char dham') || q.includes('chardham') || q.includes('kedarnath') || q.includes('badrinath') || q.includes('yatra')) {
+        return '<strong>Char Dham Yatra 2026 Cabs</strong> start at <strong>₹4,325/day</strong> from Haridwar/Dehradun/Rishikesh (₹4,696/day from Delhi NCR). Includes 1 Dham, 2 Dhams &amp; 4 Dhams with Uttarakhand-registered cabs &amp; hill permits! Click the <strong>CHARDHAM CAB PACKAGES</strong> card on Home to book.';
+      }
+      if (q.includes('cancel') || q.includes('refund')) {
+        return '<strong>Free Cancellation</strong> is available up to <strong>1 hour before pickup</strong> on standard outstation, local &amp; airport cabs! (For Char Dham packages: 50% refund if cancelled 12+ hrs before pickup.)';
+      }
+      if (q.includes('book') || q.includes('how') || q.includes('reserve')) {
+        return 'Booking takes under 60 seconds:<br>1. Choose <strong>ONE WAY, ROUND TRIP, LOCAL, or AIRPORT</strong><br>2. Enter pickup city, destination, date &amp; time<br>3. Click <strong>EXPLORE CABS</strong>, pick your car &amp; confirm via Razorpay or ₹0 advance!';
+      }
+      if (q.includes('airport') || q.includes('flight')) {
+        return '<strong>Savaari Airport Cabs</strong> offer 100% on-time terminal pickup &amp; drop across all major Indian airports with live flight tracking and zero waiting stress.';
+      }
+      if (q.includes('local') || q.includes('hour') || q.includes('city')) {
+        return '<strong>Local Hourly Cabs</strong> are available in flexible <strong>4 Hr / 40 Km, 8 Hr / 80 Km, and 12 Hr / 120 Km</strong> packages with a dedicated chauffeur for multiple city stops.';
+      }
+      if (q.includes('tempo') || q.includes('group') || q.includes('bus') || q.includes('seater')) {
+        return 'Traveling with a big group? We offer clean AC <strong>9, 12, 16, 20 &amp; 26-Seater Tempo Travellers &amp; Minibuses</strong> across India! Check <em>Tempo Travellers and Minibuses</em> in the footer.';
+      }
+      if (q.includes('otp') || q.includes('login') || q.includes('whatsapp')) {
+        return 'Click the <strong>User Icon</strong> in the top-right header and enter your 10-digit mobile number — you will receive an instant <strong>6-digit OTP on WhatsApp</strong> to sign in and view your bookings!';
+      }
+      if (q.includes('contact') || q.includes('help') || q.includes('phone') || q.includes('call') || q.includes('support') || q.includes('number')) {
+        return 'Our <strong>24×7 Travel Desk</strong> is always ready for you! Call <a href="tel:9045450000"><strong>90 4545 0000</strong></a> anytime for custom itineraries or instant booking assistance.';
+      }
+      if (q.includes('thank') || q.includes('bye') || q.includes('ok')) {
+        return 'You\'re most welcome! 🐾 Have a safe and happy journey with <strong>Savaari</strong>. I\'m right here at the side whenever you need me!';
+      }
+      return 'Great question! For instant quotes, enter your cities in the booking bar above, or call our 24×7 Travel Expert at <a href="tel:9045450000"><strong>90 4545 0000</strong></a>. You can also tap any quick topic below!';
+    }
+
+    let greeted = false;
+    function openChatbot() {
+      if (!chatbotEl) return;
+      chatbotEl.hidden = false;
+      if (launcherWrap) launcherWrap.style.display = 'none';
+      if (!greeted) {
+        greeted = true;
+        appendChatMsg('bot', 'Hi there! 🐾 I\'m your <strong>Savaari Cat Assistant</strong>. Ask me anything about <strong>cab fares, booking, Char Dham 2026, airport transfers, or cancellations</strong>!');
+      }
+      if (cbInput) setTimeout(() => cbInput.focus(), 120);
+    }
+
+    function closeChatbot() {
+      if (chatbotEl) chatbotEl.hidden = true;
+      if (launcherWrap) launcherWrap.style.display = 'flex';
+    }
+
+    if (floatingConcierge) {
+      floatingConcierge.addEventListener('click', openChatbot);
+    }
+    if (closeChatbotBtn) {
+      closeChatbotBtn.addEventListener('click', closeChatbot);
+    }
+    document.querySelectorAll('#cbQuickChips .cb-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const text = chip.dataset.q || chip.textContent;
+        appendChatMsg('user', text);
+        setTimeout(() => appendChatMsg('bot', getSavaariBotReply(text)), 260);
+      });
+    });
+    if (cbForm && cbInput) {
+      cbForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = cbInput.value.trim();
+        if (!text) return;
+        appendChatMsg('user', text);
+        cbInput.value = '';
+        setTimeout(() => appendChatMsg('bot', getSavaariBotReply(text)), 280);
+      });
+    }
+
+    // =====================================================================
+    // LIVE INTERACTIVE CAT REACTIONS: Mouse Eye-Tracking, Blink, Eye-Roll & Tongue Blep!
+    // =====================================================================
+    const catRig = document.getElementById('catRig');
+    const pupilL = document.getElementById('catPupilL');
+    const pupilR = document.getElementById('catPupilR');
+    const peekBubble = document.getElementById('catPeekBubble');
+    if (catRig && pupilL && pupilR && floatingConcierge) {
+      let busyReaction = false;
+
+      // 1. Live 360° Eye Tracking Following Mouse Cursor & Form Activity
+      window.addEventListener('mousemove', (e) => {
+        if (busyReaction || (chatbotEl && !chatbotEl.hidden)) return;
+        const rect = catRig.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.55;
+        const cy = rect.top + rect.height * 0.48;
+        const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+        const dist = Math.min(4.2, Math.hypot(e.clientX - cx, e.clientY - cy) / 55);
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        pupilL.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+        pupilR.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+        const headTilt = Math.max(-6, Math.min(6, (e.clientY - cy) / 90));
+        catRig.style.transform = `rotate(${headTilt.toFixed(1)}deg)`;
+      }, { passive: true });
+
+      // 2. Natural Eyelid Blink every ~3.8s
+      setInterval(() => {
+        if (chatbotEl && !chatbotEl.hidden) return;
+        catRig.classList.add('is-blinking');
+        setTimeout(() => catRig.classList.remove('is-blinking'), 150);
+      }, 3800);
+
+      // 3. Playful Spontaneous Reactions: Eye-Roll (Kanna Uruttum) & Tongue Blep (Naakkaa Neetti Kaattum)
+      function triggerEyeRoll(msg) {
+        busyReaction = true;
+        catRig.classList.add('is-eyeroll');
+        if (peekBubble && msg) peekBubble.textContent = msg;
+        setTimeout(() => {
+          catRig.classList.remove('is-eyeroll');
+          busyReaction = false;
+        }, 1250);
+      }
+
+      function triggerBlep(msg, ms = 1800) {
+        catRig.classList.add('is-blep');
+        if (peekBubble && msg) peekBubble.textContent = msg;
+        setTimeout(() => catRig.classList.remove('is-blep'), ms);
+      }
+
+      let reactStep = 0;
+      setInterval(() => {
+        if (chatbotEl && !chatbotEl.hidden) return;
+        reactStep = (reactStep + 1) % 3;
+        if (reactStep === 0) triggerEyeRoll('Checking your trip! 👀');
+        else if (reactStep === 1) triggerBlep('Psst... click me! 😛', 1900);
+        else if (peekBubble) peekBubble.textContent = 'Need a cab? Ask me! 🐾';
+      }, 5200);
+
+      // 4. Context-Aware Reactions When User Fills Booking Form or Hovers EXPLORE CABS!
+      document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.closest('#bookingWidget')) {
+          floatingConcierge.classList.add('cat-awake');
+          triggerEyeRoll('Ooh, road trip?! 🚗');
+          setTimeout(() => floatingConcierge.classList.remove('cat-awake'), 2600);
+        }
+      });
+
+      const exploreBtn = document.getElementById('exploreCabsBtn');
+      if (exploreBtn) {
+        exploreBtn.addEventListener('mouseenter', () => {
+          floatingConcierge.classList.add('cat-awake');
+          triggerBlep('Let\'s gooo! 🐾😛', 2000);
+        });
+        exploreBtn.addEventListener('mouseleave', () => {
+          setTimeout(() => floatingConcierge.classList.remove('cat-awake'), 900);
+        });
+      }
+
+      floatingConcierge.addEventListener('mouseenter', () => {
+        triggerBlep('Meow! Click to chat 😛', 1600);
+      });
+    }
+  }
+
+  // Auto-popup 24x7 Travel Expert Ad Poster once per session on scroll (matching Savaari.com)
+  function initScrollExpertPopup() {
+    if (sessionStorage.getItem('safarri_expert_shown')) return;
+    const onScrollPopup = () => {
+      if (window.scrollY > 480 && document.getElementById('view-home')?.classList.contains('active')) {
+        sessionStorage.setItem('safarri_expert_shown', '1');
+        window.removeEventListener('scroll', onScrollPopup);
+        if (modalBackdrop.hidden) {
+          modalBackdrop.hidden = false;
+          expertModal.hidden = false;
+        }
+      }
+    };
+    window.addEventListener('scroll', onScrollPopup, { passive: true });
+  }
+
+  // Live Typewriter Animation inside FROM / TO Search Bars
+  let typistTimer = null;
+  function initSearchTypist() {
+    if (typistTimer) clearInterval(typistTimer);
+    const fromSamples = ['Chennai, Tamil Nadu', 'Bangalore, Karnataka', 'Coimbatore, Tamil Nadu', 'Mumbai, Maharashtra', 'Hyderabad, Telangana'];
+    const toSamples = ['Tiruvannamalai, Tamil Nadu', 'Pondicherry, Puducherry', 'Mysore, Karnataka', 'Ooty, Tamil Nadu', 'Coorg, Karnataka'];
+    let wordIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+
+    typistTimer = setInterval(() => {
+      const fromEl = document.getElementById('pickupInput');
+      const toEl = document.getElementById('dropInput');
+      const wFrom = fromSamples[wordIdx % fromSamples.length];
+      const wTo = toSamples[wordIdx % toSamples.length];
+      const maxLen = Math.max(wFrom.length, wTo.length);
+
+      if (!deleting) {
+        charIdx += 1;
+        if (charIdx > maxLen + 10) deleting = true;
+      } else {
+        charIdx -= 1;
+        if (charIdx <= 0) {
+          deleting = false;
+          wordIdx += 1;
+        }
+      }
+
+      if (fromEl && document.activeElement !== fromEl && !fromEl.value) {
+        fromEl.placeholder = wFrom.slice(0, Math.min(charIdx, wFrom.length)) + (charIdx <= wFrom.length ? '|' : '');
+      }
+      if (toEl && document.activeElement !== toEl && !toEl.value) {
+        toEl.placeholder = wTo.slice(0, Math.min(charIdx, wTo.length)) + (charIdx <= wTo.length ? '|' : '');
+      }
+    }, 85);
+  }
+
+  // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
+  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.aboutTab;
+      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.about-tab-panel').forEach((p) => {
+        p.hidden = p.id !== `aboutPanel-${t}`;
+      });
+    });
+  });
+
+  // Careers Role Filter
+  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.careerCat;
+      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
+        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
+      });
+    });
+  });
+
+  // Char Dham 1 DHAM / 2 DHAMS / 4 DHAMS Interactive Controller
+  (function initCharDhamPage() {
+    const itins = {
+      '1': ['Kedarnath Dham', 'Badrinath Dham', 'Gangotri Dham', 'Yamunotri Dham'],
+      '2': ['Kedarnath & Badrinath (Do Dham)', 'Yamunotri & Gangotri (Do Dham)'],
+      '4': ['Kedarnath, Badrinath, Gangotri, Yamunotri'],
+    };
+    const dhamTabs = document.querySelectorAll('.cd-dham-tab');
+    const itinSelect = document.getElementById('cdItinerary');
+    const cdForm = document.getElementById('charDhamBookingForm');
+    if (dhamTabs.length && itinSelect) {
+      dhamTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.dham || '4';
+          dhamTabs.forEach((b) => b.classList.toggle('active', b === btn));
+          const list = itins[d] || itins['4'];
+          itinSelect.innerHTML = list.map((item) => `<option value="${item}">${item}</option>`).join('');
+        });
+      });
+    }
+    if (cdForm) {
+      cdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.tripType = 'roundTrip';
+        state.fromCity = document.getElementById('cdFromCity')?.value || 'Haridwar, Uttarakhand';
+        state.toCity = document.getElementById('cdItinerary')?.value || 'Kedarnath, Badrinath, Gangotri, Yamunotri';
+        state.pickupDate = document.getElementById('cdPickupDate')?.value || state.pickupDate;
+        state.returnDate = document.getElementById('cdReturnDate')?.value || state.returnDate;
+        state.pickupTime = document.getElementById('cdPickupTime')?.value || '7:00 AM';
+        setTripTab('roundTrip');
+        navigateTo('home');
+        setTimeout(() => {
+          const form = document.getElementById('cabSearchForm');
+          if (form) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }, 60);
+      });
+    }
+    document.querySelectorAll('.cd-quick-book').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.tripType = 'roundTrip';
+        state.fromCity = btn.dataset.cdFrom || 'Haridwar, Uttarakhand';
+        state.toCity = btn.dataset.cdTo || 'Kedarnath, Uttarakhand';
+        setTripTab('roundTrip');
+        navigateTo('home');
+        setTimeout(() => {
+          const form = document.getElementById('cabSearchForm');
+          if (form) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }, 60);
+      });
+    });
+  })();
+
+  updateHeaderAdminState();
+  renderBookingFields();
+  initSearchTypist();
+  initScrollHeader();
+  initCinemaSlideshow();
+  initFleetAccordion();
+  initServicesSplitShowcase();
+  initHero3DCanvas();
+  init3DTilt();
+  initScrollReveals();
+  initScrollExpertPopup();
+})();

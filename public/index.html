@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAVAARI — India's Largest Intercity &amp; Local Cab Service</title>
+  <meta name="description" content="Book Outstation One Way, Round Trip, Local Hourly Rentals, and Airport Taxi Cabs across 2000+ cities in India with Safarri. Zero-cost booking &amp; free cancellation." />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TaxiService",
+      "name": "Safarri Cabs",
+      "description": "India's Largest Intercity and Local Cab Services across 2000+ cities.",
+      "telephone": "+91-9045450000",
+      "areaServed": "IN",
+      "priceRange": "₹₹"
+    }
+  </script>
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- 72px EXACT SAVAARI HEADER (LOGO | 24x7 HELPLINE | BLOG | APP | LOGIN) -->
+  <!-- ===================================================================== -->
+  <header id="sv_header" class="sv-header" role="banner">
+    <div class="header-inner">
+      <a href="#home" class="brand-logo" data-nav="home" aria-label="Savaari Home">
+        <span class="logo-20-orbit" aria-hidden="true">
+          <span class="logo-two">2</span>
+          <span class="logo-zero-track">
+            <svg class="zero-track-svg" viewBox="0 0 44 44" width="38" height="38">
+              <!-- Outer yellow ring -->
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#f5a600" stroke-width="5.5"/>
+              <!-- Subtle road dash -->
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#1c1f24" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.5"/>
+              <!-- Centered YEARS text -->
+              <text x="22" y="24.5" text-anchor="middle" font-family="Poppins, sans-serif" font-size="6.2" font-weight="800" fill="#1c1f24" letter-spacing="0.4">YEARS</text>
+              <!-- Orbiting miniature car around the 0 -->
+              <g class="orbiting-car">
+                <rect x="17" y="0.5" width="10" height="6" rx="2.4" fill="#1c1f24"/>
+                <rect x="19" y="1.4" width="6" height="4.2" rx="1.2" fill="#ffbe26"/>
+                <circle cx="26.5" cy="2" r="0.8" fill="#ffffff"/>
+                <circle cx="26.5" cy="5" r="0.8" fill="#ffffff"/>
+              </g>
+            </svg>
+          </span>
+        </span>
+        <span class="logo-wordmark">SAVAARI</span>
+      </a>
+
+      <a href="tel:9045450000" class="helpline-pill" title="Call 24x7 Travel Helpline">
+        <span class="helpline-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>24x7</span>
+        </span>
+        <span class="helpline-right">90 4545 0000</span>
+      </a>
+
+      <div class="header-actions">
+        <a href="#blog" class="header-blog-link" id="btnBlog">Blog</a>
+        <button type="button" class="btn-header-elevated" id="btnDownloadApp">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Download App</span>
+        </button>
+        <button type="button" class="btn-header-elevated btn-login-icon-only" id="btnLogin" title="Login / Account" aria-label="Login">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Open menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide Drawer -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <div class="drawer-head">
+      <span class="logo-wordmark">SAFARRI</span>
+      <button type="button" class="drawer-close" id="mobileDrawerClose" aria-label="Close menu">&times;</button>
+    </div>
+    <div class="drawer-links">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#blog" id="drawerBlogLink">Blog &amp; Road Trips</a>
+      <a href="#about" data-nav="about">About Us</a>
+      <a href="#contact" data-nav="contact">Contact Us</a>
+    </div>
+    <div class="drawer-foot">
+      <a href="tel:9045450000" class="drawer-call">24x7 Helpline: 90 4545 0000</a>
+      <button type="button" class="btn-orange-full" id="drawerLoginBtn">Login / Super Admin</button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HOME (EXACT SAVAARI LAYOUT + TRIPTITAN-GRADE ANIMATIONS)      -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="page-view active">
+    <!-- Dynamic 4-Tab Hero: One Way (360° 3D Taxi on White) | Round Trip, Local, Airport (Full-Bleed Scenic Backdrops) -->
+    <section class="hero-section hero-white-split" id="heroSection" data-active-trip="oneWay">
+      <!-- Preloaded Full-Bleed Scenic Backdrops (Alternating 1->2->1->2: Round Trip & Airport share the approved Golden-Hour SUV Scene) -->
+      <div class="hero-scene-bg-stage" aria-hidden="true">
+        <div class="hero-scene-layer" data-scene="roundTrip" style="background-image:url('/assets/hero-roundtrip.jpg');background-position:right 22%;"></div>
+        <div class="hero-scene-layer" data-scene="airport" style="background-image:url('/assets/hero-roundtrip.jpg');background-position:right 22%;"></div>
+        <div class="hero-scene-veil"></div>
+      </div>
+
+      <div class="container hero-fg-container">
+        <div class="hero-split-grid hero-taxi-left" id="heroSplitGrid">
+          <!-- Left: Real Photorealistic Yellow Ambassador Taxi (Shown on One Way) -->
+          <div class="hero-split-left-taxi" id="heroTaxiCol">
+            <div class="hero-car-stage-zoom">
+              <img class="hero-single-taxi" src="/assets/hero-taxi-1.jpg" alt="Savaari Iconic Yellow Taxi Cab" />
+            </div>
+          </div>
+
+          <!-- Right (or Left-Aligned on Scenic Tabs): Balanced Editorial Headline -->
+          <div class="hero-split-right-copy" id="heroCopyCol">
+            <div class="hero-eyebrow-dark" id="heroEyebrow">INDIA'S MOST TRUSTED CAB SERVICE</div>
+            <h1 class="hero-bold-title hero-wide-title" id="heroTitle">
+              CELEBRATING <span class="text-yellow">20 YEARS</span><br/>OF SAVAARI
+            </h1>
+            <p class="hero-cute-line" id="heroCuteLine" hidden></p>
+            <div class="hero-trust-metrics" id="heroTrustMetrics">
+              <span><strong>2,000+</strong> Cities</span>
+              <span class="hm-dot">•</span>
+              <span><strong>15 Lakh+</strong> Routes</span>
+              <span class="hm-dot">•</span>
+              <span><strong>5M+</strong> Happy Travellers</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Centered Taxi-Yellow Booking Card (High Contrast on White Background!) -->
+        <div class="booking-widget booking-widget-yellow" id="bookingWidget">
+          <div class="trip-tabs" role="toolbar" aria-label="Trip Mode">
+            <div class="trip-tabs-group" role="group">
+              <button type="button" class="trip-tab active" data-trip="oneWay">ONE WAY</button>
+              <button type="button" class="trip-tab" data-trip="roundTrip">ROUND TRIP</button>
+              <button type="button" class="trip-tab" data-trip="local">LOCAL</button>
+              <button type="button" class="trip-tab" data-trip="airport">AIRPORT</button>
+            </div>
+          </div>
+
+          <form id="cabSearchForm" class="booking-form" autocomplete="off" novalidate>
+            <div class="booking-fields" id="bookingFieldsRow"></div>
+            <p class="form-error-msg" id="searchFormError" hidden></p>
+            <button type="submit" class="explore-cabs-btn explore-cabs-dark luxury-btn" id="exploreCabsBtn">EXPLORE CABS</button>
+          </form>
+        </div>
+
+        <!-- Compact Award Laurel + Single-Line Clickable Ratings Directly Below EXPLORE CABS (Zero Wasted Space!) -->
+        <div class="hero-laurel-foot">
+          <div class="laurel-title laurel-motion-badge">
+            <svg class="laurel-svg laurel-left" width="28" height="32" viewBox="0 0 36 40" fill="none" aria-hidden="true">
+              <path d="M22 36C12 31 7 21 9 8" stroke="#f5a600" stroke-width="2" stroke-linecap="round"/>
+              <path d="M9.5 10C5.5 8 4 5 6.5 3.5C9.5 4.5 11 7 9.5 10Z" fill="#f5a600"/>
+              <path d="M10.5 13C14 11 16 8.5 14.5 6.5C12 7 10 9.5 10.5 13Z" fill="#f5a600"/>
+              <path d="M8.5 17C4 16 2.5 13 5 11C8 11.5 9.5 14 8.5 17Z" fill="#f5a600"/>
+              <path d="M10 19.5C14 18 16.5 15.5 15 13.5C12 14 10 16.5 10 19.5Z" fill="#f5a600"/>
+              <path d="M10 24C5.5 23.5 3.5 21 6 19C9 19 10.5 21.5 10 24Z" fill="#f5a600"/>
+              <path d="M12.5 26C16.5 24.5 18.5 22 17 20C14 20.5 12 23 12.5 26Z" fill="#f5a600"/>
+              <path d="M14 30.5C9.5 30.5 7.5 28.5 9.5 26.5C12.5 26 14.5 28 14 30.5Z" fill="#f5a600"/>
+              <path d="M17.5 32.5C21 31 23 28.5 21 27C18.5 27.5 16.8 29.8 17.5 32.5Z" fill="#f5a600"/>
+            </svg>
+            <h4 class="laurel-shimmer-text">India's Top Rated Car Rental Service</h4>
+            <svg class="laurel-svg laurel-right" width="28" height="32" viewBox="0 0 36 40" fill="none" aria-hidden="true">
+              <path d="M22 36C12 31 7 21 9 8" stroke="#f5a600" stroke-width="2" stroke-linecap="round"/>
+              <path d="M9.5 10C5.5 8 4 5 6.5 3.5C9.5 4.5 11 7 9.5 10Z" fill="#f5a600"/>
+              <path d="M10.5 13C14 11 16 8.5 14.5 6.5C12 7 10 9.5 10.5 13Z" fill="#f5a600"/>
+              <path d="M8.5 17C4 16 2.5 13 5 11C8 11.5 9.5 14 8.5 17Z" fill="#f5a600"/>
+              <path d="M10 19.5C14 18 16.5 15.5 15 13.5C12 14 10 16.5 10 19.5Z" fill="#f5a600"/>
+              <path d="M10 24C5.5 23.5 3.5 21 6 19C9 19 10.5 21.5 10 24Z" fill="#f5a600"/>
+              <path d="M12.5 26C16.5 24.5 18.5 22 17 20C14 20.5 12 23 12.5 26Z" fill="#f5a600"/>
+              <path d="M14 30.5C9.5 30.5 7.5 28.5 9.5 26.5C12.5 26 14.5 28 14 30.5Z" fill="#f5a600"/>
+              <path d="M17.5 32.5C21 31 23 28.5 21 27C18.5 27.5 16.8 29.8 17.5 32.5Z" fill="#f5a600"/>
+            </svg>
+          </div>
+          <div class="review-icons-bg review-inline-clean">
+            <a class="review-platform review-link" href="https://apps.apple.com/in/app/savaari-outstation-car-rental/id969908111" target="_blank" rel="noopener noreferrer" title="Open Savaari on Apple App Store">
+              <svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-label="App Store">
+                <defs><linearGradient id="asGrad" x1="0" y1="0" x2="0" y2="40"><stop offset="0%" stop-color="#22b5ff"/><stop offset="100%" stop-color="#006be6"/></linearGradient></defs>
+                <rect width="40" height="40" rx="9" fill="url(#asGrad)"/>
+                <path d="M20 9.5L11.6 24.1M20 9.5L28.4 24.1M10 24.8H24.2M26.8 24.8H30M11.6 24.1L9.4 28M28.4 24.1L30.6 28" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="review-inline-text"><strong>App Store</strong> <span class="stars">★★★★★</span> <small>(4.2K+)</small></span>
+            </a>
+            <span class="review-sep" aria-hidden="true">|</span>
+            <a class="review-platform review-link" href="https://www.google.com/search?q=Savaari+Car+Rentals+Reviews" target="_blank" rel="noopener noreferrer" title="View Savaari Reviews on Google">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-label="Google">
+                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span class="review-inline-text"><strong>Google</strong> <span class="stars">★★★★★</span> <small>(6.1K+)</small></span>
+            </a>
+            <span class="review-sep" aria-hidden="true">|</span>
+            <a class="review-platform review-link" href="https://play.google.com/store/apps/details?id=com.savaari.app" target="_blank" rel="noopener noreferrer" title="Open Savaari on Google Play Store">
+              <svg width="20" height="22" viewBox="0 0 24 24" fill="none" aria-label="Play Store">
+                <path d="M3 2.5v19l10.5-9.5L3 2.5z" fill="#00d2ff"/>
+                <path d="M13.5 12L3 2.5l13.8 7.8L13.5 12z" fill="#00f076"/>
+                <path d="M13.5 12l3.3 1.7L3 21.5 13.5 12z" fill="#ff3a44"/>
+                <path d="M16.8 10.3L21 12.7c.7.4.7 1.2 0 1.6l-4.2 2.4L13.5 12l3.3-1.7z" fill="#ffc900"/>
+              </svg>
+              <span class="review-inline-text"><strong>Play Store</strong> <span class="stars">★★★★★</span> <small>(15.5K+)</small></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 3-Column Photorealistic Promo Offer Cards (Exact Savaari Photographic Style) -->
+    <section class="section-promos container reveal-3d">
+      <div class="promo-grid">
+        <article class="promo-card promo-photo-card" data-modal="promo-zero" style="background-image: url('/assets/service-roundtrip.jpg');">
+          <div class="promo-photo-scrim"></div>
+          <div class="promo-card-inner">
+            <span class="promo-pill">ZERO ADVANCE</span>
+            <h3>Book Now at zero cost</h3>
+            <p>Confirm your intercity cab instantly &amp; pay ₹0 upfront.</p>
+          </div>
+          <div class="promo-badge-svg" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+        </article>
+
+        <article class="promo-card promo-photo-card" data-nav="chardham" style="background-image: url('/assets/promo-chardham.jpg');">
+          <div class="promo-photo-scrim"></div>
+          <div class="promo-card-inner">
+            <span class="promo-pill promo-pill-gold">EXCLUSIVE</span>
+            <h3>CHARDHAM CAB PACKAGES</h3>
+            <p>Dedicated chauffeurs for sacred Himalayan &amp; temple routes.</p>
+          </div>
+          <div class="promo-badge-svg" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9H3z"/></svg>
+          </div>
+        </article>
+
+        <article class="promo-card promo-photo-card" data-modal="promo-cancel" style="background-image: url('/assets/service-oneway.jpg');">
+          <div class="promo-photo-scrim"></div>
+          <div class="promo-card-inner">
+            <span class="promo-pill">FLEXIBLE TRAVEL</span>
+            <h3>Free Cancellations upto 1 hour before your trip</h3>
+            <p>Zero cancellation penalty with instant refund assurance.</p>
+          </div>
+          <div class="promo-badge-svg" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: WHAT SETS SAVAARI APART? (Transparent Golden Custom Vector Icons — No White Circles) -->
+    <section class="section-usp container reveal-3d">
+      <h2 class="section-heading-cyan">WHAT SETS SAVAARI APART?</h2>
+      <div class="savaari-features usp-gold-bar">
+        <div class="usp-item">
+          <div class="usp-circle usp-transparent-ring" aria-hidden="true">
+            <!-- Sleek Car + Animated Hygienic Sparkles -->
+            <svg width="38" height="38" viewBox="0 0 36 36" fill="none">
+              <path d="M5 22.5h26v-4.2l-2.6-2.8-3.4-5.2c-.5-.8-1.4-1.3-2.4-1.3h-9.2c-1 0-1.9.5-2.4 1.3l-3.4 5.2L5 18.3v4.2z" stroke="#ffbe26" stroke-width="1.9" stroke-linejoin="round"/>
+              <path d="M9.5 15.5h17" stroke="#ffbe26" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="10.5" cy="23.2" r="2.6" fill="#1c1f24" stroke="#ffbe26" stroke-width="1.9"/>
+              <circle cx="25.5" cy="23.2" r="2.6" fill="#1c1f24" stroke="#ffbe26" stroke-width="1.9"/>
+              <path class="usp-sparkle" d="M28.5 5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="#ffbe26"/>
+              <path class="usp-sparkle" d="M8 5.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4z" fill="#ffd970"/>
+            </svg>
+          </div>
+          <span>Clean and Hygienic Car</span>
+        </div>
+
+        <div class="usp-item">
+          <div class="usp-circle usp-transparent-ring" aria-hidden="true">
+            <!-- Transparent ₹ Billing Receipt + Verified Check -->
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <path d="M9 5.5h14l4 4v21l-3-2-3 2-3-2-3 2-3-2-3 2v-25z" stroke="#ffbe26" stroke-width="1.9" stroke-linejoin="round"/>
+              <path d="M13.5 12h8M13.5 15.2h8M16.2 12c2.1 0 3.3 1.1 3.3 2.6 0 1.6-1.3 2.7-3.4 2.7h-2.1l4.8 4.7" stroke="#ffbe26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="26.5" cy="25.5" r="4.8" fill="#1c1f24" stroke="#ffbe26" stroke-width="1.7"/>
+              <path d="M24.4 25.5l1.5 1.5 2.8-3" stroke="#ffbe26" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span>Transparent Billing</span>
+        </div>
+
+        <div class="usp-item">
+          <div class="usp-circle usp-transparent-ring" aria-hidden="true">
+            <!-- Expert Chauffeur Cap + Steering Wheel -->
+            <svg width="38" height="38" viewBox="0 0 36 36" fill="none">
+              <path d="M10.5 10.5L18 7l7.5 3.5-1.6 3H12.1l-1.6-3z" stroke="#ffbe26" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M11.5 13.5h13" stroke="#ffbe26" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="18" cy="23.5" r="7.2" stroke="#ffbe26" stroke-width="1.9"/>
+              <circle cx="18" cy="23.5" r="2.1" fill="#ffbe26"/>
+              <path d="M11.4 21.8h4.6M20 21.8h4.6M18 25.6v5" stroke="#ffbe26" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span>Expert Chauffeurs</span>
+        </div>
+
+        <div class="usp-item">
+          <div class="usp-circle usp-transparent-ring" aria-hidden="true">
+            <!-- Authentic India Map Silhouette + Glowing City Pins -->
+            <svg width="38" height="38" viewBox="0 0 36 36" fill="none">
+              <path d="M16.2 4.5l3.2 1.2 1.8 2.7-1.4 2.2 2.4 1.8 4.4.4 2.2 2.1-1.6 2.8-2.6-.8-2.2 2.5-1.2 4.2-2.6 5.2-1.8 2.7-1.7-2.4-2.2-5.4-1.8-4.5-3.4-1.6 1.2-3.4 2.5-1.8-1-2.6 2.7-2.4 3.1-2.9z" stroke="#ffbe26" stroke-width="1.75" stroke-linejoin="round" fill="rgba(255,190,38,0.09)"/>
+              <circle class="usp-city-dot" cx="16.8" cy="11.5" r="1.4" fill="#ffbe26"/>
+              <circle class="usp-city-dot" cx="13.8" cy="17.8" r="1.4" fill="#ffbe26"/>
+              <circle class="usp-city-dot" cx="20.5" cy="16.5" r="1.4" fill="#ffbe26"/>
+              <circle class="usp-city-dot" cx="16.5" cy="24.2" r="1.5" fill="#ffbe26"/>
+            </svg>
+          </div>
+          <span>2000+ cities</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: OUR SERVICES (Exact Savaari 4-Column Grid + Frosted Glass & 3D Tilt) -->
+    <section class="section-services container reveal-3d">
+      <div class="mandala-header">
+        <h2 class="section-heading-cyan">OUR SERVICES</h2>
+      </div>
+      <div class="services-grid">
+        <article class="trip-card" data-preset="roundTrip">
+          <div class="trip-card-img-wrap">
+            <img src="/assets/service-roundtrip.jpg" alt="Roundtrip Cabs on scenic highway" loading="lazy" />
+            <div class="trip-card-badge" title="Roundtrip Cabs">⇄</div>
+          </div>
+          <div class="trip-card-body">
+            <h2>ROUNDTRIP CABS</h2>
+            <p>Our premium roundtrip services will pamper you with an absolutely comfortable drive from your doorstep &amp; back. Our chauffeurs are not only courteous but are also expert travel companions that will make your road travel memorable.</p>
+            <div class="mini-benefits">
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M8 8.5L14 6l6 2.5-1.2 2.2H9.2L8 8.5z" stroke="#1c1f24" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14" cy="14" r="2.6" stroke="#1c1f24" stroke-width="1.5"/><circle cx="14" cy="21" r="4.2" stroke="#f5a600" stroke-width="1.6"/><circle cx="14" cy="21" r="1.2" fill="#1c1f24"/><path d="M10.2 20.2h2.4M15.4 20.2h2.4M14 22.2v2.6" stroke="#f5a600" stroke-width="1.4" stroke-linecap="round"/></svg></span><small>Expert Chauffeurs</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M14 4.5l7.5 3v6.2c0 4.8-3.1 8.4-7.5 9.8-4.4-1.4-7.5-5-7.5-9.8V7.5L14 4.5z" stroke="#1c1f24" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 14l2.4 2.4 4.8-4.8" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>Safety Certified</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M9 21c3.5 0 3.5-5 7-5s3.5-5 7-5" stroke="#1c1f24" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/><circle cx="8" cy="20" r="2.6" fill="#f5a600" stroke="#1c1f24" stroke-width="1.3"/><circle cx="20" cy="9" r="2.6" fill="#16a34a" stroke="#1c1f24" stroke-width="1.3"/></svg></span><small>Multiple Stops</small></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="trip-card" data-preset="oneWay">
+          <div class="trip-card-img-wrap">
+            <img src="/assets/service-oneway.jpg" alt="Oneway Drops on expressway" loading="lazy" />
+            <div class="trip-card-badge" title="Oneway Drops">→</div>
+          </div>
+          <div class="trip-card-body">
+            <h2>ONEWAY DROPS</h2>
+            <p>Our network of over 15 lakh one way routes ensures that there is no corner of the country that you can’t travel with us. Pay only one side charge at rock bottom rates. If you need to be somewhere, we’ll get you there.</p>
+            <div class="mini-benefits">
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M6 22c2.5-6 6.5-6 9-10s3.5-5 7-6" stroke="#1c1f24" stroke-width="1.6" stroke-linecap="round"/><path d="M10 22c2-4.5 5-4.8 7-8s2.5-4 5.5-5" stroke="#9ca3af" stroke-width="1.3" stroke-linecap="round"/><circle cx="20.5" cy="7.5" r="2.2" fill="#f5a600"/></svg></span><small>15 Lakh Routes</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="6" y="7" width="16" height="10" rx="2" stroke="#1c1f24" stroke-width="1.5"/><path d="M11.5 10h5M11.5 12h5M13.3 10c1.2 0 2 .6 2 1.5s-.8 1.5-2 1.5H12l2.8 2.5" stroke="#f5a600" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20.5h11.5c1.5 0 2.5-.8 3.5-1.8" stroke="#1c1f24" stroke-width="1.5" stroke-linecap="round"/></svg></span><small>Lowest Fares</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="5.5" y="8" width="17" height="12" rx="2.5" stroke="#1c1f24" stroke-width="1.5"/><circle cx="14" cy="14" r="3.2" stroke="#16a34a" stroke-width="1.6"/><path d="M12.6 14l1 1 2-2" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small>All Inclusive Prices</small></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="trip-card" data-preset="local">
+          <div class="trip-card-img-wrap">
+            <img src="/assets/service-local.jpg" alt="Local Rentals in city" loading="lazy" />
+            <div class="trip-card-badge" title="Local Rentals">⏱</div>
+          </div>
+          <div class="trip-card-body">
+            <h2>LOCAL RENTALS</h2>
+            <p>Book our flexible hourly rental cabs and get chauffeured within the city for your business meetings or shopping chores. Our local rentals are available for 4 hours, 8 hours or 12 hours, based on your needs.</p>
+            <div class="mini-benefits">
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="7.5" y="10" width="13" height="9.5" rx="2" stroke="#1c1f24" stroke-width="1.5"/><path d="M7.5 14h13M14 10v9.5" stroke="#f5a600" stroke-width="1.5"/><path d="M11 10c0-1.6 1.3-2.5 3-2.5s3 .9 3 2.5" stroke="#1c1f24" stroke-width="1.4"/></svg></span><small>Flexible Packages</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="8.5" y="4.5" width="11" height="19" rx="2" stroke="#1c1f24" stroke-width="1.5"/><path d="M11.8 11.2l1.6 1.6 3-3" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.8 18.5h6.4l-.6-2.2h-5.2l-.6 2.2z" stroke="#f5a600" stroke-width="1.4" stroke-linejoin="round"/></svg></span><small>Cab At Your Disposal</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M9 21c3.5 0 3.5-5 7-5s3.5-5 7-5" stroke="#1c1f24" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/><circle cx="8" cy="20" r="2.6" fill="#f5a600" stroke="#1c1f24" stroke-width="1.3"/><circle cx="20" cy="9" r="2.6" fill="#16a34a" stroke="#1c1f24" stroke-width="1.3"/></svg></span><small>Multiple Stops</small></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="trip-card" data-preset="airport">
+          <div class="trip-card-img-wrap">
+            <img src="/assets/service-airport.jpg" alt="Airport Transfers" loading="lazy" />
+            <div class="trip-card-badge" title="Airport Transfers">✈</div>
+          </div>
+          <div class="trip-card-body">
+            <h2>AIRPORT TRANSFERS</h2>
+            <p>We care about your flight as much as you do. Our airport transfer services across airports in the country offer pickups and drops with complete reliability. Book in advance and rest easy — we will take care of the rest.</p>
+            <div class="mini-benefits">
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="11.5" r="5" stroke="#1c1f24" stroke-width="1.5"/><path d="M14 9v2.8l2 1.2" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 21.5h13l-1.2-3.2H8.7l-1.2 3.2z" stroke="#f5a600" stroke-width="1.5" stroke-linejoin="round"/></svg></span><small>Reliability Guaranteed</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><rect x="6" y="7" width="16" height="10" rx="2" stroke="#1c1f24" stroke-width="1.5"/><path d="M11.5 10h5M11.5 12h5M13.3 10c1.2 0 2 .6 2 1.5s-.8 1.5-2 1.5H12l2.8 2.5" stroke="#f5a600" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20.5h11.5c1.5 0 2.5-.8 3.5-1.8" stroke="#1c1f24" stroke-width="1.5" stroke-linecap="round"/></svg></span><small>Lowest Fares</small></div>
+              <div><span class="mini-ico mini-diagram"><svg width="24" height="24" viewBox="0 0 28 28" fill="none"><path d="M8 8.5L14 6l6 2.5-1.2 2.2H9.2L8 8.5z" stroke="#1c1f24" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14" cy="14" r="2.6" stroke="#1c1f24" stroke-width="1.5"/><circle cx="14" cy="21" r="4.2" stroke="#f5a600" stroke-width="1.6"/><circle cx="14" cy="21" r="1.2" fill="#1c1f24"/><path d="M10.2 20.2h2.4M15.4 20.2h2.4M14 22.2v2.6" stroke="#f5a600" stroke-width="1.4" stroke-linecap="round"/></svg></span><small>Courteous Chauffeurs</small></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: Company Intro Split Block (Exact Savaari Content + Slow-Drift Photo) -->
+    <section class="section-intro container reveal-3d">
+      <div class="intro-split">
+        <div class="intro-text">
+          <h1>India's Largest Intercity and Local Cab Services</h1>
+          <p>We are Savaari, an online cab booking aggregator, providing customers with reliable and premium Intercity and Local car rental services. Over the last two decades, we are uniquely placed as the largest chauffeur driven car rental company in India in terms of geographical reach across 2000+ cities.</p>
+          <p>Whether you need an outstation One Way drop, a scenic Round Trip, flexible Local Hourly Rentals, or punctual Airport Transfers, our sanitized fleet and verified chauffeurs ensure every journey is effortless.</p>
+          <div class="intro-cta-row">
+            <button type="button" class="btn-cyan-solid luxury-btn" id="btnOpenExpert">Talk to 24x7 Travel Expert</button>
+            <button type="button" class="btn-outline-cyan" onclick="window.print()">Print Fleet Brochure (PDF)</button>
+          </div>
+        </div>
+        <div class="intro-media">
+          <img src="/assets/interior-comfort.jpg" alt="Clean and comfortable Safarri car interior" class="slow-drift-img" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Long-Form Editorial Copy (2-Column Visual Showcase + Big Highlighted Closing Statement) -->
+    <section class="section-editorial container reveal-3d">
+      <div class="editorial-split-card">
+        <div class="editorial-split-text">
+          <h2>Exploring India, one road trip at a time</h2>
+          <p>To us, a road trip is one of the most exhilarating ways to travel the length and breadth of India. There's always something to look at, something to explore and to experience. Because we love travelling by road so much, we've been striving to make sure you have a great experience too across <a href="#bookingWidget" class="inline-cyan-link">2000+ cities across India</a>.</p>
+          <p>Instead of driving yourself, why not sit back and take our chauffeur-driven cabs on your next vacation? We believe that the time you spend on your vacation should be entirely yours. Call our 24x7 travel desk at <a href="tel:9045450000" class="inline-cyan-link">9045450000</a> or <a href="#bookingWidget" class="inline-cyan-link">book an outstation cab</a> online in under 60 seconds.</p>
+        </div>
+        <div class="editorial-split-media">
+          <img src="/assets/service-roundtrip.jpg" alt="Exploring India by road with Savaari chauffeur-driven cab" loading="lazy" />
+        </div>
+      </div>
+
+      <div class="editorial-split-card editorial-split-reverse">
+        <div class="editorial-split-media">
+          <img src="/assets/service-airport.jpg" alt="Savaari airport and transit pickup cab service across India" loading="lazy" />
+        </div>
+        <div class="editorial-split-text">
+          <h2>No matter where you travel - we've got a cab for you</h2>
+          <p>Planning a weekend getaway? Our outstation cab services will help you explore the best destinations, visit all the must-see places and taste the best local food. Did you just land at an airport or railway station closest to your destination? No problem! You can use our airport taxi, the transit pick up service to cover the last mile. We'll get you to your destination and show you some of the best sights along the way.</p>
+        </div>
+      </div>
+
+      <div class="editorial-closing-hero">
+        <span class="ec-lead">Trust us when we say:</span>
+        <strong class="ec-big">Travel begins with <span class="ec-gold">Savaari.</span></strong>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: /select_cars CAB RESULTS PAGE                                 -->
+  <!-- ===================================================================== -->
+  <section id="view-select-cars" class="page-view">
+    <div class="sticky-trip-bar">
+      <div class="container trip-bar-inner">
+        <div class="trip-bar-left">
+          <div class="breadcrumb"><a href="#home" data-nav="home">Home</a> &gt; <span>Select Car</span></div>
+          <h2 id="summaryRouteTitle">Bangalore - Mysore</h2>
+        </div>
+        <div class="trip-bar-meta">
+          <div><small>Trip Type</small><strong id="summaryTripType">One way</strong></div>
+          <div><small>Pick up</small><strong id="summaryPickupDate">13-12-2026</strong></div>
+          <div><small>Time</small><strong id="summaryPickupTime">7:00 AM</strong></div>
+        </div>
+        <button type="button" class="btn-modify-booking" id="btnModifyBooking">Modify Booking</button>
+      </div>
+    </div>
+
+    <div class="results-usp-bar">
+      <div class="container results-usp-inner">
+        <span>✓ Book Now at Zero Cost</span>
+        <span>✓ Free Cancellations Upto 1 Hour</span>
+        <span>✓ 24x7 Customer Support</span>
+      </div>
+    </div>
+
+    <div class="container results-container">
+      <div id="vehicleCardsList" class="vehicle-cards-list"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: EXACT SAVAARI /booking CHECKOUT PAGE CLONE                    -->
+  <!-- ===================================================================== -->
+  <section id="view-checkout" class="page-view">
+    <div class="container checkout-container">
+      <div class="bk-breadcrumb-row">
+        <a href="#home" data-nav="home">Home</a> &gt;
+        <button type="button" class="bk-crumb-btn" id="btnBackToCars">Select Car</button> &gt;
+        <span>Booking</span>
+      </div>
+
+      <form id="checkoutForm" class="savaari-bk-grid" novalidate>
+        <!-- LEFT COLUMN (7fr): Review, Contact/Pickup, Inclusions, Add-ons, Reviews -->
+        <div class="bk-left-col">
+          <!-- A. Review Your Booking -->
+          <div class="bk-card bk-review-card">
+            <div class="bk-banner-review">Review Your Booking</div>
+            <div class="bk-review-body" id="bkReviewSummary"></div>
+          </div>
+
+          <!-- B. Contact & Pickup Details -->
+          <div class="bk-card">
+            <h3 class="bk-card-title">Contact &amp; Pickup Details</h3>
+            <hr class="bk-divider" />
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="custName">Full Name *</label>
+                <input type="text" id="custName" required placeholder="Full Name" />
+              </div>
+              <div class="field-group">
+                <label for="custPhone">Mobile No. *</label>
+                <div class="bk-phone-split">
+                  <select id="custCountryCode" aria-label="ISD Code">
+                    <option value="+91" selected>+91</option>
+                    <option value="+1">+1</option>
+                    <option value="+44">+44</option>
+                    <option value="+971">+971</option>
+                  </select>
+                  <input type="tel" id="custPhone" maxlength="10" required placeholder="Mobile No." />
+                </div>
+              </div>
+            </div>
+
+            <div class="bk-email-row">
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="custEmail">Email ID *</label>
+                <input type="email" id="custEmail" required placeholder="Email ID" />
+              </div>
+              <button type="button" class="bk-pill-toggle" id="btnToggleAltEmail">+ Alternate email</button>
+              <button type="button" class="bk-pill-toggle" id="btnToggleGst">+ Add GST</button>
+            </div>
+
+            <div class="field-group" id="altEmailWrap" style="margin-top:14px;" hidden>
+              <label for="custAltEmail">Alternate Email (optional)</label>
+              <input type="email" id="custAltEmail" placeholder="Alternate Email (optional)" />
+            </div>
+
+            <div class="form-row-2" id="gstFieldsWrap" style="margin-top:14px;" hidden>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="custCompanyName">Company Name</label>
+                <input type="text" id="custCompanyName" maxlength="150" placeholder="Company Name" />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="custGstin">15-digit GSTIN</label>
+                <input type="text" id="custGstin" maxlength="15" placeholder="15-digit GSTIN" />
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-top:16px;margin-bottom:0;">
+              <label for="custPickupAddr">Pickup Location *</label>
+              <input type="text" id="custPickupAddr" required placeholder="Enter exact pickup address / landmark" />
+            </div>
+          </div>
+
+          <!-- C. Inclusions, Exclusions & Terms -->
+          <div class="bk-card">
+            <h4 class="bk-sub-caps">INCLUSIONS</h4>
+            <div class="bk-inc-list" id="bkInclusionsList"></div>
+
+            <button type="button" class="bk-acc-toggle" id="btnToggleExclusions">
+              <span>EXCLUSIONS</span><span>⌄</span>
+            </button>
+            <div class="bk-acc-body" id="bkExclusionsBody" hidden>
+              <div class="bk-inc-item"><span class="bk-x">✕</span><div><strong>Expressway toll</strong><small>Not included (to be paid as per original receipt)</small></div></div>
+              <div class="bk-inc-item"><span class="bk-x">✕</span><div><strong>Extra stops</strong><small>Extra pickups or drops are not included</small></div></div>
+            </div>
+
+            <button type="button" class="bk-terms-link" id="btnToggleTerms">Read Terms and Conditions ⌄</button>
+            <div class="bk-acc-body" id="bkTermsBody" hidden>
+              <ul class="bk-terms-ul">
+                <li><strong>Extra km:</strong> Beyond included package kms, extra per-km charges apply transparently.</li>
+                <li><strong>Pickup and drop:</strong> Covers 1 pickup in your pickup city and 1 drop in your destination city.</li>
+                <li><strong>Toll and state tax:</strong> Standard state tax and highway tolls are included; expressway toll as per receipt.</li>
+                <li><strong>AC on hills:</strong> On steep hill roads, the chauffeur may switch off the AC while climbing.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- D. Personalize Your Journey Add-ons (5 Savaari Add-ons) -->
+          <div class="bk-card">
+            <div class="bk-vas-head">
+              <span class="bk-vas-ico">✨</span>
+              <div>
+                <h3 class="bk-card-title" style="margin:0;">Personalize Your Journey</h3>
+                <small style="color:var(--text-muted);">Enhance your travel experience with our premium add-ons</small>
+              </div>
+            </div>
+            <div class="bk-vas-list" id="bkAddonsList">
+              <label class="bk-vas-row">
+                <input type="checkbox" id="chkLuggageCarrier" data-addon-price="149" />
+                <span class="bk-vas-text">Cab with Luggage Carrier <span class="bk-popular-tag">Most Popular</span></span>
+                <strong id="carrierPriceLabel">₹149</strong>
+              </label>
+              <label class="bk-vas-row">
+                <input type="checkbox" class="bk-extra-addon" data-addon-name="Sightseeing At Source - 6 Hours" data-addon-price="749" />
+                <span class="bk-vas-text">Sightseeing At Source - 6 Hours</span>
+                <strong>₹749</strong>
+              </label>
+              <label class="bk-vas-row">
+                <input type="checkbox" class="bk-extra-addon" data-addon-name="New Car Promise (2023+)" data-addon-price="249" />
+                <span class="bk-vas-text">New Car Promise - Model that is 2023 or newer</span>
+                <strong>₹249</strong>
+              </label>
+              <label class="bk-vas-row">
+                <input type="checkbox" class="bk-extra-addon" data-addon-name="Chauffeur language preference" data-addon-price="199" />
+                <span class="bk-vas-text">Chauffeurs who know your language</span>
+                <strong>₹199</strong>
+              </label>
+              <label class="bk-vas-row">
+                <input type="checkbox" class="bk-extra-addon" data-addon-name="Diesel Car Guarantee" data-addon-price="150" />
+                <span class="bk-vas-text">Diesel Car Guarantee</span>
+                <strong>₹150</strong>
+              </label>
+            </div>
+          </div>
+
+          <!-- E. Rating & Review Card -->
+          <div class="bk-card">
+            <h3 class="bk-card-title" style="margin-bottom:2px;">Rating &amp; Review</h3>
+            <small style="color:var(--text-muted);display:block;margin-bottom:14px;">From verified travellers who booked with Safarri</small>
+            <div class="bk-rating-summary">
+              <span class="bk-rating-box">4.7</span>
+              <div>
+                <div class="stars" style="font-size:16px;">★★★★★</div>
+                <small style="color:var(--text-muted);"><strong>Excellent</strong> · 380 verified ratings</small>
+              </div>
+            </div>
+            <div class="bk-review-quote">
+              <div class="bk-rev-head">
+                <span class="bk-rev-avatar">BV</span>
+                <div><strong>Balamurugan V</strong> <span style="color:var(--green);">✓</span><br/><small style="color:var(--text-muted);">★★★★★ · Verified Traveller</small></div>
+              </div>
+              <p>"Driver was very polite and drove with calm &amp; steady.. neat work from him and spotless AC cabin."</p>
+            </div>
+            <div class="bk-trust-pill">🛡️ Trusted by 5M+ customers</div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (5fr Sticky): Free Cancellation + Payment Options + Coupon + PROCEED + Fare Breakup -->
+        <aside class="bk-right-col">
+          <div class="bk-cancel-banner">
+            <span>🛡️</span>
+            <span>Free cancellation till <strong>1 hr</strong> of departure</span>
+          </div>
+
+          <div class="bk-card bk-pay-card">
+            <h3 class="bk-card-title" style="margin-bottom:12px;">Payment Options</h3>
+            <div class="bk-discount-applied" id="bkInstantDiscountBar">✓ ₹104 instant discount applied</div>
+
+            <div class="bk-pay-options" id="bkPayOptions">
+              <label class="bk-pay-option" data-pay-tier="BOOK_ZERO">
+                <input type="radio" name="paymentTier" value="BOOK_ZERO" />
+                <div class="bk-pay-info">
+                  <strong>Book at zero</strong>
+                  <small id="payZeroSub">Pay ₹0 Later</small>
+                </div>
+                <div class="bk-pay-amt"><strong>₹0</strong></div>
+              </label>
+
+              <label class="bk-pay-option active" data-pay-tier="PART_PAY">
+                <span class="bk-save-ribbon">SAVE ₹104</span>
+                <input type="radio" name="paymentTier" value="PART_PAY" checked />
+                <div class="bk-pay-info">
+                  <strong>Part Pay</strong>
+                  <small>Pay 25% now and rest to the driver</small>
+                </div>
+                <div class="bk-pay-amt">
+                  <s id="payPartMrp">₹0</s>
+                  <strong id="payPartNow">₹0</strong>
+                </div>
+              </label>
+
+              <label class="bk-pay-option" data-pay-tier="FULL_PAY">
+                <span class="bk-save-ribbon">SAVE ₹104</span>
+                <input type="radio" name="paymentTier" value="FULL_PAY" />
+                <div class="bk-pay-info">
+                  <strong>Full Pay</strong>
+                  <small>Full amount</small>
+                </div>
+                <div class="bk-pay-amt">
+                  <s id="payFullMrp">₹0</s>
+                  <strong id="payFullNow">₹0</strong>
+                </div>
+              </label>
+            </div>
+
+            <hr class="bk-divider" />
+
+            <div class="bk-coupon-section">
+              <label class="bk-coupon-label" for="bkCouponInput">Coupon &amp; Offers</label>
+              <div class="bk-coupon-row">
+                <input type="text" id="bkCouponInput" placeholder="ENTER A COUPON (e.g. SAFARRI200)" />
+                <button type="button" class="bk-coupon-apply" id="btnApplyCoupon">APPLY</button>
+              </div>
+              <p id="bkCouponMsg" class="bk-coupon-msg" hidden></p>
+            </div>
+
+            <p class="form-error-msg" id="checkoutError" hidden></p>
+            <button type="submit" class="bk-proceed-btn luxury-btn" id="btnConfirmBooking">PROCEED</button>
+
+            <button type="button" class="bk-farelink" id="btnToggleFareBreakup">View Fare Break up ⌄</button>
+            <div class="bk-fare-breakup" id="checkoutSummaryBody" hidden></div>
+          </div>
+        </aside>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: BOOKING CONFIRMATION SLIP (PRINTABLE PDF)                     -->
+  <!-- ===================================================================== -->
+  <section id="view-confirmation" class="page-view">
+    <div class="container confirmation-container">
+      <div class="confirmation-card" id="confirmationSlip">
+        <div class="conf-badge">✓ BOOKING CONFIRMED</div>
+        <h2>Thank you for riding with Safarri!</h2>
+        <p class="conf-sub">Your chauffeur and vehicle details will be sent via SMS &amp; WhatsApp 2 hours prior to pickup.</p>
+        <div id="confirmationDetails" class="conf-details-grid"></div>
+        <div class="conf-actions no-print">
+          <button type="button" class="btn-cyan-solid" onclick="window.print()">Print / Save PDF Slip</button>
+          <button type="button" class="btn-outline-cyan" data-nav="home">Book Another Cab</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5: ABOUT, CONTACT & SUPER ADMIN (ACCESSIBLE FROM FOOTER / LOGIN) -->
+  <!-- ===================================================================== -->
+  <!-- VIEW 5: ABOUT US (3-TAB SAVAARI CLONE: ABOUT | JOURNEY | TEAM) -->
+  <section id="view-about" class="page-view">
+    <div class="subpage-banner blog-banner">
+      <div class="container">
+        <div class="subpage-back-row"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+        <h1>About Savaari Car Rentals</h1>
+        <p>Founded in 2006 · 2,000+ Cities · Mission: "Make every Indian fall in love with Road Travel" — Why drive, when you can Savaari?</p>
+      </div>
+    </div>
+    <div class="container subpage-body">
+      <div class="blog-cat-pills" id="aboutTabBar">
+        <button type="button" class="blog-cat-btn active" data-about-tab="story">About Us</button>
+        <button type="button" class="blog-cat-btn" data-about-tab="journey">Journey (2006–2026)</button>
+        <button type="button" class="blog-cat-btn" data-about-tab="team">Leadership Team</button>
+      </div>
+
+      <div class="about-tab-panel active" id="aboutPanel-story">
+        <div class="intro-split">
+          <div class="intro-text">
+            <h2 class="section-heading-cyan left-align">India's Largest Geographical Cab Network</h2>
+            <p>Founded in 2006, Savaari Car Rentals Pvt. Ltd. operates across 2,000+ Indian cities with 4 core pillars: Outstation One-Way, Outstation Roundtrip, Hourly Local Rentals, and Airport Transfers.</p>
+            <ul class="check-list">
+              <li>Background-verified, uniformed expert chauffeurs fluent in regional routes</li>
+              <li>Zero hidden charges — transparent GST invoices &amp; upfront km rates</li>
+              <li>24×7 live GPS trip tracking &amp; dedicated highway assistance desk</li>
+            </ul>
+            <button type="button" class="btn-cyan-solid" data-nav="home">← Back to Cab Booking</button>
+          </div>
+          <div class="intro-media">
+            <img src="/assets/interior-comfort.jpg" alt="Savaari clean car interior" />
+          </div>
+        </div>
+      </div>
+
+      <div class="about-tab-panel" id="aboutPanel-journey" hidden>
+        <div class="services-grid">
+          <div class="checkout-card"><h3>2006</h3><p>Founded in Bengaluru to organize India's intercity chauffeur-driven cab industry.</p></div>
+          <div class="checkout-card"><h3>2012</h3><p>Expanded across 60+ Indian cities with 24×7 centralized dispatch and transparent billing.</p></div>
+          <div class="checkout-card"><h3>2018</h3><p>Crossed 1,000+ cities &amp; launched pan-India One-Way highway drop routes.</p></div>
+          <div class="checkout-card"><h3>2026</h3><p>Celebrating 20 Years across 2,000+ cities, 15 Lakh+ routes &amp; 5M+ happy travellers.</p></div>
+        </div>
+      </div>
+
+      <div class="about-tab-panel" id="aboutPanel-team" hidden>
+        <div class="services-grid">
+          <div class="checkout-card"><h3>Gaurav Aggarwal</h3><p><strong>Founder &amp; CEO</strong><br/>Visionary driving Savaari's mission to make road travel effortless across India.</p></div>
+          <div class="checkout-card"><h3>Mohit Khanna</h3><p><strong>Co-founder &amp; Head of Operations</strong><br/>Leads pan-India vendor quality, chauffeur training &amp; 2,000+ city operations.</p></div>
+          <div class="checkout-card"><h3>Justine Thomas</h3><p><strong>Head of Engineering</strong><br/>Architects Savaari's real-time booking, dispatch &amp; mobile app platform.</p></div>
+          <div class="checkout-card"><h3>Ravi Pujar</h3><p><strong>Head of Finance &amp; Compliances</strong><br/>Oversees corporate governance, GST billing &amp; enterprise partnerships.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5G: MEDIA COVERAGE PAGE (/press-and-media-coverage CLONE) -->
+  <section id="view-media" class="page-view">
+    <div class="subpage-banner blog-banner">
+      <div class="container">
+        <div class="subpage-back-row"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+        <h1>Media Coverage &amp; Press</h1>
+        <p>Featured in Times of India, Indian Express, Forbes India, Deccan Herald, Hindustan Times &amp; CNBC TV-18.</p>
+      </div>
+    </div>
+    <div class="container subpage-body">
+      <div class="blog-grid">
+        <article class="checkout-card"><span class="promo-pill promo-pill-gold">FORBES INDIA</span><h3>Savaari Expands to 2,000+ Indian Cities</h3><p>How Savaari built India's largest chauffeur-driven intercity mobility network with 15 lakh+ one-way routes.</p></article>
+        <article class="checkout-card"><span class="promo-pill promo-pill-gold">CNBC TV-18</span><h3>MakeMyTrip Controlling Stake Partnership</h3><p>Strategic partnership accelerating outstation cab, airport transfer, and corporate travel growth across India.</p></article>
+        <article class="checkout-card"><span class="promo-pill promo-pill-gold">DECCAN HERALD</span><h3>Strategic Hospitality &amp; Travel Tie-Ups</h3><p>Partnerships with Ginger Hotels, QuickRide, Akbar Travels &amp; GRNConnect for seamless door-to-door mobility.</p></article>
+        <article class="checkout-card"><span class="promo-pill promo-pill-gold">BW AUTO CONNECT</span><h3>EV &amp; CNG Fleet Adoption on Intercity Highways</h3><p>Savaari leads clean-fuel cab options across major highway corridors like Bangalore-Mysore &amp; Mumbai-Pune.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5H: CAREERS PAGE (/careers CLONE WITH ROLE FILTER) -->
+  <section id="view-careers" class="page-view">
+    <div class="subpage-banner blog-banner">
+      <div class="container">
+        <div class="subpage-back-row"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+        <h1>Careers at Savaari</h1>
+        <p>Join a high-impact team powering road travel across 2,000+ cities. Send resumes to <strong>jobs@savaari.com</strong>.</p>
+      </div>
+    </div>
+    <div class="container subpage-body">
+      <div class="promo-grid" style="margin-bottom:32px;">
+        <div class="checkout-card"><h3>Freedom &amp; Ownership</h3><p>Own end-to-end initiatives that impact millions of intercity travellers.</p></div>
+        <div class="checkout-card"><h3>Impact Driven</h3><p>Solve real-world Indian mobility, routing &amp; chauffeur dispatch challenges at scale.</p></div>
+        <div class="checkout-card"><h3>Entrepreneurial Pulse</h3><p>Move fast, experiment boldly, and build India's #1 road-travel brand.</p></div>
+      </div>
+      <div class="blog-cat-pills" id="careersCatPills">
+        <button type="button" class="blog-cat-btn active" data-career-cat="all">All Roles (6)</button>
+        <button type="button" class="blog-cat-btn" data-career-cat="tech">Tech</button>
+        <button type="button" class="blog-cat-btn" data-career-cat="product">Product / Business</button>
+        <button type="button" class="blog-cat-btn" data-career-cat="ops">Operations</button>
+      </div>
+      <div class="blog-grid" id="careersGrid">
+        <div class="checkout-card" data-role-cat="tech"><h3>Linux System Engineer</h3><p>Bengaluru · Infrastructure, AWS &amp; high-availability dispatch systems.</p><a href="mailto:jobs@savaari.com?subject=Linux%20System%20Engineer" class="btn-cyan-solid btn-sm">Apply via Email</a></div>
+        <div class="checkout-card" data-role-cat="tech"><h3>Full Stack Developer</h3><p>Bengaluru · Node.js, TypeScript, SQL &amp; scalable booking APIs.</p><a href="mailto:jobs@savaari.com?subject=Full%20Stack%20Developer" class="btn-cyan-solid btn-sm">Apply via Email</a></div>
+        <div class="checkout-card" data-role-cat="product"><h3>Product Manager (Vertical Lead)</h3><p>Bengaluru · Own outstation, airport &amp; local rental funnel conversion.</p><a href="mailto:jobs@savaari.com?subject=Product%20Manager" class="btn-cyan-solid btn-sm">Apply via Email</a></div>
+        <div class="checkout-card" data-role-cat="product"><h3>Business Analyst – Revenue &amp; Partnerships</h3><p>Bengaluru · Dynamic pricing models &amp; B2B partner analytics.</p><a href="mailto:jobs@savaari.com?subject=Business%20Analyst" class="btn-cyan-solid btn-sm">Apply via Email</a></div>
+        <div class="checkout-card" data-role-cat="ops"><h3>Operations Manager / Team Leader</h3><p>Bengaluru / Chennai · Manage vendor supply &amp; on-time dispatch SLAs.</p><a href="mailto:jobs@savaari.com?subject=Operations%20Manager" class="btn-cyan-solid btn-sm">Apply via Email</a></div>
+        <div class="checkout-card" data-role-cat="ops"><h3>Operations Executive</h3><p>Pan-India · 24×7 customer &amp; chauffeur trip coordination.</p><a href="mailto:jobs@savaari.com?subject=Operations%20Executive" class="btn-cyan-solid btn-sm">Apply via Email</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-contact" class="page-view">
+    <div class="subpage-banner">
+      <div class="container">
+        <div class="subpage-back-row"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+        <h1>Contact Safarri 24×7 Travel Desk</h1>
+        <p>Reach our round-the-clock support team for outstation quotes, corporate tie-ups, or travel agent accounts.</p>
+      </div>
+    </div>
+    <div class="container subpage-body">
+      <div class="contact-grid">
+        <div class="checkout-card">
+          <h2 class="checkout-title">Send Us a Message</h2>
+          <form id="contactForm" novalidate>
+            <div class="field-group">
+              <label for="inqName">YOUR NAME *</label>
+              <input type="text" id="inqName" required placeholder="Full Name" />
+            </div>
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="inqEmail">EMAIL *</label>
+                <input type="email" id="inqEmail" required placeholder="you@example.com" />
+              </div>
+              <div class="field-group">
+                <label for="inqPhone">PHONE</label>
+                <input type="tel" id="inqPhone" placeholder="10-digit mobile number" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="inqTopic">TOPIC</label>
+              <select id="inqTopic">
+                <option>Outstation / Custom Quote</option>
+                <option>Corporate Car Rental</option>
+                <option>Travel Agent Partnership</option>
+                <option>Existing Booking Support</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="inqMessage">MESSAGE *</label>
+              <textarea id="inqMessage" rows="4" required placeholder="Tell us your route, travel dates, or query..."></textarea>
+            </div>
+            <p class="form-error-msg" id="contactFeedback" hidden></p>
+            <button type="submit" class="btn-orange-full">SUBMIT INQUIRY</button>
+          </form>
+        </div>
+
+        <div class="contact-info-col">
+          <div class="checkout-card">
+            <h3>Savaari Corporate HQ &amp; Grievance Desk</h3>
+            <p><strong>Email:</strong> info@savaari.com</p>
+            <p><strong>24×7 Helpline:</strong> <a href="tel:9045450000" class="inline-cyan-link">90 4545 0000</a></p>
+            <p><strong>Corporate HQ:</strong> Savaari Car Rentals Pvt. Ltd., 2nd, 3rd &amp; 4th Floors, 1137, RG Towers, 100Ft Road, Indiranagar, Bangalore - 560038</p>
+            <p><strong>Grievance Redressal (Nodal Officer):</strong> Manik Shah · nodal.officer@savaari.com</p>
+          </div>
+          <div class="map-embed-wrap">
+            <iframe
+              title="Safarri Head Office Map"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=77.6300%2C12.9650%2C77.6520%2C12.9850&amp;layer=mapnik&amp;marker=12.9750%2C77.6410"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5B: FULL-PAGE SAFARRI TRAVEL BLOG (SAVAARI BLOG CLONE)           -->
+  <!-- ===================================================================== -->
+  <section id="view-blog" class="page-view">
+    <div class="subpage-banner blog-banner">
+      <div class="container">
+        <div class="subpage-back-row"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+        <span class="admin-role-pill">SAFARRI TRAVELOGUES</span>
+        <h1>Safarri Travel Blog — Road Trips Across India</h1>
+        <p>Curated highway itineraries, hidden food stops, hill station guides, and weekend getaways across 2000+ cities.</p>
+        <div class="blog-search-bar">
+          <input type="text" id="blogSearchInput" placeholder="Search destinations, e.g. Coorg, Tiruvannamalai, Pondicherry, Goa..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="container subpage-body">
+      <div class="blog-cat-pills" id="blogCatPills">
+        <button type="button" class="blog-cat-btn active" data-blog-cat="all">All Stories</button>
+        <button type="button" class="blog-cat-btn" data-blog-cat="roadtrips">Road Trips</button>
+        <button type="button" class="blog-cat-btn" data-blog-cat="hills">Hill Stations</button>
+        <button type="button" class="blog-cat-btn" data-blog-cat="pilgrimage">Pilgrimage &amp; Heritage</button>
+        <button type="button" class="blog-cat-btn" data-blog-cat="airport">City &amp; Airport Guides</button>
+      </div>
+
+      <div id="blogArticlesGrid" class="blog-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5C: EXACT SAVAARI /mobile-app PAGE CLONE                         -->
+  <!-- ===================================================================== -->
+  <section id="view-mobile-app" class="page-view">
+    <div class="container savaari-app-page">
+      <div class="subpage-back-row" style="margin-bottom:18px;"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+      <div class="savaari-app-grid">
+        <!-- Left Column: QR Code with Corner Brackets + SCAN HERE Badge -->
+        <div class="savaari-qr-col">
+          <h3 class="qr-heading">Download Savaari App</h3>
+          <div class="qr-frame-wrap">
+            <img src="/assets/savaari-app-qr.png" width="184" height="184" alt="Scan to Download Savaari App" style="display:block;border-radius:8px;" />
+          </div>
+          <div class="scan-here-pill">SCAN HERE</div>
+        </div>
+
+        <!-- Right Column: Exact Savaari Copy, Bullets, Store Badges & Install Steps -->
+        <div class="savaari-app-content">
+          <h1>Download Taxi Booking App - Outstation, Local, Airport Cabs</h1>
+          <p>Looking for the best car rental app for your upcoming trips? Download Safarri for both Android and iOS and book outstation, airport, and local AC cabs within seconds. Get 24/7 support, verified drivers, and a real-time tracking facility with our car rental app and travel conveniently across <strong>2000+</strong> cities in India.</p>
+          <p>Rated <strong>4.5</strong> on <strong>App Store</strong> and <strong>Play Store</strong> by our happy customers, Safarri's car rental app is your go-to solution for intracity and intercity cab requirements. Hire cabs in just a few taps and enjoy a seamless booking experience.</p>
+
+          <h3>Additionally, you can also request:</h3>
+          <ul class="savaari-app-bullets">
+            <li>Premium cabs for special occasions</li>
+            <li>VIP assistance</li>
+            <li>Cabs with a carrier</li>
+            <li>Latest car models</li>
+            <li>Drivers who speak your language</li>
+          </ul>
+
+          <div class="official-store-badges">
+            <a href="https://play.google.com/store/apps/details?id=com.savaari.app" target="_blank" rel="noopener noreferrer" class="store-badge-dark">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 2.5v19l10.5-9.5L3 2.5z" fill="#00d2ff"/><path d="M13.5 12L3 2.5l13.8 7.8L13.5 12z" fill="#00f076"/><path d="M13.5 12l3.3 1.7L3 21.5 13.5 12z" fill="#ff3a44"/><path d="M16.8 10.3L21 12.7c.7.4.7 1.2 0 1.6l-4.2 2.4L13.5 12l3.3-1.7z" fill="#ffc900"/></svg>
+              <span><small>GET IT ON</small><strong>Google Play</strong></span>
+            </a>
+            <a href="https://apps.apple.com/in/app/savaari-car-rental/id1033936088" target="_blank" rel="noopener noreferrer" class="store-badge-dark">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.53 2.83-1.34z"/></svg>
+              <span><small>Download on the</small><strong>App Store</strong></span>
+            </a>
+          </div>
+
+          <h3>How to download the Safarri Taxi App for a hassle-free cab booking?</h3>
+          <p>Follow these steps to install Safarri, the best cab booking app for Android and iOS.</p>
+
+          <h4>For Android</h4>
+          <ol class="savaari-steps-list">
+            <li>Scan the QR code on the left with your Android camera or tap <strong>Google Play</strong> above.</li>
+            <li>Tap <strong>Install</strong> to download the Safarri Car Rental App.</li>
+            <li>Open the app, sign in with your mobile number, and book outstation, local, or airport cabs in seconds.</li>
+          </ol>
+
+          <h4>For iOS</h4>
+          <ol class="savaari-steps-list">
+            <li>Scan the QR code on the left with your iPhone camera or tap <strong>App Store</strong> above.</li>
+            <li>Tap <strong>Get</strong> to install the Safarri Taxi Booking App.</li>
+            <li>Sign in with your mobile number and enjoy verified chauffeur-driven rides across 2000+ cities.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ===================================================================== -->
+  <!-- VIEW 5D: COMPLETE SAVAARI CHAR DHAM YATRA CAR RENTAL PACKAGE 2026     -->
+  <!-- ===================================================================== -->
+  <section id="view-chardham" class="page-view">
+    <!-- Hero Banner + Interactive 1 DHAM / 2 DHAMS / 4 DHAMS Booking Widget -->
+    <div class="cd-hero-banner" style="background-image:url('/assets/promo-chardham.jpg');">
+      <div class="cd-hero-scrim"></div>
+      <div class="container cd-hero-inner">
+        <div class="subpage-back-row">
+          <button type="button" class="btn-back-home" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button>
+        </div>
+        <span class="cd-hero-pill">CHAR DHAM YATRA PACKAGE 2026 · STARTING AT ₹4,325/DAY</span>
+        <h1>CHARDHAM CAB PACKAGES</h1>
+        <p class="cd-hero-sub">Dedicated Uttarakhand-registered cabs, green card &amp; hill permits handled, and experienced mountain chauffeurs.</p>
+
+        <div class="booking-widget booking-widget-yellow cd-booking-card">
+          <div class="trip-tabs" role="toolbar" aria-label="Char Dham Package Type">
+            <div class="trip-tabs-group" role="group">
+              <button type="button" class="trip-tab cd-dham-tab" data-dham="1">1 DHAM</button>
+              <button type="button" class="trip-tab cd-dham-tab" data-dham="2">2 DHAMS</button>
+              <button type="button" class="trip-tab cd-dham-tab active" data-dham="4">4 DHAMS</button>
+            </div>
+          </div>
+          <form id="charDhamBookingForm" class="booking-form" autocomplete="off">
+            <div class="cd-form-grid">
+              <div class="cd-field">
+                <label for="cdFromCity">FROM</label>
+                <select id="cdFromCity">
+                  <option value="Delhi, NCR">Delhi, NCR</option>
+                  <option value="Haridwar, Uttarakhand" selected>Haridwar, Uttarakhand</option>
+                  <option value="Dehradun, Uttarakhand">Dehradun, Uttarakhand</option>
+                  <option value="Rishikesh, Uttarakhand">Rishikesh, Uttarakhand</option>
+                  <option value="Gurgaon, Haryana">Gurgaon, Haryana</option>
+                  <option value="Noida, Uttar Pradesh">Noida, Uttar Pradesh</option>
+                </select>
+              </div>
+              <div class="cd-field">
+                <label for="cdItinerary">ITINERARY</label>
+                <select id="cdItinerary">
+                  <option value="Kedarnath, Badrinath, Gangotri, Yamunotri">Kedarnath, Badrinath, Gangotri, Yamunotri</option>
+                </select>
+              </div>
+              <div class="cd-field">
+                <label for="cdPickupDate">PICK UP</label>
+                <input type="date" id="cdPickupDate" value="2026-05-10" />
+              </div>
+              <div class="cd-field">
+                <label for="cdReturnDate">RETURN</label>
+                <input type="date" id="cdReturnDate" value="2026-05-21" />
+              </div>
+              <div class="cd-field">
+                <label for="cdPickupTime">PICK UP AT</label>
+                <select id="cdPickupTime">
+                  <option value="6:00 AM">6:00 AM</option>
+                  <option value="7:00 AM" selected>7:00 AM</option>
+                  <option value="8:00 AM">8:00 AM</option>
+                  <option value="9:00 AM">9:00 AM</option>
+                  <option value="10:00 AM">10:00 AM</option>
+                  <option value="3:15 PM">3:15 PM</option>
+                  <option value="6:00 PM">6:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="explore-cabs-btn explore-cabs-dark luxury-btn cd-submit-btn">EXPLORE CABS</button>
+          </form>
+        </div>
+        <div class="cd-trust-badge">★ Trusted by <strong>10 Lakh+ pilgrims</strong> across India</div>
+      </div>
+    </div>
+
+    <div class="container subpage-body cd-body">
+      <!-- Why Book a Char Dham Cab Package with Savaari? -->
+      <section class="cd-section">
+        <div class="cd-eyebrow">OUTSTATION CABS</div>
+        <h2 class="cd-heading">Why Book a Char Dham Cab Package with Savaari?</h2>
+        <div class="cd-usp-grid">
+          <div class="cd-usp-card">
+            <div class="cd-usp-num">01</div>
+            <h4>Help with Char Dham Registration</h4>
+            <p>End-to-end registration handholding on Uttarakhand Tourist Care portal before your yatra.</p>
+          </div>
+          <div class="cd-usp-card">
+            <div class="cd-usp-num">02</div>
+            <h4>All Permits Handled</h4>
+            <p>Green card, mountain hill permits, state border taxes &amp; route clearances handled upfront.</p>
+          </div>
+          <div class="cd-usp-card">
+            <div class="cd-usp-num">03</div>
+            <h4>Experienced Hill Drivers</h4>
+            <p>Seasoned Himalayan chauffeurs with deep local knowledge of temple timings &amp; safe halts.</p>
+          </div>
+          <div class="cd-usp-card">
+            <div class="cd-usp-num">04</div>
+            <h4>Uttarakhand-Registered Cabs</h4>
+            <p>Well-serviced hill-ready Uttarakhand cabs — zero entry permit delays at checkposts.</p>
+          </div>
+          <div class="cd-usp-card">
+            <div class="cd-usp-num">05</div>
+            <h4>Customised Itinerary Support</h4>
+            <p>Flexible stops at Devprayag, Rudraprayag, Karnaprayag &amp; Guptkashi at your family's pace.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pilgrim Testimonials -->
+      <section class="cd-section">
+        <h2 class="cd-heading">What Pilgrims Say About Savaari Char Dham Cabs</h2>
+        <div class="cd-testimonials-grid">
+          <article class="cd-testi-card">
+            <div class="cd-testi-head"><strong>Mr. Pritam says:</strong><span class="stars">★★★★★</span></div>
+            <p>"Nagraj, our driver, was not just a driver but a fantastic local guide. He shared valuable insights about the area, suggesting hidden gems like the 99 km restaurants and introducing us to delicious millet-specialized dishes. His local knowledge enriched our trip, making it not just a ride, but a true exploration of the region."</p>
+          </article>
+          <article class="cd-testi-card">
+            <div class="cd-testi-head"><strong>Mr. Satish says:</strong><span class="stars">★★★★★</span></div>
+            <p>"Round two with you, and I must say, I'm seriously glad I went with your service. Your drivers are on a whole new level — awesome personalities and top-notch professionals. Take Santosh, for instance. Such a cool vibe and safety-first approach on the road. From booking to payment, the whole journey was smooth and respectful."</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Main Editorial + Package Types + Fare Tables -->
+      <section class="cd-section">
+        <h2 class="cd-heading">SAVAARI CAR RENTALS — TOP RATED TAXI SERVICE FOR CHAR DHAM YATRA 2026</h2>
+        <p class="cd-lead">Embark on the sacred Himalayan pilgrimage to <strong>Yamunotri, Gangotri, Kedarnath, and Badrinath</strong> with India's most trusted chauffeur-driven car rental service. Choose from <strong>One Dham</strong>, <strong>Do Dham</strong> (Kedarnath–Badrinath or Yamunotri–Gangotri), or the complete <strong>Char Dham Yatra Cab Package</strong> from Delhi NCR, Haridwar, Rishikesh, or Dehradun. <em>(Note: Cab packages cover chauffeur-driven vehicle transport only — accommodation, meals, and guided tours are excluded.)</em></p>
+
+        <h3 class="cd-subheading">Char Dham Yatra Cab Fare Comparison (Per Day)</h3>
+        <div class="cd-table-wrap">
+          <table class="cd-table">
+            <thead>
+              <tr>
+                <th>Cab Type</th>
+                <th>Seating Capacity</th>
+                <th>Price / Day from Delhi NCR</th>
+                <th>Price / Day from Dehradun / Haridwar / Rishikesh</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Hatchback</strong> (WagonR / Swift)</td>
+                <td>4 Passengers</td>
+                <td><strong>₹4,696</strong></td>
+                <td><strong>₹4,325</strong></td>
+                <td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Haridwar, Uttarakhand" data-cd-to="Kedarnath, Uttarakhand">Select Cab</button></td>
+              </tr>
+              <tr>
+                <td><strong>Sedan</strong> (Dzire / Etios)</td>
+                <td>4 Passengers</td>
+                <td><strong>₹4,943</strong></td>
+                <td><strong>₹4,325</strong></td>
+                <td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Haridwar, Uttarakhand" data-cd-to="Kedarnath, Uttarakhand">Select Cab</button></td>
+              </tr>
+              <tr>
+                <td><strong>SUV</strong> (Ertiga / Marazzo)</td>
+                <td>6–7 Passengers</td>
+                <td><strong>₹6,179</strong></td>
+                <td><strong>₹5,561</strong></td>
+                <td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Delhi, NCR" data-cd-to="Badrinath, Uttarakhand">Select Cab</button></td>
+              </tr>
+              <tr>
+                <td><strong>Toyota Innova</strong></td>
+                <td>6–7 Passengers</td>
+                <td><strong>₹8,033</strong></td>
+                <td><strong>₹6,797</strong></td>
+                <td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Delhi, NCR" data-cd-to="Kedarnath, Uttarakhand">Select Cab</button></td>
+              </tr>
+              <tr>
+                <td><strong>Toyota Innova Crysta</strong></td>
+                <td>7–8 Passengers</td>
+                <td><strong>₹8,033</strong></td>
+                <td><strong>₹7,415</strong></td>
+                <td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Dehradun, Uttarakhand" data-cd-to="Badrinath, Uttarakhand">Select Cab</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="cd-subheading">Popular Char Dham Cab Routes</h3>
+        <div class="cd-table-wrap">
+          <table class="cd-table">
+            <thead>
+              <tr>
+                <th>Top Char Dham Cab Route</th>
+                <th>Starting Price / Day</th>
+                <th>Book Now</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Delhi to Kedarnath Cabs</td><td><strong>₹4,696</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Delhi, NCR" data-cd-to="Kedarnath, Uttarakhand">Explore Cabs →</button></td></tr>
+              <tr><td>Delhi to Badrinath Cabs</td><td><strong>₹4,696</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Delhi, NCR" data-cd-to="Badrinath, Uttarakhand">Explore Cabs →</button></td></tr>
+              <tr><td>Dehradun to Kedarnath Cabs</td><td><strong>₹4,325</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Dehradun, Uttarakhand" data-cd-to="Kedarnath, Uttarakhand">Explore Cabs →</button></td></tr>
+              <tr><td>Dehradun to Badrinath Cabs</td><td><strong>₹4,325</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Dehradun, Uttarakhand" data-cd-to="Badrinath, Uttarakhand">Explore Cabs →</button></td></tr>
+              <tr><td>Haridwar to Kedarnath Cabs</td><td><strong>₹4,325</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Haridwar, Uttarakhand" data-cd-to="Kedarnath, Uttarakhand">Explore Cabs →</button></td></tr>
+              <tr><td>Haridwar to Badrinath Cabs</td><td><strong>₹4,325</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Haridwar, Uttarakhand" data-cd-to="Badrinath, Uttarakhand">Explore Cabs →</button></td></tr>
+              <tr><td>Rishikesh to Badrinath Cabs</td><td><strong>₹4,325</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Rishikesh, Uttarakhand" data-cd-to="Badrinath, Uttarakhand">Explore Cabs →</button></td></tr>
+              <tr><td>Gurgaon to Kedarnath Cabs</td><td><strong>₹4,696</strong></td><td><button type="button" class="btn-sm-yellow cd-quick-book" data-cd-from="Gurgaon, Haryana" data-cd-to="Kedarnath, Uttarakhand">Explore Cabs →</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2026 Temple Opening & Closing Dates + How to Book -->
+      <section class="cd-section cd-two-col">
+        <div class="cd-info-box">
+          <h3>2026 Char Dham Opening &amp; Closing Dates</h3>
+          <table class="cd-table cd-compact-table">
+            <thead><tr><th>Sacred Dham</th><th>2026 Opening</th><th>2026 Closing</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Yamunotri</strong></td><td>19 April 2026 (6 AM)</td><td>11 Nov 2026 (Bhai Dooj)</td></tr>
+              <tr><td><strong>Gangotri</strong></td><td>19 April 2026 (6 AM)</td><td>10 Nov 2026</td></tr>
+              <tr><td><strong>Kedarnath</strong></td><td>22 April 2026 (6 AM)</td><td>11 Nov 2026 (Bhai Dooj)</td></tr>
+              <tr><td><strong>Badrinath</strong></td><td>24 April 2026 (6 AM)</td><td>13 Nov 2026</td></tr>
+            </tbody>
+          </table>
+          <p class="cd-route-chain"><strong>Traditional West-to-East Route:</strong> Delhi / Haridwar / Dehradun → Yamunotri → Uttarkashi → Gangotri → Gaurikund → Kedarnath → Joshimath → Badrinath.</p>
+        </div>
+
+        <div class="cd-info-box">
+          <h3>How to Book Your Char Dham Cab Package</h3>
+          <ol class="cd-steps-list">
+            <li>Choose <strong>1 Dham</strong>, <strong>2 Dhams</strong> (Kedarnath–Badrinath or Yamunotri–Gangotri), or <strong>4 Dhams</strong> above.</li>
+            <li>Select your pickup city (Delhi NCR, Haridwar, Dehradun, or Rishikesh), pickup date, return date &amp; time.</li>
+            <li>Compare AC Hatchback, Sedan, SUV, Innova &amp; Innova Crysta fares transparently.</li>
+            <li>Complete partial or full payment via Razorpay and receive instant confirmation on WhatsApp, SMS &amp; Email.</li>
+            <li>Need custom group planning? Call our 24×7 Char Dham Desk at <a href="tel:9045450000"><strong>90 4545 0000</strong></a>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- All 10 Exact Savaari Char Dham FAQs -->
+      <section class="cd-section">
+        <h2 class="cd-heading">Frequently Asked Questions — Char Dham Yatra 2026</h2>
+        <div class="cd-faq-list">
+          <details class="cd-faq" open>
+            <summary>1. What are the opening &amp; closing dates for Kedarnath, Badrinath, Gangotri &amp; Yamunotri in 2026?</summary>
+            <p>Yamunotri opens 19 April 2026 (6 AM) and closes 11 Nov 2026; Gangotri opens 19 April 2026 and closes 10 Nov 2026; Kedarnath opens 22 April 2026 (6 AM) and closes 11 Nov 2026 (Bhai Dooj); Badrinath opens 24 April 2026 (6 AM) and closes 13 Nov 2026.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>2. Which route should you take to cover all the Char Dhams?</summary>
+            <p>Traditionally, the Char Dham yatra is undertaken from west to east: Delhi/Dehradun/Haridwar → Yamunotri → Uttarkashi → Gangotri → Gaurikund → Kedarnath → Joshimath → Badrinath.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>3. What are the guidelines &amp; tips for the Char Dham Yatra 2026?</summary>
+            <p>Carry basic emergency medicines, bottled water, sunscreen, insect repellent, heavy woollens, thermal body warmers, raincoats, waterproof grip shoes, and a torch. Start light fitness prep a month ahead for 14,000 ft altitude trekking. Hire only registered porters/ponies, and complete mandatory Uttarakhand Yatra Registration before departure.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>4. How can I register for Char Dham Yatra 2026?</summary>
+            <p>Register free of cost on the official Uttarakhand Tourist Care portal (<code>registrationandtouristcare.uk.gov.in</code>). Online registrations commenced from 6th March 2026 and are mandatory for every pilgrim.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>5. Is Char Dham registration mandatory even if I am booking a private cab?</summary>
+            <p>Yes. Registration is compulsory for every pilgrim even when traveling in a private cab. Your Yatra Registration Letter is verified at the entrance of all four Dhams.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>6. What are the transportation options available for the yatra?</summary>
+            <p>Options include buses, private chauffeur-driven taxis, helicopters, and trekking. Booking a private Savaari Char Dham cab gives families complete comfort, flexibility, and door-to-door convenience across all four shrines.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>7. What is included &amp; excluded in a Char Dham cab package?</summary>
+            <p><strong>Included:</strong> Driver allowance, fuel charges, tolls, state taxes, and flexible en-route stops at Devprayag, Karnaprayag, and Rudraprayag.<br/><strong>Excluded:</strong> Parking fees, night charges (settled directly after trip), accommodation, meals, and guided tours.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>8. Can I cover all four Char Dham temples in one cab booking?</summary>
+            <p>Yes! Select the <strong>4 DHAMS</strong> option in the booking bar above to cover Yamunotri, Gangotri, Kedarnath, and Badrinath in a single seamless booking.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>9. What is the cancellation policy for Char Dham cab bookings?</summary>
+            <p>Cancellations made more than 12 hours before pickup receive a 50% refund. Cancellations made within 12 hours of pickup time are non-refundable.</p>
+          </details>
+          <details class="cd-faq">
+            <summary>10. When will I receive my car and driver details?</summary>
+            <p>If booked 36+ hours before trip start, car and driver details are shared at least 24 hours prior to pickup. For bookings made within 36 hours of departure, details are shared 12 hours before pickup.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5E: TEMPO TRAVELLERS & MINIBUSES PAGE                            -->
+  <!-- ===================================================================== -->
+  <section id="view-tempo" class="page-view">
+    <div class="subpage-banner blog-banner">
+      <div class="container">
+        <div class="subpage-back-row"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+        <span class="admin-role-pill">GROUP TRAVEL · 9 TO 26 SEATERS</span>
+        <h1>Tempo Travellers &amp; Minibus Rentals Across India</h1>
+        <p>Spacious pushback AC Tempo Travellers, Force Urbania &amp; Luxury Minibuses for family weddings, corporate offsites, and pilgrimages.</p>
+      </div>
+    </div>
+    <div class="container subpage-body">
+      <div class="services-grid">
+        <div class="checkout-card">
+          <img src="/assets/car-suv.jpg" alt="9 Seater Tempo" style="height:120px;margin:0 auto 12px;object-fit:contain;" />
+          <h3>9 &amp; 12 Seater AC Tempo</h3>
+          <p>Pushback seats, ample luggage boot, charging ports · <strong>From ₹24/km</strong></p>
+          <button type="button" class="btn-orange-full" data-nav="contact">Request Instant Quote</button>
+        </div>
+        <div class="checkout-card">
+          <img src="/assets/car-suv.jpg" alt="17 Seater Tempo" style="height:120px;margin:0 auto 12px;object-fit:contain;" />
+          <h3>17 Seater Maharaja Tempo</h3>
+          <p>1x1 luxury recliner layout, dual AC, music system · <strong>From ₹28/km</strong></p>
+          <button type="button" class="btn-orange-full" data-nav="contact">Request Instant Quote</button>
+        </div>
+        <div class="checkout-card">
+          <img src="/assets/car-suv.jpg" alt="Force Urbania" style="height:120px;margin:0 auto 12px;object-fit:contain;" />
+          <h3>Force Urbania Luxury Van</h3>
+          <p>Next-gen executive comfort with panoramic windows · <strong>From ₹34/km</strong></p>
+          <button type="button" class="btn-orange-full" data-nav="contact">Request Instant Quote</button>
+        </div>
+        <div class="checkout-card">
+          <img src="/assets/car-suv.jpg" alt="22 Seater Minibus" style="height:120px;margin:0 auto 12px;object-fit:contain;" />
+          <h3>22 &amp; 26 Seater AC Minibus</h3>
+          <p>Ideal for weddings, school/college &amp; corporate outings · <strong>From ₹38/km</strong></p>
+          <button type="button" class="btn-orange-full" data-nav="contact">Request Instant Quote</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5F: CORPORATE CAR RENTAL & TRAVEL AGENT PARTNER PAGE             -->
+  <!-- ===================================================================== -->
+  <section id="view-corporate" class="page-view">
+    <div class="subpage-banner blog-banner">
+      <div class="container">
+        <div class="subpage-back-row"><button type="button" class="btn-back-home btn-back-dark" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button></div>
+        <span class="admin-role-pill">B2B &amp; ENTERPRISE MOBILITY</span>
+        <h1>Corporate Car Rental &amp; Travel Agent Partner Program</h1>
+        <p>Centralized GST billing, 2000+ city pan-India fleet, dedicated account managers, and attractive B2B travel agent commissions.</p>
+      </div>
+    </div>
+    <div class="container subpage-body">
+      <div class="checkout-grid">
+        <div class="checkout-card">
+          <h2 class="checkout-title">Enterprise &amp; B2B Benefits</h2>
+          <ul class="check-list">
+            <li><strong>Consolidated Monthly GST Invoicing</strong> &amp; corporate credit line</li>
+            <li><strong>2000+ Cities Coverage</strong> — Executive Sedans, Innova Crysta &amp; Luxury Fleet</li>
+            <li><strong>Travel Agent Portal</strong> — Earn instant margin on every outstation &amp; airport booking</li>
+            <li><strong>24×7 Dedicated Corporate Desk</strong> — Priority dispatch &amp; flight-tracked airport pickups</li>
+          </ul>
+          <button type="button" class="btn-cyan-solid" data-nav="home">← Back to Cab Booking</button>
+        </div>
+        <div class="checkout-card">
+          <h2 class="checkout-title">Register Corporate / Travel Agent Account</h2>
+          <form id="corpPartnerForm" novalidate>
+            <div class="field-group"><label for="corpName">COMPANY / AGENCY NAME *</label><input type="text" id="corpName" required placeholder="e.g. Apex Travels / TechCorp India" /></div>
+            <div class="field-group"><label for="corpEmail">BUSINESS EMAIL *</label><input type="email" id="corpEmail" required placeholder="travel@company.com" /></div>
+            <div class="field-group"><label for="corpPhone">MOBILE NUMBER *</label><input type="tel" id="corpPhone" required placeholder="10-digit mobile number" /></div>
+            <div class="field-group">
+              <label for="corpType">ACCOUNT TYPE</label>
+              <select id="corpType"><option>Corporate Car Rental Account</option><option>B2B Travel Agent Partner</option></select>
+            </div>
+            <p id="corpFeedback" class="form-error-msg" hidden></p>
+            <button type="submit" class="btn-orange-full">SUBMIT PARTNER REQUEST</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 6: SUPER ADMIN DASHBOARD -->
+  <section id="view-admin" class="page-view">
+    <div class="subpage-banner admin-banner">
+      <div class="container admin-banner-inner">
+        <div>
+          <span class="admin-role-pill">🛡️ SUPER ADMIN CONSOLE</span>
+          <h1>Safarri Operations &amp; Fleet Command</h1>
+          <p>Manage live bookings, update fleet fares, review customer inquiries, and inspect security audit logs.</p>
+        </div>
+        <div class="admin-banner-actions">
+          <button type="button" class="btn-outline-light" id="btnAdminRefresh">↻ Refresh Data</button>
+          <button type="button" class="btn-outline-light" id="btnAdminExportCsv">⬇ Export Bookings CSV</button>
+          <button type="button" class="btn-orange-solid" id="btnAdminLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container subpage-body">
+      <!-- WHATSAPP LINKED STATUS BAR (MATCHING REFERENCE SCREENSHOT) -->
+      <div class="wa-status-bar" id="waStatusBar">
+        <div class="wa-status-left">
+          <span class="wa-dot disconnected" id="waStatusDot"></span>
+          <span id="waStatusText"><strong>WhatsApp Not Linked</strong> · Link your WhatsApp to send real Login OTPs &amp; Booking Receipts</span>
+        </div>
+        <div class="wa-status-actions">
+          <button type="button" class="wa-btn-primary" id="btnWaConnect">Link WhatsApp QR</button>
+          <button type="button" class="wa-btn-outline" id="btnWaDisconnect" hidden>Disconnect WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- LIVE WHATSAPP QR SCANNER PANEL (SHOWN WHILE LINKING) -->
+      <div class="wa-qr-panel" id="waQrPanel" hidden>
+        <div class="wa-qr-inner">
+          <img id="waQrImg" src="" alt="Scan WhatsApp QR Code" />
+          <div>
+            <h3>Scan with Your WhatsApp</h3>
+            <ol class="savaari-steps-list">
+              <li>Open <strong>WhatsApp</strong> on your phone</li>
+              <li>Tap <strong>Menu (⋮) → Linked Devices → Link a Device</strong></li>
+              <li>Point your phone camera at this QR code</li>
+            </ol>
+            <small id="waQrHint" style="color:#6b7280;">Once linked, every customer login OTP &amp; booking receipt will be sent automatically from your WhatsApp number!</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-kpi-grid">
+        <div class="admin-kpi-card"><small>TOTAL BOOKINGS</small><strong id="kpiBookings">0</strong></div>
+        <div class="admin-kpi-card"><small>TOTAL REVENUE</small><strong id="kpiRevenue">₹0</strong></div>
+        <div class="admin-kpi-card"><small>REGISTERED CUSTOMERS</small><strong id="kpiUsers">0</strong></div>
+        <div class="admin-kpi-card"><small>ACTIVE FLEET CARS</small><strong id="kpiFleet">5</strong></div>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-admin-tab="analytics">📊 Analytics Dashboard</button>
+        <button type="button" class="admin-tab" data-admin-tab="bookings">🚕 Bookings &amp; Dispatch</button>
+        <button type="button" class="admin-tab" data-admin-tab="fleet">🚗 Fleet &amp; Add Car</button>
+        <button type="button" class="admin-tab" data-admin-tab="coupons">🎟️ Promo Coupons</button>
+        <button type="button" class="admin-tab" data-admin-tab="customers">👥 Customers</button>
+        <button type="button" class="admin-tab" data-admin-tab="inquiries">📩 Inquiries</button>
+        <button type="button" class="admin-tab" data-admin-tab="audit">🛡️ Audit Logs</button>
+      </div>
+
+      <!-- Analytics Dashboard with Live Visual Graphs -->
+      <div class="admin-panel active" id="adminPanel-analytics">
+        <div class="analytics-charts-grid">
+          <div class="admin-glass-card">
+            <h3 class="chart-card-title">Revenue &amp; Bookings by Trip Type</h3>
+            <canvas id="adminRevenueChart" width="540" height="250"></canvas>
+          </div>
+          <div class="admin-glass-card">
+            <h3 class="chart-card-title">Booking Status Distribution</h3>
+            <canvas id="adminStatusChart" width="420" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel-bookings">
+        <div class="admin-glass-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Booking ID</th><th>Customer</th><th>Route &amp; Date</th><th>Vehicle</th><th>Total Fare</th><th>Driver Dispatch</th><th>Status</th></tr></thead>
+              <tbody id="adminBookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel-fleet">
+        <div class="admin-glass-card" style="margin-bottom:20px;">
+          <h3 class="chart-card-title">+ Add New Car to Fleet</h3>
+          <form id="adminAddCarForm" class="add-car-grid">
+            <div class="field-group"><label for="newCarName">CAR MODEL NAME *</label><input type="text" id="newCarName" required placeholder="e.g. Kia Carens Luxury" /></div>
+            <div class="field-group"><label for="newCarSeats">SEATING *</label><input type="text" id="newCarSeats" value="6 seater AC Cab" required /></div>
+            <div class="field-group"><label for="newCarBags">LUGGAGE</label><input type="text" id="newCarBags" value="4 bags" /></div>
+            <div class="field-group"><label for="newCarRate">RATE (₹/KM) *</label><input type="number" step="0.5" id="newCarRate" value="22" required /></div>
+            <div class="field-group"><label for="newCarDiscount">DISCOUNT (%)</label><input type="number" id="newCarDiscount" value="15" /></div>
+            <div class="field-group">
+              <label for="newCarImage">CAR IMAGE</label>
+              <select id="newCarImage">
+                <option value="/assets/car-sedan.jpg">Sedan Studio Photo</option>
+                <option value="/assets/car-suv.jpg">SUV / Innova Studio Photo</option>
+                <option value="/assets/car-hatchback.jpg">Hatchback Studio Photo</option>
+                <option value="/assets/hero-taxi-2.jpg">Yellow Touring Sedan</option>
+                <option value="/assets/hero-taxi-4.jpg">Yellow Airport MPV</option>
+              </select>
+            </div>
+            <div class="field-group"><label for="newCarFuels">FUELS (COMMA)</label><input type="text" id="newCarFuels" value="CNG,Diesel" /></div>
+            <div class="field-group" style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn-orange-full">+ ADD CAR TO FLEET</button>
+            </div>
+          </form>
+          <p id="addCarFeedback" class="form-error-msg" hidden></p>
+        </div>
+
+        <div class="admin-glass-card">
+          <p class="admin-hint">Edit per-km rates, discounts, or remove cars. Changes reflect live on <code>/select_cars</code>.</p>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Vehicle Class</th><th>Seats</th><th>Rate (₹/km)</th><th>Discount (%)</th><th>Action</th></tr></thead>
+              <tbody id="adminFleetBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel-coupons">
+        <div class="admin-glass-card" style="margin-bottom:20px;">
+          <h3 class="chart-card-title">+ Create Promo Coupon</h3>
+          <form id="adminAddCouponForm" class="add-car-grid">
+            <div class="field-group"><label for="newCouponCode">COUPON CODE *</label><input type="text" id="newCouponCode" required placeholder="e.g. SUMMER300" /></div>
+            <div class="field-group">
+              <label for="newCouponType">DISCOUNT TYPE</label>
+              <select id="newCouponType"><option value="flat">Flat ₹ OFF</option><option value="percent">Percent % OFF</option></select>
+            </div>
+            <div class="field-group"><label for="newCouponVal">VALUE *</label><input type="number" id="newCouponVal" value="250" required /></div>
+            <div class="field-group"><label for="newCouponMin">MIN FARE (₹)</label><input type="number" id="newCouponMin" value="1000" /></div>
+            <div class="field-group" style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn-orange-full">+ SAVE COUPON</button>
+            </div>
+          </form>
+        </div>
+        <div class="admin-glass-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Code</th><th>Type</th><th>Discount</th><th>Min Fare</th><th>Action</th></tr></thead>
+              <tbody id="adminCouponsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel-customers">
+        <div class="admin-glass-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>ID</th><th>Mobile Number</th><th>Last Login</th><th>Joined</th></tr></thead>
+              <tbody id="adminCustomersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel-inquiries">
+        <div class="admin-glass-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th><th>Time</th></tr></thead>
+              <tbody id="adminInquiriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="adminPanel-audit">
+        <div class="admin-glass-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Event</th><th>IP</th><th>Details</th><th>Timestamp</th></tr></thead>
+              <tbody id="adminAuditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FULL-WIDTH #20a8d9 3-COLUMN FOOTER (EXACT SAVAARI CLONE)              -->
+  <!-- ===================================================================== -->
+  <footer class="sv-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h6>COMPANY</h6>
+        <ul>
+          <li><a href="#about" data-nav="about">About Us</a></li>
+          <li><a href="#about" data-nav="about">Investor Relations</a></li>
+          <li><a href="#media" data-nav="media">Media Coverage</a></li>
+          <li><a href="#careers" data-nav="careers">Careers</a></li>
+          <li><a href="#" data-modal="legal-privacy">Privacy Policy</a></li>
+          <li><a href="#" data-modal="legal-terms">Terms &amp; Conditions</a></li>
+          <li><a href="#" data-modal="legal-refund">Refunds</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h6>SERVICES</h6>
+        <ul>
+          <li><a href="#" data-preset="local">Local Car Rentals</a></li>
+          <li><a href="#" data-preset="roundTrip">Outstation Taxi</a></li>
+          <li><a href="#" data-preset="oneWay">One way cabs</a></li>
+          <li><a href="#corporate" data-nav="corporate">Corporate Car Rental</a></li>
+          <li><a href="#" data-preset="airport">Airport Taxi</a></li>
+          <li><a href="#tempo" data-nav="tempo">Tempo Travellers and Minibuses</a></li>
+          <li><a href="#chardham" data-nav="chardham">Char Dham Cab Packages</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h6>GET IN TOUCH</h6>
+        <ul>
+          <li><a href="#contact" data-nav="contact">Contact Us</a></li>
+          <li><a href="#corporate" data-nav="corporate">Travel Agent</a></li>
+          <li><a href="#mobile-app" data-nav="mobile-app">Download Mobile App</a></li>
+          <li><a href="#seo-directory" data-nav="home">Sitemap</a></li>
+          <li><a href="#contact" data-nav="contact">Report Vulnerability</a></li>
+        </ul>
+        <div class="social-row" aria-label="Social Media">
+          <a href="#blog" id="footerBlogIcon" title="Blog" aria-label="Blog">B</a>
+          <a href="#home" title="Instagram" aria-label="Instagram">IG</a>
+          <a href="#home" title="X / Twitter" aria-label="Twitter">𝕏</a>
+          <a href="#home" title="YouTube" aria-label="YouTube">▶</a>
+          <a href="#home" title="Facebook" aria-label="Facebook">f</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">© Copyright Savaari.</div>
+  </footer>
+
+  <!-- Peeking Black Cat Mascot Chatbot Launcher (Peeks from Right Edge & Slides Back!) -->
+  <div class="cat-peek-wrap no-print" id="catBotLauncherWrap">
+    <div class="cat-peek-bubble" id="catPeekBubble">Need a cab? Ask me!</div>
+    <button type="button" class="cat-peek-btn" id="floatingConciergeBtn" title="Chat with Savaari Cat Assistant" aria-label="Open Savaari Chatbot">
+      <div class="cat-rig" id="catRig">
+        <img src="/assets/savaari-cat-mascot.png?v=3" class="cat-real-img" alt="Savaari Cat Assistant" />
+        <!-- Live Mouse-Tracking Glossy Pupils + Eyelids + Cute Pink Tongue (Blep!) -->
+        <span class="cat-eye-socket cat-eye-l"><span class="cat-pupil" id="catPupilL"></span><span class="cat-lid"></span></span>
+        <span class="cat-eye-socket cat-eye-r"><span class="cat-pupil" id="catPupilR"></span><span class="cat-lid"></span></span>
+        <span class="cat-tongue" id="catTongue" aria-hidden="true"></span>
+      </div>
+    </button>
+  </div>
+
+  <!-- Interactive Savaari Cat Chatbot Drawer (Taxi Amber-Yellow + Charcoal + White Theme) -->
+  <aside class="savaari-chatbot no-print" id="savaariChatbot" aria-label="Savaari Travel Assistant" hidden>
+    <div class="cb-header">
+      <div class="cb-header-left">
+        <div class="cb-avatar">
+          <img src="/assets/savaari-cat-mascot.png" alt="Savaari Cat" style="width:100%;height:100%;object-fit:cover;" />
+        </div>
+        <div>
+          <strong>Savaari Cat Assistant</strong>
+          <small><span class="cb-online-dot"></span> Online · Instant Cab Help</small>
+        </div>
+      </div>
+      <button type="button" class="cb-close-btn" id="closeChatbotBtn" aria-label="Close Chatbot">&times;</button>
+    </div>
+
+    <div class="cb-messages" id="cbMessages"></div>
+
+    <div class="cb-quick-chips" id="cbQuickChips">
+      <button type="button" class="cb-chip" data-q="What are your cab fares?">Cab Fares</button>
+      <button type="button" class="cb-chip" data-q="Tell me about Char Dham packages">Char Dham</button>
+      <button type="button" class="cb-chip" data-q="What is the cancellation policy?">Cancellation</button>
+      <button type="button" class="cb-chip" data-q="How do I book a cab?">How to Book</button>
+      <button type="button" class="cb-chip" data-q="24x7 helpline contact number">24×7 Helpline</button>
+    </div>
+
+    <form class="cb-input-row" id="cbForm" autocomplete="off">
+      <input type="text" id="cbInput" placeholder="Ask about fares, routes, airport, Char Dham..." required />
+      <button type="submit" class="cb-send-btn" aria-label="Send">➤</button>
+    </form>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS: DETAIL / BLOG, 24x7 EXPERT, LOGIN / SUPER ADMIN               -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden></div>
+
+  <div class="sv-modal" id="detailModal" role="dialog" aria-modal="true" hidden>
+    <button type="button" class="modal-close-btn" data-close-modal>&times;</button>
+    <div id="detailModalBody"></div>
+  </div>
+
+  <!-- Clean Minimalist Savaari-Style 24x7 Travel Expert Modal (Zero Image, Zero Clutter) -->
+  <div class="sv-modal expert-modal-clean" id="expertModal" role="dialog" aria-modal="true" hidden>
+    <button type="button" class="expert-clean-close" data-close-modal aria-label="Close">&times;</button>
+    <div class="expert-clean-row">
+      <div class="expert-clean-left">
+        <span class="expert-clean-eyebrow">SAY HELLO TO,</span>
+        <h2 class="expert-clean-title">YOUR <span class="expert-clean-gold">24&times;7</span><br/>TRAVEL EXPERT</h2>
+        <p class="expert-clean-sub">Get expert advice for smarter travel plans!</p>
+      </div>
+      <div class="expert-clean-right">
+        <a href="tel:9045450000" class="expert-clean-phone-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+          <span>90 4545 0000</span>
+        </a>
+        <div class="expert-clean-talk">TALK TO US</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXACT SAVAARI MOBILE + OTP LOGIN MODAL (WITH SUPER ADMIN SWITCH) -->
+  <div class="sv-modal savaari-login-modal" id="loginModal" role="dialog" aria-modal="true" hidden>
+    <div class="sv-login-header">
+      <span id="loginModalTitle">Enter your mobile number to proceed</span>
+      <button type="button" class="sv-login-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+
+    <div class="sv-login-body">
+      <!-- Step 1: Mobile Number Entry (Exact Savaari Design) -->
+      <div class="login-step active" id="loginStep-phone">
+        <form id="otpSendForm" novalidate>
+          <div class="sv-phone-row">
+            <select id="loginCountryCode" class="sv-country-select" aria-label="Country Code">
+              <option value="+91" selected>India (+91)</option>
+              <option value="+1">USA (+1)</option>
+              <option value="+44">UK (+44)</option>
+              <option value="+971">UAE (+971)</option>
+              <option value="+65">Singapore (+65)</option>
+            </select>
+            <input type="tel" id="loginPhoneInput" class="sv-phone-input" maxlength="10" placeholder="Eg. 99XXXXXXXX" required />
+          </div>
+          <p class="form-error-msg" id="otpPhoneError" hidden></p>
+          <button type="submit" class="sv-continue-btn luxury-btn" id="btnSendOtp">CONTINUE</button>
+          <p class="sv-login-terms">
+            By proceeding, you agree to Safarri's
+            <a href="#" data-modal="legal-privacy">Privacy Policy</a> and
+            <a href="#" data-modal="legal-terms">T&amp;Cs</a>
+          </p>
+        </form>
+        <div class="sv-login-alt">
+          <button type="button" class="sv-text-link" id="btnSwitchToAdmin">🛡️ Super Admin Login</button>
+        </div>
+      </div>
+
+      <!-- Step 2: 6-Digit OTP Verification -->
+      <div class="login-step" id="loginStep-otp">
+        <p class="sv-otp-sent-msg">Enter the 6-digit OTP sent to <strong id="otpTargetPhone">+91 99XXXXXXXX</strong></p>
+        <div class="sv-demo-otp-banner" id="demoOtpBanner" hidden></div>
+        <form id="otpVerifyForm" novalidate>
+          <div class="sv-otp-input-wrap">
+            <input type="text" id="loginOtpInput" class="sv-otp-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" required />
+          </div>
+          <p class="form-error-msg" id="otpVerifyError" hidden></p>
+          <button type="submit" class="sv-continue-btn luxury-btn" id="btnVerifyOtp">VERIFY &amp; LOGIN</button>
+        </form>
+        <div class="sv-otp-actions">
+          <button type="button" class="sv-text-link" id="btnChangePhone">← Change Number</button>
+          <button type="button" class="sv-text-link" id="btnResendOtp">Resend OTP</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Logged-In Customer Account & My Bookings -->
+      <div class="login-step" id="loginStep-account">
+        <div class="sv-account-bar">
+          <div>
+            <strong id="accountPhoneLabel">+91 99XXXXXXXX</strong>
+            <small>Verified Safarri Account</small>
+          </div>
+          <button type="button" class="btn-outline-cyan btn-sm" id="btnCustomerLogout">Logout</button>
+        </div>
+        <h4 class="sv-mybookings-heading">My Confirmed Bookings</h4>
+        <div id="customerBookingsList" class="lookup-results"></div>
+      </div>
+
+      <!-- Step 4: Super Admin Sign In -->
+      <div class="login-step" id="loginStep-admin">
+        <form id="superAdminLoginForm" novalidate>
+          <div class="field-group">
+            <label for="adminEmailInput">SUPER ADMIN EMAIL</label>
+            <input type="email" id="adminEmailInput" required placeholder="Enter Super Admin email" />
+          </div>
+          <div class="field-group">
+            <label for="adminPassInput">PASSWORD</label>
+            <div class="pwd-eye-wrap">
+              <input type="password" id="adminPassInput" required placeholder="Enter Super Admin password" />
+              <button type="button" class="pwd-eye-btn" id="toggleAdminPwd" aria-label="Show password" title="Show password">
+                <svg class="google-eye-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/>
+                  <circle class="eye-pupil" cx="12" cy="12" r="3"/>
+                  <line class="eye-slash" x1="3" y1="3" x2="21" y2="21"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="form-error-msg" id="adminLoginError" hidden></p>
+          <button type="submit" class="sv-continue-btn luxury-btn" id="btnSuperAdminSubmit">SIGN IN AS SUPER ADMIN</button>
+        </form>
+        <div class="sv-login-alt">
+          <button type="button" class="sv-text-link" id="btnBackToCustomerOtp">← Back to Customer Mobile OTP Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
