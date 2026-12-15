@@ -1383,341 +1383,77 @@
     });
   });
 
-  // Official Savaari Travel Blog Engine (1:1 savaari.com/blog/ Clone in Taxi-Yellow & Charcoal)
-  const BLOG_POSTS = [
-    {
-      id: 'bangalore-to-chennai-distance',
-      cat: 'road-trip-guide',
-      date: 'November 16, 2026',
-      author: 'V Subhadra',
-      infographic: true,
-      routeBanner: 'BANGALORE TO CHENNAI',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/promo-chardham.jpg',
-      distance: '357 km',
-      duration: '7 hours',
-      highway: 'via NE-7 and NH-716B',
-      altHighway: 'via NH-48 (Vellore & Kanchipuram)',
-      fare: '₹3900',
-      stars: '★★★★☆',
-      bestTime: 'Oct - Feb',
-      pitStops: 'Murugan Idli Shop (Krishnagiri), Ambur Star Briyani, Vellore Golden Temple',
-      title: 'Bangalore to Chennai Distance, Travel Duration, & the Best Routes to Explore',
-      excerpt: 'Bangalore to Chennai is oft frequented route by tourists, business travellers and more. The distance is close to 357km, taking you around 7 hours to reach via NE-7 and NH-716B.',
-      from: 'Bangalore, Karnataka',
-      to: 'Chennai, Tamil Nadu',
-      fromShort: 'Bangalore',
-      toShort: 'Chennai',
-    },
-    {
-      id: 'chennai-to-bangalore-distance',
-      cat: 'road-trip-guide',
-      date: 'September 7, 2026',
-      author: 'V Subhadra',
-      infographic: true,
-      routeBanner: 'CHENNAI TO BANGALORE',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/service-oneway.jpg',
-      distance: '350 km',
-      duration: '6.5 - 7 hours',
-      highway: 'via NH-48 (Sriperumbudur, Vellore & Hosur)',
-      altHighway: 'via NH-75 (Chittoor & Kolar)',
-      fare: '₹4700',
-      stars: '★★★★☆',
-      bestTime: 'Oct - Feb',
-      pitStops: 'Saravana Bhavan (Vellore), Yelagiri Hills Viewpoint, Krishnagiri Dam',
-      title: 'Chennai to Bangalore Distance, Total Travel Time, & the Best Routes to Take',
-      excerpt: 'Chennai to Bangalore route is one of the most travelled ones. The distance from Chennai to Bangalore is around 350 km and it will take you close to 6.5-7 hours by road.',
-      from: 'Chennai, Tamil Nadu',
-      to: 'Bangalore, Karnataka',
-      fromShort: 'Chennai',
-      toShort: 'Bangalore',
-    },
-    {
-      id: 'bangalore-to-mysore-distance',
-      cat: 'travel-guide',
-      date: 'August 6, 2026',
-      author: 'Savaari Travel Desk',
-      infographic: false,
-      plainImg: '/assets/service-roundtrip.jpg',
-      routeBanner: 'BANGALORE TO MYSORE',
-      distance: '146 km',
-      duration: '3 hours',
-      highway: 'via NH-275 (Bengaluru–Mysuru Expressway)',
-      altHighway: 'via Kanakapura & Malavalli Scenic Highway',
-      fare: '₹2450',
-      stars: '★★★★★',
-      bestTime: 'Sep - Mar',
-      pitStops: 'Channapatna Toy Town, Maddur Tiffany’s, Ranganathittu Bird Sanctuary',
-      title: 'Bangalore to Mysore Distance, Travel Time, & Popular Routes by Car',
-      excerpt: 'A road-trip to Mysore is the best way to travel to the City of Palaces. The distance from Bangalore to Mysore is 146km via NH 275 and it will take you close to 3 hours to reach by car.',
-      from: 'Bangalore, Karnataka',
-      to: 'Mysore, Karnataka',
-      fromShort: 'Bangalore',
-      toShort: 'Mysore',
-    },
-    {
-      id: 'pune-to-mumbai-distance',
-      cat: 'road-trip-guide',
-      date: 'August 5, 2026',
-      author: 'Savaari Travel Desk',
-      infographic: false,
-      plainImg: '/assets/hero-roundtrip.jpg',
-      routeBanner: 'PUNE TO MUMBAI',
-      distance: '151 km',
-      duration: 'Under 3 hours',
-      highway: 'via Mumbai–Pune Yashwantrao Chavan Expressway',
-      altHighway: 'via Old Mumbai–Pune Highway (NH-48)',
-      fare: '₹2390',
-      stars: '★★★★★',
-      bestTime: 'Sep - Feb',
-      pitStops: 'Lonavala Viewpoints, Khandala Ghat, Sunny Da Dhaba',
-      title: 'Pune to Mumbai Distance, Travel Time, & Best Routes by Car',
-      excerpt: 'The Mumbai-Pune Expressway is perfect to cover the distance from Pune to Mumbai (151 km) in just under 3 hours. The wide lanes and incredible roads promise a smooth-sail to the “City of Dreams”. Plan a road trip from Pune to Mumbai for the best travel experience.',
-      from: 'Pune, Maharashtra',
-      to: 'Mumbai, Maharashtra',
-      fromShort: 'Pune',
-      toShort: 'Mumbai',
-    },
-    {
-      id: 'rameshwaram-to-madurai-distance',
-      cat: 'travel-guide',
-      date: 'July 31, 2026',
-      author: 'V Subhadra',
-      infographic: true,
-      routeBanner: 'RAMESHWARAM TO MADURAI',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/promo-chardham.jpg',
-      distance: '173 km',
-      duration: '3 hours',
-      highway: 'via NH-87 (Pamban Bridge & Ramanathapuram)',
-      altHighway: 'via ECR & Sayalkudi',
-      fare: '₹2900',
-      stars: '★★★★☆',
-      bestTime: 'Oct - Mar',
-      pitStops: 'Pamban Sea Bridge, Abdul Kalam Memorial, Paramakudi Filter Coffee',
-      title: 'Rameshwaram to Madurai Distance, Travel Duration, & Top Routes by Car',
-      excerpt: 'The Rameshwaram to Madurai distance by road is around 173 km and it will take close to 3 hours. The route via Rameshwaram-Dhanushkodi-Madurai is excellent and perfect for a road trip to this incredible city.',
-      from: 'Rameswaram, Tamil Nadu',
-      to: 'Madurai, Tamil Nadu',
-      fromShort: 'Rameshwaram',
-      toShort: 'Madurai',
-    },
-    {
-      id: 'mumbai-to-pune-distance',
-      cat: 'road-trip-guide',
-      date: 'July 21, 2026',
-      author: 'Savaari Travel Desk',
-      infographic: true,
-      routeBanner: 'MUMBAI TO PUNE',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/hero-roundtrip.jpg',
-      distance: '148 km',
-      duration: '2.5 hours',
-      highway: 'via Mumbai–Pune Expressway',
-      altHighway: 'via NH-48 (Panvel & Lonavala)',
-      fare: '₹2400',
-      stars: '★★★★★',
-      bestTime: 'Sep - Feb',
-      pitStops: 'Karnala Bird Sanctuary, Lonavala Maganlal Chikki, Tiger Point',
-      title: 'Mumbai to Pune Distance, Travel Time, & Best Route by Road',
-      excerpt: 'The Mumbai to Pune distance is around 148 km and it takes close to 2.5 hours to reach if you travel by road. The Mumbai-Pune Expressway is the best route to take if you want to reach your destination swiftly.',
-      from: 'Mumbai, Maharashtra',
-      to: 'Pune, Maharashtra',
-      fromShort: 'Mumbai',
-      toShort: 'Pune',
-    },
-    {
-      id: 'varanasi-to-ayodhya-distance',
-      cat: 'travel-guide',
-      date: 'July 20, 2026',
-      author: 'V Subhadra',
-      infographic: true,
-      routeBanner: 'VARANASI TO AYODHYA',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/promo-chardham.jpg',
-      distance: '219 km',
-      duration: '4.5 hours',
-      highway: 'via NH-31 & Purvanchal Expressway Link',
-      altHighway: 'via Jaunpur & Akbarpur',
-      fare: '₹2600',
-      stars: '★★★★☆',
-      bestTime: 'Oct - Mar',
-      pitStops: 'Jaunpur Shahi Bridge, Sultanpur Highway Dhabas, Saryu River Ghat',
-      title: 'Varanasi to Ayodhya Distance, Travel Time, and Top Routes to Travel by Car',
-      excerpt: 'Varanasi to Ayodhya distance by road is close to 219 km and you can reach the sacred destination of Shri Ram’s birth easily by booking a cab with a driver from Varanasi.',
-      from: 'Varanasi, Uttar Pradesh',
-      to: 'Agra, Uttar Pradesh',
-      fromShort: 'Varanasi',
-      toShort: 'Ayodhya',
-    },
-    {
-      id: 'bangalore-to-rameshwaram-distance',
-      cat: 'offbeat',
-      date: 'July 12, 2026',
-      author: 'Savaari Travel Desk',
-      infographic: true,
-      routeBanner: 'BANGALORE TO RAMESHWARAM',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/service-oneway.jpg',
-      distance: '552 km',
-      duration: '10.5 hours',
-      highway: 'via NH-44 & NH-87 (Salem, Madurai & Ramanathapuram)',
-      altHighway: 'via Trichy & Karaikudi Chettinad Route',
-      fare: '₹6800',
-      stars: '★★★★☆',
-      bestTime: 'Oct - Mar',
-      pitStops: 'Salem A2B, Madurai Meenakshi Temple, Dhanushkodi Ghost Town Beach',
-      title: 'Bangalore to Rameshwaram Distance, Travel Time, & Top Routes',
-      excerpt: 'The distance from Bangalore to Rameshwaram is around 552 km via NH536, and it takes close to 10.5 hours to reach by car. The roads are excellent and perfect for a long-distance road trip.',
-      from: 'Bangalore, Karnataka',
-      to: 'Rameswaram, Tamil Nadu',
-      fromShort: 'Bangalore',
-      toShort: 'Rameshwaram',
-    },
-    {
-      id: 'somnath-to-dwarka-distance',
-      cat: 'offbeat',
-      date: 'June 28, 2026',
-      author: 'V Subhadra',
-      infographic: true,
-      routeBanner: 'SOMNATH TO DWARKA',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/promo-chardham.jpg',
-      distance: '233 km',
-      duration: '4 hours',
-      highway: 'via NH-51 Coastal Highway (Porbandar)',
-      altHighway: 'via Junagadh & Jamnagar',
-      fare: '₹4900',
-      stars: '★★★★☆',
-      bestTime: 'Oct - Mar',
-      pitStops: 'Madhavpur Beach, Porbandar Kirti Mandir, Mul Dwarka Coast',
-      title: 'Somnath to Dwarka Distance, Travel Time, & Best Routes',
-      excerpt: 'Cover the Somnath to Dwarka distance of 233km in just 4 hours travelling in chauffeur-driven cabs, enjoying the spectacular views along the way.',
-      from: 'Mumbai, Maharashtra',
-      to: 'Shirdi, Maharashtra',
-      fromShort: 'Somnath',
-      toShort: 'Dwarka',
-    },
-    {
-      id: 'rameshwaram-to-kanyakumari-distance',
-      cat: 'road-trip-guide',
-      date: 'June 28, 2026',
-      author: 'Savaari Travel Desk',
-      infographic: true,
-      routeBanner: 'RAMESHWARAM TO KANYAKUMARI',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/service-local.jpg',
-      distance: '310 km',
-      duration: '6 hours',
-      highway: 'via NH-32 & East Coast Scenic Corridor',
-      altHighway: 'via Tiruchendur & Tuticorin Pearl Coast',
-      fare: '₹4100',
-      stars: '★★★★☆',
-      bestTime: 'Oct - Mar',
-      pitStops: 'Tiruchendur Murugan Temple, Tuticorin Macaroon Shops, Vivekananda Rock',
-      title: 'Rameshwaram to Kanyakumari Distance, Travel Time, & Top Routes',
-      excerpt: 'The distance between Rameshwaram and Kanyakumari is 300+ km and the total travel time is around 6 hours. The route via NH32 is the most popular and fastest one, perfect wonderful journey through the stunning coastal scenery of Tamil Nadu.',
-      from: 'Rameswaram, Tamil Nadu',
-      to: 'Madurai, Tamil Nadu',
-      fromShort: 'Rameshwaram',
-      toShort: 'Kanyakumari',
-    },
-    {
-      id: 'bangalore-to-ooty-coorg-hills',
-      cat: 'hill-stations',
-      date: 'June 14, 2026',
-      author: 'Savaari Hill Guide',
-      infographic: true,
-      routeBanner: 'BANGALORE TO OOTY',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/hero-roundtrip.jpg',
-      distance: '274 km',
-      duration: '6.5 hours',
-      highway: 'via NH-275 & Bandipur–Mudumalai 36 Hairpin Bends',
-      altHighway: 'via Gudalur Winding Tea Estates',
-      fare: '₹4300',
-      stars: '★★★★★',
-      bestTime: 'Sep - May',
-      pitStops: 'Bandipur Tiger Reserve, Pykara Lake, Doddabetta Tea Factory',
-      title: 'Bangalore to Ooty & Coonoor Road Trip: 36 Hairpin Bends, Tea Gardens & Best Stops',
-      excerpt: 'Drive from Bangalore through Mysore and Bandipur forest trails up 36 scenic hairpin bends into the Queen of Nilgiri Hill Stations.',
-      from: 'Bangalore, Karnataka',
-      to: 'Ooty, Tamil Nadu',
-      fromShort: 'Bangalore',
-      toShort: 'Ooty',
-    },
-    {
-      id: 'dehradun-to-mussoorie-hills',
-      cat: 'hill-stations',
-      date: 'June 2, 2026',
-      author: 'Savaari Hill Guide',
-      infographic: true,
-      routeBanner: 'DEHRADUN TO MUSSOORIE',
-      photoLeft: '/assets/service-roundtrip.jpg',
-      photoRight: '/assets/promo-chardham.jpg',
-      distance: '35 km',
-      duration: '1.5 hours',
-      highway: 'via Mussoorie Road (NH-707A)',
-      altHighway: 'via Kimadi Forest Offbeat Trail',
-      fare: '₹1650',
-      stars: '★★★★★',
-      bestTime: 'Mar - Nov',
-      pitStops: 'Maggie Points on Mussoorie Ghat, Bhatta Falls, Landour Bakehouse',
-      title: 'Dehradun to Mussoorie & Landour Hill Station Guide: Scenic Viewpoints by Cab',
-      excerpt: 'Ascend effortlessly from Dehradun valley into misty Mussoorie and quiet pine-lined Landour with an experienced hill chauffeur.',
-      from: 'Dehradun, Uttarakhand',
-      to: 'Haridwar, Uttarakhand',
-      fromShort: 'Dehradun',
-      toShort: 'Mussoorie',
-    },
-  ];
+  // Official Savaari Travel Blog Engine (Complete 70-Page / 699-Post Catalog + Exact WordPress Pagination)
+  const BLOG_POSTS = Array.isArray(window.SAVAARI_BLOG_CATALOG) && window.SAVAARI_BLOG_CATALOG.length
+    ? window.SAVAARI_BLOG_CATALOG
+    : [];
 
   let activeBlogCat = 'all';
   let activeBlogPage = 1;
   const BLOG_PER_PAGE = 10;
 
-  function buildInfographicHtml(p) {
-    if (!p.infographic) {
-      return `<img src="${p.plainImg || '/assets/service-roundtrip.jpg'}" alt="${p.title}" class="svb-plain-photo" loading="lazy" />`;
+  const FOCAL_POSITIONS = ['center 45%', 'left 38%', 'right 42%', 'center 28%', 'center 62%'];
+
+  function buildInfographicHtml(p, cardIdx = 0) {
+    const bType = p.bannerType || (p.infographic ? 'infographic' : 'photo');
+    if (bType === 'none') {
+      return '';
+    }
+    if (bType === 'editorial') {
+      return `
+        <div class="svb-editorial-banner">
+          <img src="${p.plainImg || '/assets/service-roundtrip.jpg'}" alt="${p.title}" loading="lazy" />
+          <div class="svb-editorial-overlay">
+            <div class="svb-editorial-top">
+              <span class="svb-ed-tag">${p.badge || 'SAVAARI FEATURE'}</span>
+              <span class="svb-ed-brand">SAVAARI</span>
+            </div>
+            <div class="svb-editorial-headline">${p.title}</div>
+          </div>
+        </div>
+        <div class="svb-ed-foot">INDIA'S PREMIER CHAUFFEUR DRIVEN CABS · WWW.SAVAARI.COM</div>`;
+    }
+    if (bType !== 'infographic') {
+      const pos = FOCAL_POSITIONS[(cardIdx + (p.page || 1)) % FOCAL_POSITIONS.length];
+      return `<img src="${p.plainImg || '/assets/service-roundtrip.jpg'}" alt="${p.title}" class="svb-plain-photo" style="object-position:${pos};" loading="lazy" />`;
     }
     return `
       <div class="svb-infographic">
         <div class="svb-info-photos">
-          <img src="${p.photoLeft}" alt="${p.fromShort} Highway" class="svb-photo-left" loading="lazy" />
-          <img src="${p.photoRight}" alt="${p.toShort} Landmark" class="svb-photo-right" loading="lazy" />
+          <img src="${p.photoLeft || '/assets/service-roundtrip.jpg'}" alt="${p.fromShort || 'Origin'} Highway" class="svb-photo-left" loading="lazy" />
+          <img src="${p.photoRight || '/assets/promo-chardham.jpg'}" alt="${p.toShort || 'Destination'} Landmark" class="svb-photo-right" loading="lazy" />
           <span class="svb-photo-divider"></span>
           <span class="svb-mini-badge">SAVAARI</span>
         </div>
-        <div class="svb-route-ribbon">${p.routeBanner}</div>
+        <div class="svb-route-ribbon">${p.routeBanner || `${(p.fromShort || 'CITY').toUpperCase()} TO ${(p.toShort || 'DESTINATION').toUpperCase()}`}</div>
         <div class="svb-metrics-strip">
           <div class="svb-metric-item">
             <span class="svb-metric-icon">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
             </span>
             <span class="svb-metric-lbl">Distance</span>
-            <span class="svb-metric-val">${p.distance}</span>
+            <span class="svb-metric-val">${p.distance || '220 km'}</span>
           </div>
           <div class="svb-metric-item">
             <span class="svb-metric-icon">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 4h12M6 9h12M9 4c4 0 6 2 6 5s-2 5-6 5h-3l8 6"/></svg>
             </span>
             <span class="svb-metric-lbl">Starting from</span>
-            <span class="svb-metric-val">${p.fare}</span>
+            <span class="svb-metric-val">${p.fare || '₹2900'}</span>
           </div>
           <div class="svb-metric-item">
             <span class="svb-metric-icon">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </span>
             <span class="svb-metric-lbl">Road Quality</span>
-            <span class="svb-metric-stars">${p.stars}</span>
+            <span class="svb-metric-stars">${p.stars || '★★★★☆'}</span>
           </div>
           <div class="svb-metric-item">
             <span class="svb-metric-icon">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             </span>
             <span class="svb-metric-lbl">Best Time</span>
-            <span class="svb-metric-val">${p.bestTime}</span>
+            <span class="svb-metric-val">${p.bestTime || 'Oct - Mar'}</span>
           </div>
         </div>
         <div class="svb-promo-band">
@@ -1776,7 +1512,7 @@
       </div>
 
       <div class="svb-thumb-trigger" data-book-article="${p.id}" style="margin:18px 0 22px;">
-        ${buildInfographicHtml({ ...p, infographic: true, photoLeft: p.photoLeft || '/assets/service-roundtrip.jpg', photoRight: p.photoRight || '/assets/promo-chardham.jpg' })}
+        ${buildInfographicHtml({ ...p, bannerType: 'infographic', photoLeft: p.photoLeft || '/assets/service-roundtrip.jpg', photoRight: p.photoRight || '/assets/promo-chardham.jpg' })}
       </div>
 
       <div class="svb-toc-box">
@@ -1862,7 +1598,7 @@
     const q = (document.getElementById('blogSearchInput')?.value || '').trim().toLowerCase();
     const filtered = BLOG_POSTS.filter((p) => {
       const catOk = activeBlogCat === 'all' || p.cat === activeBlogCat;
-      const qOk = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q) || p.routeBanner.toLowerCase().includes(q);
+      const qOk = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q) || String(p.routeBanner || '').toLowerCase().includes(q);
       return catOk && qOk;
     });
 
@@ -1898,18 +1634,18 @@
     const pageItems = filtered.slice(startIdx, startIdx + BLOG_PER_PAGE);
 
     grid.innerHTML = pageItems.length
-      ? pageItems.map((p) => `
+      ? pageItems.map((p, idx) => {
+          const thumbHtml = buildInfographicHtml(p, idx);
+          return `
         <article class="svb-post-card">
-          <div class="svb-thumb-trigger" data-open-post="${p.id}">
-            ${buildInfographicHtml(p)}
-          </div>
+          ${thumbHtml ? `<div class="svb-thumb-trigger" data-open-post="${p.id}">${thumbHtml}</div>` : ''}
           <div class="svb-card-body">
             <span class="svb-card-date">${p.date}</span>
             <h2 class="svb-card-title" data-open-post="${p.id}">${p.title}</h2>
             <p class="svb-card-excerpt" data-open-post="${p.id}">${p.excerpt}</p>
           </div>
-        </article>
-      `).join('')
+        </article>`;
+        }).join('')
       : '<div style="grid-column:1/-1;background:#fff;padding:28px;text-align:center;">No travel articles matched your search.</div>';
 
     grid.querySelectorAll('[data-book-blog]').forEach((btn) => {
@@ -1925,24 +1661,52 @@
     });
 
     if (pagEl) {
-      if (activeBlogCat === 'all' && !q) {
-        pagEl.innerHTML = `
-          <button type="button" class="svb-page-btn ${activeBlogPage === 1 ? 'active' : ''}" data-svb-page="1">1</button>
-          <button type="button" class="svb-page-btn ${activeBlogPage === 2 ? 'active' : ''}" data-svb-page="2">2</button>
-          <span class="svb-page-dots">…</span>
-          <button type="button" class="svb-page-btn" data-svb-page="2">70</button>
-          <button type="button" class="svb-page-btn" data-svb-page="${activeBlogPage === 1 ? 2 : 1}">${activeBlogPage === 1 ? 'Next' : '← Prev'}</button>
-        `;
+      if (totalPages <= 1) {
+        pagEl.innerHTML = '';
       } else {
-        pagEl.innerHTML = totalPages > 1
-          ? Array.from({ length: totalPages }, (_, idx) => `<button type="button" class="svb-page-btn ${activeBlogPage === idx + 1 ? 'active' : ''}" data-svb-page="${idx + 1}">${idx + 1}</button>`).join('')
-          : '';
+        // Exact WordPress paginate_links (end_size = 1, mid_size = 1) matching savaari.com/blog/page/1..70/
+        const cur = activeBlogPage;
+        const tokens = [];
+        if (cur > 1) {
+          tokens.push(`<button type="button" class="svb-page-btn prev" data-svb-page="${cur - 1}">Previous</button>`);
+        }
+        const pagesToShow = new Set([1, totalPages]);
+        for (let m = cur - 1; m <= cur + 1; m++) {
+          if (m >= 1 && m <= totalPages) pagesToShow.add(m);
+        }
+        const sorted = Array.from(pagesToShow).sort((a, b) => a - b);
+        let prevNum = 0;
+        for (const num of sorted) {
+          if (prevNum && num - prevNum > 1) {
+            tokens.push(`<button type="button" class="svb-page-dots-btn" data-jump-prompt="1" title="Jump to any page (1 - ${totalPages})">…</button>`);
+          }
+          tokens.push(`<button type="button" class="svb-page-btn ${num === cur ? 'active' : ''}" data-svb-page="${num}" ${num === cur ? 'aria-current="page"' : ''}>${num}</button>`);
+          prevNum = num;
+        }
+        if (cur < totalPages) {
+          tokens.push(`<button type="button" class="svb-page-btn next" data-svb-page="${cur + 1}">Next</button>`);
+        }
+        pagEl.innerHTML = tokens.join('');
       }
+
       pagEl.querySelectorAll('[data-svb-page]').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeBlogPage = Number(btn.dataset.svbPage) || 1;
           renderBlogGrid();
+          document.getElementById('view-blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      pagEl.querySelectorAll('[data-jump-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = prompt(`Jump to Blog Page (1 to ${totalPages}):`, String(Math.min(totalPages, activeBlogPage + 5)));
+          const n = Number(val);
+          if (Number.isFinite(n) && n >= 1 && n <= totalPages) {
+            activeBlogPage = Math.round(n);
+            renderBlogGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         });
       });
     }
