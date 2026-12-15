@@ -5530,3 +5530,11 @@ body.solid-header .sv-header {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+.svb-search-arrow-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 280px;
+}
