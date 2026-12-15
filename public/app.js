@@ -2228,7 +2228,17 @@
     }
   });
 
-  // Admin Dashboard Sub-Tabs & Quick Jump Buttons
+  // Admin Dashboard Left-Sidebar Tabs & Quick Jump Cards
+  const ADMIN_PAGE_META = {
+    analytics: ['Dashboard Overview', 'Click any card or left menu item to inspect full lists'],
+    bookings: ['Order ID & Bookings', 'See how many customers placed orders, exact date & time, and assign drivers'],
+    payments: ['Payment Records', 'See how many customers paid online or chose Pay Later, with full amounts'],
+    fleet: ['Cars & Booked Vehicles', 'See how many cars are booked per model, edit ₹/km fares, or add new cars'],
+    customers: ['Customer Details', 'Complete list of customers, orders placed per customer, and inquiries'],
+    locations: ['Service Locations', 'Add or remove cities and airport terminals for website search'],
+    coupons: ['Promo Coupons', 'Create and manage checkout discount codes'],
+  };
+
   function activateAdminTab(tabName) {
     document.querySelectorAll('.admin-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.adminTab === tabName);
@@ -2236,6 +2246,11 @@
     document.querySelectorAll('.admin-panel').forEach((p) => {
       p.classList.toggle('active', p.id === `adminPanel-${tabName}`);
     });
+    const meta = ADMIN_PAGE_META[tabName] || ADMIN_PAGE_META.analytics;
+    const hEl = document.getElementById('saActiveHeading');
+    const sEl = document.getElementById('saActiveSub');
+    if (hEl) hEl.textContent = meta[0];
+    if (sEl) sEl.textContent = meta[1];
   }
 
   document.querySelectorAll('.admin-tab').forEach((tab) => {
@@ -2281,6 +2296,73 @@
     return `<span class="sa-badge sa-badge-yellow">${lbl}</span>`;
   }
 
+  let activePaymentFilter = 'all';
+  document.querySelectorAll('[data-pay-filter]').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      activePaymentFilter = pill.dataset.payFilter || 'all';
+      document.querySelectorAll('[data-pay-filter]').forEach((p) => p.classList.toggle('active', p === pill));
+      if (adminCache && Array.isArray(adminCache.bookings)) {
+        renderAdminPayments(adminCache.bookings);
+      }
+    });
+  });
+
+  function isPaidOnlineBooking(b) {
+    const st = String(b.payment_status || '');
+    const mode = String(b.payment_mode || '').toUpperCase();
+    return st === 'PAID' || st === 'PAID_DEMO' || Boolean(b.razorpay_payment_id) || (mode.includes('RAZORPAY') && st !== 'CANCELLED' && st !== 'CONFIRMED_PAY_LATER');
+  }
+
+  function renderAdminPayments(bookings) {
+    const pBody = document.getElementById('adminPaymentsBody');
+    const activeOrders = (bookings || []).filter((b) => b.payment_status !== 'CANCELLED');
+    const paidOrders = activeOrders.filter(isPaidOnlineBooking);
+    const payLaterOrders = activeOrders.filter((b) => !isPaidOnlineBooking(b));
+    const paidAmt = paidOrders.reduce((s, b) => s + Number(b.total_fare || 0), 0);
+    const totalAmt = activeOrders.reduce((s, b) => s + Number(b.total_fare || 0), 0);
+
+    const elPaidCnt = document.getElementById('payStatPaidCount');
+    if (elPaidCnt) elPaidCnt.textContent = paidOrders.length;
+    const elLaterCnt = document.getElementById('payStatPayLaterCount');
+    if (elLaterCnt) elLaterCnt.textContent = payLaterOrders.length;
+    const elOnlineAmt = document.getElementById('payStatOnlineAmt');
+    if (elOnlineAmt) elOnlineAmt.textContent = formatINR(paidAmt);
+    const elTotalAmt = document.getElementById('payStatTotalAmt');
+    if (elTotalAmt) elTotalAmt.textContent = formatINR(totalAmt);
+
+    if (!pBody) return;
+    const list = (bookings || []).filter((b) => {
+      if (activePaymentFilter === 'paid') return isPaidOnlineBooking(b);
+      if (activePaymentFilter === 'pay_later') return !isPaidOnlineBooking(b) && b.payment_status !== 'CANCELLED';
+      return true;
+    });
+
+    pBody.innerHTML = list.length
+      ? list.map((b) => {
+          const ts = formatExactDateTime(b.created_at);
+          const paidOnline = isPaidOnlineBooking(b);
+          const methodBadge = paidOnline
+            ? '<span class="sa-badge sa-badge-green">Razorpay Online</span>'
+            : '<span class="sa-badge sa-badge-yellow">Pay Later / Cash</span>';
+          const refId = b.razorpay_payment_id || b.razorpay_order_id || 'Pay to Driver';
+          const payBadge = b.payment_status === 'CANCELLED'
+            ? '<span class="sa-badge sa-badge-red">Cancelled</span>'
+            : (paidOnline
+                ? '<span class="sa-badge sa-badge-green">Paid ✓</span>'
+                : '<span class="sa-badge sa-badge-yellow">Pay on Trip</span>');
+          return `
+          <tr>
+            <td><strong>${b.booking_code}</strong></td>
+            <td><strong>${b.customer_name}</strong><br/><small style="color:#6b7280;">${b.customer_phone}</small></td>
+            <td><strong>${formatINR(b.total_fare)}</strong></td>
+            <td>${methodBadge}</td>
+            <td><code style="font-size:11.5px;color:#4b5563;">${refId}</code></td>
+            <td><small><strong>${ts.dateStr}</strong> · ${ts.timeStr}</small></td>
+            <td>${payBadge}</td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:22px;">No payment records match this filter.</td></tr>';
+  }
   // Clean 1-Step Assign Driver Modal Controller (Zero browser prompt() popups!)
   let activeOrderFilter = 'all';
   const assignDriverModal = document.getElementById('assignDriverModal');
@@ -2438,79 +2520,104 @@
       adminCache = data;
       pollWaStatus();
 
-      document.getElementById('kpiBookings').textContent = data.kpis.totalBookings;
-      document.getElementById('kpiRevenue').textContent = formatINR(data.kpis.totalRevenue);
-      const uEl = document.getElementById('kpiUsers');
-      if (uEl) uEl.textContent = data.kpis.totalUsers ?? 0;
-      document.getElementById('kpiFleet').textContent = data.kpis.fleetCount;
-      const totalLocCount = Math.max(POPULAR_CITIES.length + AIRPORTS.length, data.kpis.locationsCount || 0);
-      const locKpi = document.getElementById('kpiLocations');
-      if (locKpi) locKpi.textContent = totalLocCount;
+      const bookingsList = data.bookings || [];
+      const activeBookings = bookingsList.filter((b) => b.payment_status !== 'CANCELLED');
+      const paidOnlineCount = activeBookings.filter(isPaidOnlineBooking).length;
 
-      const tOrd = document.getElementById('tabCntOrders');
-      if (tOrd) tOrd.textContent = data.kpis.totalBookings;
-      const tCar = document.getElementById('tabCntCars');
-      if (tCar) tCar.textContent = data.kpis.fleetCount;
-      const fInline = document.getElementById('fleetInlineCount');
-      if (fInline) fInline.textContent = data.kpis.fleetCount;
-      const tLoc = document.getElementById('tabCntLocs');
-      if (tLoc) tLoc.textContent = data.kpis.locationsCount || (data.locations || []).length;
+      // Build unified unique Customer Directory (OTP users + booking customers)
+      const custMap = new Map();
+      for (const u of (data.users || [])) {
+        const key = String(u.phone || '').replace(/\D/g, '').slice(-10) || `uid-${u.id}`;
+        custMap.set(key, {
+          name: u.name || 'Verified Customer',
+          phone: `${u.country_code || '+91'} ${u.phone}`,
+          email: u.email || '-',
+          ordersCount: 0,
+          totalSpent: 0,
+          lastAt: u.last_login_at || u.created_at,
+        });
+      }
+      for (const b of bookingsList) {
+        const key = String(b.customer_phone || '').replace(/\D/g, '').slice(-10) || `bk-${b.id}`;
+        const prev = custMap.get(key) || {
+          name: b.customer_name || 'Customer',
+          phone: b.customer_phone || '-',
+          email: b.customer_email || '-',
+          ordersCount: 0,
+          totalSpent: 0,
+          lastAt: b.created_at,
+        };
+        if (b.customer_name && (prev.name === 'Verified Customer' || !prev.name)) prev.name = b.customer_name;
+        if (b.customer_email && prev.email === '-') prev.email = b.customer_email;
+        prev.ordersCount += 1;
+        if (b.payment_status !== 'CANCELLED') prev.totalSpent += Number(b.total_fare || 0);
+        if (b.created_at && (!prev.lastAt || new Date(b.created_at) > new Date(prev.lastAt))) prev.lastAt = b.created_at;
+        custMap.set(key, prev);
+      }
+      const unifiedCustomers = Array.from(custMap.values());
+
+      // Top 4 Right-Side Cards + Left Sidebar Counts
+      document.getElementById('kpiBookings').textContent = data.kpis.totalBookings;
+      const bSub = document.getElementById('kpiBookingsSub');
+      if (bSub) bSub.textContent = `${activeBookings.length} active · ${bookingsList.length} total orders`;
+
+      document.getElementById('kpiRevenue').textContent = formatINR(data.kpis.totalRevenue);
+      const pSub = document.getElementById('kpiPaymentsSub');
+      if (pSub) pSub.textContent = `${paidOnlineCount} paid online · ${activeBookings.length - paidOnlineCount} pay later`;
+
+      document.getElementById('kpiFleet').textContent = `${activeBookings.length} Booked`;
+      const cBookedSub = document.getElementById('kpiCarsBookedSub');
+      if (cBookedSub) cBookedSub.textContent = `Across ${data.kpis.fleetCount} active car models`;
+
+      const uEl = document.getElementById('kpiUsers');
+      if (uEl) uEl.textContent = unifiedCustomers.length;
+      const custSub = document.getElementById('kpiCustomersSub');
+      if (custSub) custSub.textContent = `${(data.users || []).length} OTP logins · ${(data.inquiries || []).length} inquiries`;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('tabCntOrders', bookingsList.length);
+      setTxt('ordersInlineTotal', bookingsList.length);
+      setTxt('tabCntPayments', activeBookings.length);
+      setTxt('tabCntCars', activeBookings.length);
+      setTxt('bookedCarsTotalBadge', activeBookings.length);
+      setTxt('tabCntCustomers', unifiedCustomers.length);
+      setTxt('customersInlineTotal', unifiedCustomers.length);
+      setTxt('tabCntLocs', data.kpis.locationsCount || (data.locations || []).length);
+      setTxt('locationsInlineTotal', data.kpis.locationsCount || (data.locations || []).length);
 
       if (data.analytics) renderAdminCharts(data.analytics);
 
-      // Recent Orders Table on Main Dashboard Tab (Exact Date & Time + Quick Assign Driver)
-      const recentBody = document.getElementById('adminRecentOrdersBody');
-      if (recentBody) {
-        const topOrders = (data.bookings || []).slice(0, 6);
-        recentBody.innerHTML = topOrders.length
-          ? topOrders.map((b) => {
-              const ts = formatExactDateTime(b.created_at);
-              const actionOrBadge = !b.driver_name && b.payment_status !== 'CANCELLED' && b.payment_status !== 'COMPLETED'
-                ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${formatStatusBadge(b.payment_status)}<button type="button" class="sa-btn-yellow sa-btn-sm" data-assign-driver="${b.booking_code}">+ Driver</button></div>`
-                : formatStatusBadge(b.payment_status);
-              return `
-              <tr>
-                <td><strong>${b.booking_code}</strong></td>
-                <td>
-                  <div class="sa-time-box">
-                    <strong>${ts.dateStr}</strong>
-                    <small>${ts.timeStr}</small>
-                  </div>
-                </td>
-                <td><strong>${b.customer_name}</strong><br/><small style="color:#6b7280;">${b.customer_phone}</small></td>
-                <td>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''}<br/><small style="color:#6b7280;">Pickup: ${formatDateDisplay(b.pickup_date)} · ${b.pickup_time}</small></td>
-                <td>${b.car_name}</td>
-                <td><strong>${formatINR(b.total_fare)}</strong></td>
-                <td>${actionOrBadge}</td>
-              </tr>`;
-            }).join('')
-          : '<tr><td colspan="7">No customer orders placed yet.</td></tr>';
-
-        recentBody.querySelectorAll('[data-assign-driver]').forEach((btn) => {
-          btn.addEventListener('click', () => openAssignDriverModal(btn.dataset.assignDriver));
-        });
-      }
-
-      // Full Orders & Timestamps Tab
+      // Page 2: Order ID List
       const searchVal = document.getElementById('adminBookingSearch')?.value || '';
-      renderFullAdminBookings(data.bookings || [], searchVal);
+      renderFullAdminBookings(bookingsList, searchVal);
 
-      // Active Fleet Table (with Thumbnail Photo)
+      // Page 3: Payment Records List
+      renderAdminPayments(bookingsList);
+
+      // Page 4: Cars (Times Booked & Revenue per Car + Fare Edit Controls)
       const fBody = document.getElementById('adminFleetBody');
       if (fBody && Array.isArray(data.fleet)) {
-        fBody.innerHTML = data.fleet.map((car) => `
+        fBody.innerHTML = data.fleet.map((car) => {
+          const carOrders = activeBookings.filter((b) => b.car_id === car.id || String(b.car_name || '').toLowerCase() === String(car.name || '').toLowerCase());
+          const carRev = carOrders.reduce((s, b) => s + Number(b.total_fare || 0), 0);
+          const bookedBadge = carOrders.length > 0
+            ? `<span class="sa-badge sa-badge-yellow">${carOrders.length} Booked</span>`
+            : `<span class="sa-badge" style="background:#f3f4f6;color:#6b7280;">0 Booked</span>`;
+          return `
           <tr>
             <td><img src="${car.image || '/assets/car-sedan.jpg'}" alt="${car.name}" class="sa-car-thumb" /></td>
-            <td><strong>${car.name}</strong><br/><small style="color:#6b7280;">${car.badge || 'AC Cab'}</small></td>
-            <td>${car.seats}</td>
+            <td><strong>${car.name}</strong><br/><small style="color:#6b7280;">${car.seats}</small></td>
+            <td>${bookedBadge}</td>
+            <td><strong>${formatINR(carRev)}</strong></td>
             <td><input type="number" step="0.25" class="admin-num-input" id="rate_${car.id}" value="${car.ratePerKm}" /></td>
             <td><input type="number" step="1" class="admin-num-input" id="disc_${car.id}" value="${car.discountPct}" /></td>
             <td>
-              <button type="button" class="sa-btn-yellow sa-btn-sm" data-save-fleet="${car.id}">Save Fare</button>
+              <button type="button" class="sa-btn-yellow sa-btn-sm" data-save-fleet="${car.id}">Save</button>
               <button type="button" class="btn-danger-sm" data-del-fleet="${car.id}">Delete</button>
             </td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
 
         fBody.querySelectorAll('[data-del-fleet]').forEach((btn) => {
           btn.addEventListener('click', async () => {
@@ -2598,20 +2705,21 @@
       }
 
       const custBody = document.getElementById('adminCustomersBody');
-      if (custBody && data.users) {
-        custBody.innerHTML = data.users.length
-          ? data.users.map((u) => {
-              const lastTs = formatExactDateTime(u.last_login_at);
-              const createdTs = formatExactDateTime(u.created_at);
+      if (custBody) {
+        custBody.innerHTML = unifiedCustomers.length
+          ? unifiedCustomers.map((c) => {
+              const lastTs = formatExactDateTime(c.lastAt);
               return `
               <tr>
-                <td><strong>#${u.id}</strong></td>
-                <td><strong>${u.country_code} ${u.phone}</strong></td>
-                <td><strong>${lastTs.dateStr}</strong> · <small>${lastTs.timeStr}</small></td>
-                <td><small>${createdTs.dateStr}</small></td>
+                <td><strong>${c.name}</strong></td>
+                <td><strong>${c.phone}</strong></td>
+                <td><small style="color:#4b5563;">${c.email}</small></td>
+                <td><span class="sa-badge ${c.ordersCount ? 'sa-badge-yellow' : ''}" style="${c.ordersCount ? '' : 'background:#f3f4f6;color:#6b7280;'}">${c.ordersCount} ${c.ordersCount === 1 ? 'Order' : 'Orders'}</span></td>
+                <td><strong>${formatINR(c.totalSpent)}</strong></td>
+                <td><small><strong>${lastTs.dateStr}</strong> · ${lastTs.timeStr}</small></td>
               </tr>`;
             }).join('')
-          : '<tr><td colspan="4">No registered customers yet.</td></tr>';
+          : '<tr><td colspan="6">No customers yet.</td></tr>';
       }
 
       const iBody = document.getElementById('adminInquiriesBody');

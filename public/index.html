@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=16" />
+  <link rel="stylesheet" href="/styles.css?v=17" />
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script type="application/ld+json">
     {
@@ -1360,50 +1360,111 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 6: SAVAARI SUPER ADMIN — CLEAN, INTUITIVE UX SUITE               -->
+  <!-- VIEW 6: SAVAARI SUPER ADMIN — LEFT ICON SIDEBAR + CLEAN RIGHT UX      -->
   <!-- ===================================================================== -->
   <section id="view-admin" class="page-view">
-    <!-- Clean Slim Top Bar: Plain Back Arrow + 6 Clear Tabs | WhatsApp Dot + Quick Actions -->
-    <div class="sa-slim-bar">
-      <div class="sa-slim-inner">
-        <nav class="sa-slim-tabs" aria-label="Dashboard Sections">
+    <div class="sa-ux-layout">
+      <!-- Left Icon Sidebar (Clean, Easy-to-Understand Sections) -->
+      <aside class="sa-ux-sidebar" aria-label="Super Admin Navigation">
+        <div class="sa-ux-side-top">
           <button type="button" class="svb-plain-arrow" data-nav="home" title="Back to Website" aria-label="Back to Website">&#8592;</button>
-          <button type="button" class="admin-tab sa-slim-tab active" data-admin-tab="analytics">Overview</button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="bookings">Orders <span class="sa-tab-count" id="tabCntOrders">0</span></button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="fleet">Cars <span class="sa-tab-count" id="tabCntCars">5</span></button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="locations">Locations <span class="sa-tab-count" id="tabCntLocs">0</span></button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="coupons">Coupons</button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="customers">Customers</button>
+          <span class="sa-ux-side-title">Admin Panel</span>
+        </div>
+
+        <nav class="sa-ux-nav">
+          <button type="button" class="admin-tab sa-ux-link active" data-admin-tab="analytics">
+            <span class="sa-ux-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            </span>
+            <span class="sa-ux-lbl">Dashboard</span>
+          </button>
+
+          <button type="button" class="admin-tab sa-ux-link" data-admin-tab="bookings">
+            <span class="sa-ux-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </span>
+            <span class="sa-ux-lbl">Order ID</span>
+            <span class="sa-ux-count" id="tabCntOrders">0</span>
+          </button>
+
+          <button type="button" class="admin-tab sa-ux-link" data-admin-tab="payments">
+            <span class="sa-ux-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <span class="sa-ux-lbl">Payment</span>
+            <span class="sa-ux-count" id="tabCntPayments">0</span>
+          </button>
+
+          <button type="button" class="admin-tab sa-ux-link" data-admin-tab="fleet">
+            <span class="sa-ux-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+            </span>
+            <span class="sa-ux-lbl">Cars</span>
+            <span class="sa-ux-count" id="tabCntCars">5</span>
+          </button>
+
+          <button type="button" class="admin-tab sa-ux-link" data-admin-tab="customers">
+            <span class="sa-ux-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </span>
+            <span class="sa-ux-lbl">Customer Details</span>
+            <span class="sa-ux-count" id="tabCntCustomers">0</span>
+          </button>
+
+          <button type="button" class="admin-tab sa-ux-link" data-admin-tab="locations">
+            <span class="sa-ux-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <span class="sa-ux-lbl">Locations</span>
+            <span class="sa-ux-count" id="tabCntLocs">0</span>
+          </button>
+
+          <button type="button" class="admin-tab sa-ux-link" data-admin-tab="coupons">
+            <span class="sa-ux-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </span>
+            <span class="sa-ux-lbl">Coupons</span>
+          </button>
         </nav>
 
-        <div class="sa-slim-right">
-          <!-- Small Green Dot: Click to View Linked WhatsApp Number -->
-          <div class="sa-wa-dot-wrap" id="waDotWrap">
-            <button type="button" class="sa-wa-dot-btn" id="waDotTrigger" title="Linked WhatsApp Status" aria-label="Linked WhatsApp Status" aria-expanded="false">
-              <span class="wa-dot disconnected" id="waStatusDot"></span>
-            </button>
-            <div class="sa-wa-popover" id="waMiniPopover" hidden>
-              <div class="sa-wa-pop-row">
-                <span class="sa-wa-pop-tag">LINKED WHATSAPP</span>
-                <strong id="waPopoverPhone">Checking...</strong>
-              </div>
-              <small id="waStatusText" class="sa-wa-pop-sub">Checking live connection...</small>
-              <div class="sa-wa-pop-actions">
-                <button type="button" class="sa-btn-yellow sa-btn-sm" id="btnWaConnect">Link WhatsApp QR</button>
-                <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnWaDisconnect" hidden>Disconnect</button>
-              </div>
-            </div>
+        <div class="sa-ux-side-foot">
+          <button type="button" class="sa-ux-logout" id="btnAdminLogout">Sign Out</button>
+        </div>
+      </aside>
+
+      <!-- Right Workspace Area -->
+      <div class="sa-ux-content">
+        <!-- Minimal Top Utility Row (Current Page Heading + Tiny Green WhatsApp Dot + Quick Actions) -->
+        <div class="sa-ux-headbar">
+          <div>
+            <h2 class="sa-ux-heading" id="saActiveHeading">Dashboard Overview</h2>
+            <small class="sa-ux-sub" id="saActiveSub">Click any card or left menu item to inspect full lists</small>
           </div>
 
-          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="fleet">+ Add Car</button>
-          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="locations">+ Add Location</button>
-          <button type="button" class="sa-slim-action sa-slim-out" id="btnAdminLogout">Sign Out</button>
-        </div>
-      </div>
-    </div>
+          <div class="sa-slim-right">
+            <!-- Small Green Dot: Click to View Linked WhatsApp Number -->
+            <div class="sa-wa-dot-wrap" id="waDotWrap">
+              <button type="button" class="sa-wa-dot-btn" id="waDotTrigger" title="Linked WhatsApp Status" aria-label="Linked WhatsApp Status" aria-expanded="false">
+                <span class="wa-dot disconnected" id="waStatusDot"></span>
+              </button>
+              <div class="sa-wa-popover" id="waMiniPopover" hidden>
+                <div class="sa-wa-pop-row">
+                  <span class="sa-wa-pop-tag">LINKED WHATSAPP</span>
+                  <strong id="waPopoverPhone">Checking...</strong>
+                </div>
+                <small id="waStatusText" class="sa-wa-pop-sub">Checking live connection...</small>
+                <div class="sa-wa-pop-actions">
+                  <button type="button" class="sa-btn-yellow sa-btn-sm" id="btnWaConnect">Link WhatsApp QR</button>
+                  <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnWaDisconnect" hidden>Disconnect</button>
+                </div>
+              </div>
+            </div>
 
-    <div class="sa-container">
-      <div class="sa-main">
+            <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="fleet">+ Add Car</button>
+            <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="locations">+ Add Location</button>
+          </div>
+        </div>
+
         <!-- Live WhatsApp QR Scanner Panel (Only Shown While Linking New QR) -->
         <div class="wa-qr-panel" id="waQrPanel" hidden>
           <div class="wa-qr-inner">
@@ -1420,72 +1481,63 @@
           </div>
         </div>
 
-        <!-- 5 Interactive Summary Cards (Click Any Card to Jump Directly to That Section) -->
-        <div class="sa-kpi-row">
-          <div class="sa-kpi-card sa-kpi-gold sa-kpi-clickable" data-jump-admin="analytics">
+        <!-- 4 Neat Clickable Right-Side Summary Cards: Order ID | Payment | Cars | Customer Details -->
+        <div class="sa-kpi-row sa-kpi-row-4">
+          <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="bookings">
             <div class="sa-kpi-top">
-              <span class="sa-kpi-label">Total Revenue</span>
+              <span class="sa-kpi-label">ORDER ID</span>
+              <span class="sa-kpi-link">Open List →</span>
+            </div>
+            <strong id="kpiBookings">0</strong>
+            <small id="kpiBookingsSub">Total orders placed</small>
+          </div>
+
+          <div class="sa-kpi-card sa-kpi-gold sa-kpi-clickable" data-jump-admin="payments">
+            <div class="sa-kpi-top">
+              <span class="sa-kpi-label">PAYMENT</span>
               <span class="sa-kpi-icon">₹</span>
             </div>
             <strong id="kpiRevenue">₹0</strong>
-            <small>All active &amp; completed trips</small>
-          </div>
-
-          <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="bookings">
-            <div class="sa-kpi-top">
-              <span class="sa-kpi-label">Customer Orders</span>
-              <span class="sa-kpi-link">View →</span>
-            </div>
-            <strong id="kpiBookings">0</strong>
-            <small>Exact booking date &amp; time</small>
+            <small id="kpiPaymentsSub">0 customers paid</small>
           </div>
 
           <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="fleet">
             <div class="sa-kpi-top">
-              <span class="sa-kpi-label">Fleet Cars</span>
-              <span class="sa-kpi-link">Manage →</span>
+              <span class="sa-kpi-label">CARS</span>
+              <span class="sa-kpi-link">Open List →</span>
             </div>
             <strong id="kpiFleet">5</strong>
-            <small>Add cars &amp; edit ₹/km fares</small>
-          </div>
-
-          <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="locations">
-            <div class="sa-kpi-top">
-              <span class="sa-kpi-label">Cities &amp; Airports</span>
-              <span class="sa-kpi-link">Manage →</span>
-            </div>
-            <strong id="kpiLocations">54+</strong>
-            <small>Live in search dropdowns</small>
+            <small id="kpiCarsBookedSub">0 cars booked · 5 active</small>
           </div>
 
           <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="customers">
             <div class="sa-kpi-top">
-              <span class="sa-kpi-label">Customers</span>
-              <span class="sa-kpi-link">View →</span>
+              <span class="sa-kpi-label">CUSTOMER DETAILS</span>
+              <span class="sa-kpi-link">Open List →</span>
             </div>
             <strong id="kpiUsers">0</strong>
-            <small>Verified mobile accounts</small>
+            <small id="kpiCustomersSub">Total customers</small>
           </div>
         </div>
 
-        <!-- PANEL 1: OVERVIEW (2 CLEAR GRAPHS + LATEST CUSTOMER ORDERS) -->
+        <!-- PAGE 1: DASHBOARD (CLEAN 2 GRAPHS ONLY — NO CLUTTERED TABLES BELOW!) -->
         <div class="admin-panel active" id="adminPanel-analytics">
           <div class="sa-charts-row">
             <div class="sa-card">
               <div class="sa-card-head">
                 <div>
-                  <h3>Revenue by Trip Type</h3>
+                  <h3>Revenue &amp; Orders by Trip Mode</h3>
                   <small class="sa-card-sub">One Way · Round Trip · Local · Airport</small>
                 </div>
               </div>
-              <canvas id="adminRevenueChart" width="520" height="230"></canvas>
+              <canvas id="adminRevenueChart" width="520" height="240"></canvas>
             </div>
 
             <div class="sa-card">
               <div class="sa-card-head">
                 <div>
-                  <h3>Booking Status Summary</h3>
-                  <small class="sa-card-sub">Live breakdown of all orders</small>
+                  <h3>Order Status Breakdown</h3>
+                  <small class="sa-card-sub">Confirmed · Driver Assigned · Completed · Cancelled</small>
                 </div>
               </div>
               <div class="sa-donut-wrap">
@@ -1494,46 +1546,20 @@
               </div>
             </div>
           </div>
-
-          <div class="sa-card" style="margin-top:16px;">
-            <div class="sa-card-head">
-              <div>
-                <h3>Latest Customer Orders</h3>
-                <small class="sa-card-sub">Shows exact date &amp; time each customer booked, plus quick driver dispatch</small>
-              </div>
-              <button type="button" class="sa-btn-ghost sa-btn-sm" data-jump-admin="bookings">See All Orders →</button>
-            </div>
-            <div class="admin-table-wrap">
-              <table class="sa-table">
-                <thead>
-                  <tr>
-                    <th>Order ID</th>
-                    <th>Booked Date &amp; Time</th>
-                    <th>Customer</th>
-                    <th>Trip Route &amp; Pickup</th>
-                    <th>Car</th>
-                    <th>Fare</th>
-                    <th>Driver / Status</th>
-                  </tr>
-                </thead>
-                <tbody id="adminRecentOrdersBody"></tbody>
-              </table>
-            </div>
-          </div>
         </div>
 
-        <!-- PANEL 2: ALL ORDERS, QUICK FILTERS & 1-CLICK DRIVER DISPATCH -->
+        <!-- PAGE 2: ORDER ID LIST (HOW MANY ORDERED, EXACT DATE & TIME, DRIVER & STATUS) -->
         <div class="admin-panel" id="adminPanel-bookings">
           <div class="sa-card">
             <div class="sa-card-head">
               <div>
-                <h3>All Customer Orders</h3>
-                <small class="sa-card-sub">Filter by status, view exact booking timestamp, or assign a driver via WhatsApp</small>
+                <h3>Order ID List (<span id="ordersInlineTotal">0</span> Orders Placed)</h3>
+                <small class="sa-card-sub">Exact date &amp; time each order was booked, customer info, and driver assignment</small>
               </div>
               <div class="sa-toolbar-right">
-                <input type="search" id="adminBookingSearch" class="sa-search-input" placeholder="Search ID, name, mobile, city..." />
-                <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnAdminRefresh" title="Refresh Orders">↻ Refresh</button>
-                <button type="button" class="sa-btn-dark sa-btn-sm" id="btnAdminExportCsv">⬇ Download CSV</button>
+                <input type="search" id="adminBookingSearch" class="sa-search-input" placeholder="Search Order ID, customer, mobile, city..." />
+                <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnAdminRefresh">↻ Refresh</button>
+                <button type="button" class="sa-btn-dark sa-btn-sm" id="btnAdminExportCsv">⬇ CSV</button>
               </div>
             </div>
 
@@ -1555,8 +1581,8 @@
                     <th>Route &amp; Pickup</th>
                     <th>Car</th>
                     <th>Fare</th>
-                    <th>Driver Details</th>
-                    <th>Order Status</th>
+                    <th>Driver</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody id="adminBookingsBody"></tbody>
@@ -1565,13 +1591,90 @@
           </div>
         </div>
 
-        <!-- PANEL 3: CARS & FLEET FARES -->
+        <!-- PAGE 3: PAYMENT LIST (DEDICATED VIEW: HOW MANY PAID, AMOUNT & PAYMENT MODE) -->
+        <div class="admin-panel" id="adminPanel-payments">
+          <div class="sa-mini-stats-row">
+            <div class="sa-mini-stat">
+              <span>Paid Online Orders</span>
+              <strong id="payStatPaidCount">0</strong>
+            </div>
+            <div class="sa-mini-stat">
+              <span>Pay Later / Cash Trips</span>
+              <strong id="payStatPayLaterCount">0</strong>
+            </div>
+            <div class="sa-mini-stat">
+              <span>Total Paid Online (₹)</span>
+              <strong id="payStatOnlineAmt">₹0</strong>
+            </div>
+            <div class="sa-mini-stat">
+              <span>Total Trip Value (₹)</span>
+              <strong id="payStatTotalAmt">₹0</strong>
+            </div>
+          </div>
+
+          <div class="sa-card">
+            <div class="sa-card-head">
+              <div>
+                <h3>Customer Payment Records</h3>
+                <small class="sa-card-sub">Complete list of customers who paid online (Razorpay) or chose Pay Later</small>
+              </div>
+              <div class="sa-filter-pills" style="margin:0;">
+                <button type="button" class="sa-filter-pill active" data-pay-filter="all">All Payments</button>
+                <button type="button" class="sa-filter-pill" data-pay-filter="paid">Paid Online</button>
+                <button type="button" class="sa-filter-pill" data-pay-filter="pay_later">Pay Later / Pending</button>
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer &amp; Mobile</th>
+                    <th>Amount</th>
+                    <th>Payment Method</th>
+                    <th>Transaction / Ref ID</th>
+                    <th>Date &amp; Time</th>
+                    <th>Payment Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 4: CARS (HOW MANY CARS BOOKED BY MODEL + ADD / EDIT FLEET CARS) -->
         <div class="admin-panel" id="adminPanel-fleet">
           <div class="sa-card" style="margin-bottom:16px;">
             <div class="sa-card-head">
               <div>
-                <h3>Add a New Car</h3>
-                <small class="sa-card-sub">New cars appear immediately for customers selecting cabs on the website</small>
+                <h3>Booked Cars Summary (<span id="bookedCarsTotalBadge">0</span> Cars Booked)</h3>
+                <small class="sa-card-sub">Shows how many bookings each car model has received and revenue earned</small>
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead>
+                  <tr>
+                    <th>Car</th>
+                    <th>Vehicle Model</th>
+                    <th>Times Booked</th>
+                    <th>Revenue Generated</th>
+                    <th>Current Fare (₹/km)</th>
+                    <th>Discount (%)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminFleetBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sa-card">
+            <div class="sa-card-head">
+              <div>
+                <h3>+ Add a New Car to Website</h3>
+                <small class="sa-card-sub">Immediately available for customer booking on the website</small>
               </div>
             </div>
             <form id="adminAddCarForm" class="sa-form-grid">
@@ -1596,30 +1699,57 @@
             </form>
             <p id="addCarFeedback" class="form-error-msg" hidden></p>
           </div>
+        </div>
 
-          <div class="sa-card">
+        <!-- PAGE 5: CUSTOMER DETAILS (HOW MANY CUSTOMERS CAME, ORDERS & TOTAL SPENT) -->
+        <div class="admin-panel" id="adminPanel-customers">
+          <div class="sa-card" style="margin-bottom:16px;">
             <div class="sa-card-head">
               <div>
-                <h3>Your Active Cars (<span id="fleetInlineCount">5</span>)</h3>
-                <small class="sa-card-sub">Change per-km fare or discount anytime and click Save</small>
+                <h3>All Customers (<span id="customersInlineTotal">0</span> Customers)</h3>
+                <small class="sa-card-sub">Every customer who logged in via OTP or placed a cab booking</small>
               </div>
             </div>
             <div class="admin-table-wrap">
               <table class="sa-table">
-                <thead><tr><th>Car</th><th>Model</th><th>Seating</th><th>Rate (₹/km)</th><th>Discount (%)</th><th>Actions</th></tr></thead>
-                <tbody id="adminFleetBody"></tbody>
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Email</th>
+                    <th>Orders Placed</th>
+                    <th>Total Amount</th>
+                    <th>Last Activity (Date &amp; Time)</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCustomersBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sa-card">
+            <div class="sa-card-head">
+              <div>
+                <h3>Customer &amp; Partner Inquiries</h3>
+                <small class="sa-card-sub">Callback &amp; corporate form submissions</small>
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead><tr><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th><th>Received</th></tr></thead>
+                <tbody id="adminInquiriesBody"></tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- PANEL 4: CITIES & AIRPORT LOCATIONS -->
+        <!-- PAGE 6: CITIES & AIRPORT LOCATIONS -->
         <div class="admin-panel" id="adminPanel-locations">
           <div class="sa-card" style="margin-bottom:16px;">
             <div class="sa-card-head">
               <div>
-                <h3>Add a New City or Airport</h3>
-                <small class="sa-card-sub">Added locations instantly show up in Homepage From / To / Local / Airport search boxes</small>
+                <h3>+ Add a New City or Airport</h3>
+                <small class="sa-card-sub">Instantly appears in Homepage From / To / Local / Airport search dropdowns</small>
               </div>
             </div>
             <form id="adminAddLocationForm" class="sa-form-grid">
@@ -1648,8 +1778,8 @@
           <div class="sa-card">
             <div class="sa-card-head">
               <div>
-                <h3>Saved Cities &amp; Airports</h3>
-                <small class="sa-card-sub">Manage custom cities and airport pickup hubs</small>
+                <h3>Saved Cities &amp; Airports (<span id="locationsInlineTotal">0</span>)</h3>
+                <small class="sa-card-sub">Manage custom service cities and airports</small>
               </div>
             </div>
             <div class="admin-table-wrap">
@@ -1661,13 +1791,13 @@
           </div>
         </div>
 
-        <!-- PANEL 5: DISCOUNT COUPONS -->
+        <!-- PAGE 7: DISCOUNT COUPONS -->
         <div class="admin-panel" id="adminPanel-coupons">
           <div class="sa-card" style="margin-bottom:16px;">
             <div class="sa-card-head">
               <div>
-                <h3>Create Promo Coupon</h3>
-                <small class="sa-card-sub">Customers can apply these codes at checkout</small>
+                <h3>+ Create Promo Coupon</h3>
+                <small class="sa-card-sub">Customers can apply these discount codes at checkout</small>
               </div>
             </div>
             <form id="adminAddCouponForm" class="sa-form-grid">
@@ -1692,43 +1822,10 @@
             </div>
           </div>
         </div>
-
-        <!-- PANEL 6: CUSTOMERS & INQUIRIES (UNIFIED & EASY TO READ) -->
-        <div class="admin-panel" id="adminPanel-customers">
-          <div class="sa-card" style="margin-bottom:16px;">
-            <div class="sa-card-head">
-              <div>
-                <h3>Verified Customers</h3>
-                <small class="sa-card-sub">Customers who logged in with WhatsApp OTP</small>
-              </div>
-            </div>
-            <div class="admin-table-wrap">
-              <table class="sa-table">
-                <thead><tr><th>Customer</th><th>Mobile Number</th><th>Last Active</th><th>Joined On</th></tr></thead>
-                <tbody id="adminCustomersBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="sa-card">
-            <div class="sa-card-head">
-              <div>
-                <h3>Customer &amp; Corporate Inquiries</h3>
-                <small class="sa-card-sub">Callback requests, app link requests &amp; partner forms</small>
-              </div>
-            </div>
-            <div class="admin-table-wrap">
-              <table class="sa-table">
-                <thead><tr><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th><th>Received</th></tr></thead>
-                <tbody id="adminInquiriesBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
 
-    <!-- Clean 1-Step Assign Driver Modal (Replaces Browser prompt() Alerts!) -->
+    <!-- Clean 1-Step Assign Driver Modal -->
     <div class="sa-driver-modal-backdrop" id="assignDriverModal" hidden>
       <div class="sa-driver-modal">
         <div class="sa-driver-modal-head">
@@ -1981,7 +2078,7 @@
     </div>
   </div>
 
-  <script src="/blog-catalog.js?v=16"></script>
-  <script src="/app.js?v=16"></script>
+  <script src="/blog-catalog.js?v=17"></script>
+  <script src="/app.js?v=17"></script>
 </body>
 </html>
