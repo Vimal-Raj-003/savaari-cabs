@@ -5642,19 +5642,26 @@ body.solid-header .sv-header {
   }
   .hero-white-split:not(.hero-has-scene) .hero-taxi-left {
     display: grid !important;
-    grid-template-columns: 108px minmax(0, 1fr) !important;
-    gap: 10px !important;
+    grid-template-columns: 102px minmax(0, 1fr) !important;
+    gap: 12px !important;
     align-items: center !important;
     text-align: left !important;
     margin-bottom: 4px !important;
   }
+  .hero-white-split:not(.hero-has-scene) .hero-split-left-taxi {
+    overflow: hidden !important;
+    position: relative;
+    z-index: 1;
+  }
   .hero-white-split:not(.hero-has-scene) .hero-car-stage-zoom {
-    height: 98px !important;
+    height: 92px !important;
   }
   .hero-white-split:not(.hero-has-scene) .hero-single-taxi {
-    max-height: 90px !important;
+    max-height: 76px !important;
   }
   .hero-split-right-copy {
+    position: relative;
+    z-index: 3;
     text-align: left !important;
     min-width: 0 !important;
   }
@@ -5796,26 +5803,33 @@ body.solid-header .sv-header {
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 5px !important;
+    gap: 4px !important;
     width: 100% !important;
+    max-width: 100% !important;
   }
+  .hero-laurel-foot .review-link,
   .hero-laurel-foot .review-platform {
+    padding: 2px 3px !important;
     gap: 3px !important;
   }
   .hero-laurel-foot .review-platform svg {
-    width: 12px !important;
-    height: 12px !important;
+    width: 11px !important;
+    height: 11px !important;
     flex-shrink: 0;
   }
-  .hero-laurel-foot .review-inline-text {
-    font-size: 8px !important;
+  .hero-laurel-foot .review-inline-text,
+  .hero-laurel-foot .review-inline-text strong,
+  .hero-laurel-foot .review-inline-text small {
+    font-size: 7.5px !important;
+    gap: 2px !important;
     white-space: nowrap !important;
   }
   .hero-laurel-foot .review-inline-text .stars {
+    font-size: 7.5px !important;
     letter-spacing: 0 !important;
   }
   .hero-laurel-foot .review-sep {
-    font-size: 9px !important;
+    font-size: 8px !important;
     color: #cbd5e1;
   }
 
