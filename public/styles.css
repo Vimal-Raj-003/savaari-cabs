@@ -53,12 +53,12 @@ img { max-width: 100%; display: block; }
 /* 72px PURE WHITE + TAXI AMBER-YELLOW HEADER (REFERENCE MATCH)              */
 /* ========================================================================= */
 .sv-header {
-  height: 76px;
-  background: rgba(255, 255, 255, 0.96);
+  height: 54px;
+  background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid #f1f3f5;
-  box-shadow: 0 4px 20px rgba(28, 31, 36, 0.05);
+  border-bottom: 1px solid #eceff3;
+  box-shadow: 0 3px 14px rgba(28, 31, 36, 0.045);
   position: sticky;
   top: 0;
   z-index: 120;
@@ -68,14 +68,14 @@ img { max-width: 100%; display: block; }
 .sv-header.scrolled,
 body.solid-header .sv-header {
   background: #ffffff;
-  box-shadow: 0 6px 24px rgba(28, 31, 36, 0.08);
+  box-shadow: 0 5px 18px rgba(28, 31, 36, 0.07);
 }
 
 .header-inner {
   max-width: 1320px;
-  height: 76px;
+  height: 54px;
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -83,12 +83,12 @@ body.solid-header .sv-header {
   white-space: nowrap;
 }
 
-.brand-logo { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.brand-logo { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
 .logo-20-orbit { display: inline-flex; align-items: center; gap: 1px; line-height: 1; }
 .logo-two {
   font-family: 'Poppins', sans-serif;
   font-weight: 800;
-  font-size: 36px;
+  font-size: 31px;
   color: var(--yellow);
   line-height: 0.9;
   letter-spacing: -1px;
@@ -97,8 +97,8 @@ body.solid-header .sv-header {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
 }
 .orbiting-car {
   transform-origin: 22px 22px;
@@ -132,11 +132,11 @@ body.solid-header .sv-header {
   font-weight: 600;
   flex-shrink: 0;
 }
-.helpline-left { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: #ffffff; color: var(--text-dark); }
-.helpline-right { display: inline-flex; align-items: center; padding: 6px 14px; background: var(--yellow); color: var(--text-dark); font-weight: 700; }
+.helpline-left { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; background: #ffffff; color: var(--text-dark); }
+.helpline-right { display: inline-flex; align-items: center; padding: 5px 13px; background: var(--yellow); color: var(--text-dark); font-weight: 700; }
 
-.header-actions { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
-.header-blog-link { font-size: 14px; font-weight: 600; color: var(--text-dark); padding: 6px 4px; border-bottom: 2px solid transparent; transition: border-color 0.2s, color 0.2s; }
+.header-actions { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+.header-blog-link { font-size: 13.5px; font-weight: 600; color: var(--text-dark); padding: 4px 4px; border-bottom: 2px solid transparent; transition: border-color 0.2s, color 0.2s; }
 .header-blog-link:hover { border-bottom-color: var(--yellow); color: var(--text-dark); }
 
 .btn-header-elevated {
@@ -146,9 +146,9 @@ body.solid-header .sv-header {
   background: #ffffff;
   border: 1.5px solid #e5e7eb;
   border-radius: 10px;
-  padding: 8px 16px;
+  padding: 6px 14px;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-dark);
   cursor: pointer;
@@ -1255,7 +1255,7 @@ body.solid-header .sv-header {
 /* ========================================================================= */
 /* /select_cars, CHECKOUT, ADMIN, FOOTER & MODALS                            */
 /* ========================================================================= */
-.sticky-trip-bar { position: sticky; top: 72px; z-index: 80; background: rgba(242, 250, 255, 0.9); backdrop-filter: blur(18px); border-bottom: 1px solid var(--sky-border); padding: 12px 0; }
+.sticky-trip-bar { position: sticky; top: 54px; z-index: 80; background: rgba(242, 250, 255, 0.9); backdrop-filter: blur(18px); border-bottom: 1px solid var(--sky-border); padding: 10px 0; }
 .trip-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
 .breadcrumb a { color: var(--cyan); }
@@ -2506,9 +2506,9 @@ body.solid-header .sv-header {
 /* Header Icon-Only User Login Button */
 .btn-login-icon-only {
   position: relative;
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   display: inline-flex !important;
@@ -3581,7 +3581,7 @@ body.solid-header .sv-header {
   background: #ffffff;
   border-bottom: 1px solid #e8ecf2;
   position: sticky;
-  top: 72px;
+  top: 54px;
   z-index: 40;
 }
 
@@ -4216,7 +4216,7 @@ body.solid-header .sv-header {
 .svb-topbar-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 14px 20px;
+  padding: 9px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
