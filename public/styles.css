@@ -5561,3 +5561,68 @@ body.solid-header .sv-header {
     padding-left: 52px;
   }
 }
+
+/* Smartphone (< 640px) Ultra-Clean Mobile Responsive Polish across Blog, Admin & Chatbot */
+@media (max-width: 640px) {
+  #view-blog .svb-topbar-inner {
+    padding: 8px 14px 8px 40px;
+    gap: 8px;
+  }
+  .svb-edge-left-arrow {
+    left: 11px;
+    top: 24px;
+  }
+  .svb-search-arrow-group {
+    min-width: 0;
+    width: 100%;
+  }
+  .svb-top-search {
+    max-width: 100%;
+  }
+  .svb-menu {
+    gap: 14px;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .svb-menu::-webkit-scrollbar {
+    display: none;
+  }
+  .svb-menu-link {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .svb-layout,
+  .svb-about-footer-inner {
+    padding: 0 14px;
+  }
+  .sa-ux-sidebar {
+    padding: 10px 12px;
+  }
+  .sa-ux-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .sa-ux-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .sa-ux-content {
+    padding: 14px 14px 32px;
+  }
+  .sa-kpi-row-4,
+  .sa-mini-stats-row {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px;
+  }
+  .savaari-chatbot-panel {
+    right: 10px;
+    bottom: 68px;
+    width: calc(100vw - 20px);
+    max-width: 296px;
+  }
+}
