@@ -1345,85 +1345,52 @@
   <!-- VIEW 6: SAVAARI EXECUTIVE SUPER ADMIN COMMAND SUITE                   -->
   <!-- ===================================================================== -->
   <section id="view-admin" class="page-view">
-    <div class="sa-shell">
-      <!-- Left Charcoal & Taxi-Yellow Command Sidebar -->
-      <aside class="sa-sidebar">
-        <div class="sa-brand-box">
-          <span class="sa-role-badge">SUPER ADMIN</span>
-          <h2>SAVAARI <span>HQ</span></h2>
-          <small>Operations, Fleet &amp; Routes</small>
-        </div>
-
-        <nav class="sa-nav" aria-label="Super Admin Sections">
-          <button type="button" class="admin-tab sa-nav-btn active" data-admin-tab="analytics">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-            <span>Dashboard &amp; Graphs</span>
-          </button>
-          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="bookings">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            <span>Orders &amp; Timestamps</span>
-          </button>
-          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="fleet">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
-            <span>Cars &amp; Add Fleet</span>
-          </button>
-          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="locations">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Locations &amp; Cities</span>
-          </button>
-          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="coupons">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-            <span>Promo Coupons</span>
-          </button>
-          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="customers">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-            <span>Customers &amp; WhatsApp</span>
-          </button>
-          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="inquiries">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span>Inquiries</span>
-          </button>
-          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="audit">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Security Audit</span>
-          </button>
+    <!-- Slim Single-Line Top Bar (No Bulky Separate Banner or WhatsApp Bar) -->
+    <div class="sa-slim-bar">
+      <div class="sa-slim-inner">
+        <nav class="sa-slim-tabs" aria-label="Dashboard Sections">
+          <button type="button" class="sa-mini-back" data-nav="home" title="Back to Website">←</button>
+          <button type="button" class="admin-tab sa-slim-tab active" data-admin-tab="analytics">Dashboard</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="bookings">Orders</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="fleet">Cars</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="locations">Locations</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="coupons">Coupons</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="customers">Customers</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="inquiries">Inquiries</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="audit">Audit</button>
         </nav>
 
-        <div class="sa-sidebar-foot">
-          <button type="button" class="sa-side-home" data-nav="home">← View Live Website</button>
-          <button type="button" class="sa-side-logout" id="btnAdminLogout">Sign Out</button>
-        </div>
-      </aside>
+        <div class="sa-slim-right">
+          <!-- Compact Dot Indicator: Click to Reveal Connected WhatsApp Number -->
+          <div class="sa-wa-dot-wrap" id="waDotWrap">
+            <button type="button" class="sa-wa-dot-btn" id="waDotTrigger" title="Linked WhatsApp Status" aria-label="Linked WhatsApp Status" aria-expanded="false">
+              <span class="wa-dot disconnected" id="waStatusDot"></span>
+            </button>
+            <div class="sa-wa-popover" id="waMiniPopover" hidden>
+              <div class="sa-wa-pop-row">
+                <span class="sa-wa-pop-tag">LINKED WHATSAPP</span>
+                <strong id="waPopoverPhone">Checking...</strong>
+              </div>
+              <small id="waStatusText" class="sa-wa-pop-sub">Checking live connection...</small>
+              <div class="sa-wa-pop-actions">
+                <button type="button" class="sa-btn-yellow sa-btn-sm" id="btnWaConnect">Link WhatsApp QR</button>
+                <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnWaDisconnect" hidden>Disconnect</button>
+              </div>
+            </div>
+          </div>
 
-      <!-- Right Main Command Canvas -->
+          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="fleet">+ Car</button>
+          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="locations">+ Location</button>
+          <button type="button" class="sa-slim-action" id="btnAdminRefresh" title="Refresh Data">↻</button>
+          <button type="button" class="sa-slim-action" id="btnAdminExportCsv" title="Export CSV">CSV</button>
+          <button type="button" class="sa-slim-action sa-slim-out" id="btnAdminLogout">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sa-container">
       <div class="sa-main">
-        <!-- Top Header Bar -->
-        <header class="sa-topbar">
-          <div>
-            <h1 class="sa-page-title">Savaari Operations &amp; Fleet Command</h1>
-            <p class="sa-page-sub">Real-time order timestamps, revenue analytics, fleet cars &amp; pan-India service locations.</p>
-          </div>
-          <div class="sa-topbar-actions">
-            <button type="button" class="sa-btn-yellow" data-jump-admin="fleet">+ Add Car</button>
-            <button type="button" class="sa-btn-yellow" data-jump-admin="locations">+ Add Location</button>
-            <button type="button" class="sa-btn-ghost" id="btnAdminRefresh">↻ Refresh</button>
-            <button type="button" class="sa-btn-dark" id="btnAdminExportCsv">⬇ Export CSV</button>
-          </div>
-        </header>
-
-        <!-- WhatsApp OTP & Receipt Live Status Strip -->
-        <div class="wa-status-bar sa-wa-strip" id="waStatusBar">
-          <div class="wa-status-left">
-            <span class="wa-dot disconnected" id="waStatusDot"></span>
-            <span id="waStatusText"><strong>WhatsApp Gateway</strong> · Checking live connection...</span>
-          </div>
-          <div class="wa-status-actions">
-            <button type="button" class="sa-btn-yellow sa-btn-sm" id="btnWaConnect">Link WhatsApp QR</button>
-            <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnWaDisconnect" hidden>Disconnect</button>
-          </div>
-        </div>
-
-        <!-- Live WhatsApp QR Scanner Panel (Shown While Linking) -->
+        <!-- Live WhatsApp QR Scanner Panel (Only Shown While Linking New QR) -->
         <div class="wa-qr-panel" id="waQrPanel" hidden>
           <div class="wa-qr-inner">
             <img id="waQrImg" src="" alt="Scan WhatsApp QR Code" />

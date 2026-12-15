@@ -2606,12 +2606,32 @@
     loadAdminDashboard();
   });
 
-  // Super Admin WhatsApp QR Link Controller
+  // Super Admin WhatsApp Compact Dot & Click-to-Reveal Popover Controller
   let waPollTimer = null;
+
+  const waDotTrigger = document.getElementById('waDotTrigger');
+  const waMiniPopover = document.getElementById('waMiniPopover');
+  const waDotWrap = document.getElementById('waDotWrap');
+
+  waDotTrigger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!waMiniPopover) return;
+    const nextOpen = waMiniPopover.hidden;
+    waMiniPopover.hidden = !nextOpen;
+    waDotTrigger.setAttribute('aria-expanded', String(nextOpen));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (waMiniPopover && !waMiniPopover.hidden && waDotWrap && !waDotWrap.contains(e.target)) {
+      waMiniPopover.hidden = true;
+      waDotTrigger?.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   function renderWaState(wa) {
     const dot = document.getElementById('waStatusDot');
     const txt = document.getElementById('waStatusText');
+    const phoneEl = document.getElementById('waPopoverPhone');
     const btnConn = document.getElementById('btnWaConnect');
     const btnDisc = document.getElementById('btnWaDisconnect');
     const qrPanel = document.getElementById('waQrPanel');
@@ -2620,26 +2640,30 @@
 
     if (wa.status === 'CONNECTED') {
       dot.className = 'wa-dot connected';
-      txt.innerHTML = `<strong>WhatsApp Linked (${wa.connectedPhone || 'Connected'})</strong> · Auto-OTP &amp; Receipt Trigger ON (${wa.messagesSentCount || 0} sent)`;
+      if (phoneEl) phoneEl.textContent = wa.connectedPhone || 'Connected';
+      txt.textContent = `Active · Auto-OTP & Receipt ON (${wa.messagesSentCount || 0} sent)`;
       btnConn.hidden = true;
       btnDisc.hidden = false;
       qrPanel.hidden = true;
       if (waPollTimer) { clearInterval(waPollTimer); waPollTimer = null; }
     } else if (wa.status === 'QR_READY' && wa.qrDataUrl) {
       dot.className = 'wa-dot connecting';
-      txt.innerHTML = '<strong>Scan WhatsApp QR Code below</strong> · Waiting for phone scan...';
+      if (phoneEl) phoneEl.textContent = 'Scan QR Below';
+      txt.textContent = 'Waiting for WhatsApp phone scan...';
       btnConn.hidden = true;
       btnDisc.hidden = false;
       qrImg.src = wa.qrDataUrl;
       qrPanel.hidden = false;
     } else if (wa.status === 'CONNECTING') {
       dot.className = 'wa-dot connecting';
-      txt.innerHTML = '<strong>Connecting to WhatsApp...</strong> · Generating live QR code...';
+      if (phoneEl) phoneEl.textContent = 'Connecting...';
+      txt.textContent = 'Generating live QR code...';
       btnConn.hidden = true;
       btnDisc.hidden = false;
     } else {
       dot.className = 'wa-dot disconnected';
-      txt.innerHTML = `<strong>WhatsApp Not Linked</strong> · ${wa.lastError || 'Link your WhatsApp to send real Login OTPs & Booking Receipts'}`;
+      if (phoneEl) phoneEl.textContent = 'Not Linked';
+      txt.textContent = wa.lastError || 'Click below to link WhatsApp for live OTPs';
       btnConn.hidden = false;
       btnDisc.hidden = true;
       qrPanel.hidden = true;
