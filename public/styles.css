@@ -5619,10 +5619,304 @@ body.solid-header .sv-header {
     grid-template-columns: 1fr 1fr !important;
     gap: 10px;
   }
-  .savaari-chatbot-panel {
+  .savaari-chatbot {
     right: 10px;
     bottom: 68px;
     width: calc(100vw - 20px);
     max-width: 296px;
+  }
+  .admin-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ======================================================================= */
+  /* PHONE VIEW = EXACT LAPTOP SIDE-BY-SIDE PROPORTIONS (NO CAR ON TOP!)     */
+  /* ======================================================================= */
+  .hero-white-split {
+    padding: 8px 0 14px !important;
+  }
+  .hero-fg-container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  .hero-white-split:not(.hero-has-scene) .hero-taxi-left {
+    display: grid !important;
+    grid-template-columns: 108px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    align-items: center !important;
+    text-align: left !important;
+    margin-bottom: 4px !important;
+  }
+  .hero-white-split:not(.hero-has-scene) .hero-car-stage-zoom {
+    height: 98px !important;
+  }
+  .hero-white-split:not(.hero-has-scene) .hero-single-taxi {
+    max-height: 90px !important;
+  }
+  .hero-split-right-copy {
+    text-align: left !important;
+    min-width: 0 !important;
+  }
+  .hero-split-right-copy .hero-eyebrow-dark {
+    font-size: 8px !important;
+    letter-spacing: 1px !important;
+    margin-bottom: 3px !important;
+  }
+  .hero-wide-title {
+    font-size: clamp(0.94rem, 4.15vw, 1.18rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.3px !important;
+    margin: 0 0 6px !important;
+    text-align: left !important;
+  }
+  .hero-trust-metrics {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 3px 8px !important;
+    font-size: 7.8px !important;
+    white-space: nowrap !important;
+    max-width: 100%;
+  }
+
+  /* Scenic Tabs (Round Trip / Airport) Side-by-Side Left Copy + Right Scenic SUV */
+  .hero-white-split.hero-has-scene .hero-taxi-left {
+    grid-template-columns: minmax(0, 66%) 1fr !important;
+    min-height: 120px !important;
+    text-align: left !important;
+  }
+  .hero-white-split.hero-has-scene .hero-split-right-copy {
+    text-align: left !important;
+  }
+  .hero-white-split.hero-has-scene .hero-cute-line {
+    font-size: 10px !important;
+    line-height: 1.38 !important;
+    margin: 0 0 6px !important;
+    text-align: left !important;
+  }
+  .hero-white-split.hero-has-scene .hero-scene-veil {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.62) 56%,
+      rgba(255, 255, 255, 0.05) 100%
+    ) !important;
+  }
+
+  /* Compact Yellow Booking Card Visible Immediately Below Car+Title on 1st Screen */
+  .hero-white-split .booking-widget-yellow {
+    margin-top: 8px !important;
+    margin-bottom: 6px !important;
+    padding: 9px 10px 22px !important;
+    border-radius: 14px !important;
+  }
+  .booking-widget-yellow .trip-tabs {
+    margin-bottom: 8px !important;
+  }
+  .booking-widget-yellow .trip-tabs-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .booking-widget-yellow .trip-tab {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    font-size: 9.5px !important;
+    padding: 5px 3px !important;
+    letter-spacing: 0.2px !important;
+    white-space: nowrap;
+  }
+  .booking-widget-yellow .booking-fields {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    gap: 7px 6px !important;
+  }
+  .booking-widget-yellow .booking-fields > .bf-col {
+    flex: 1 1 calc(50% - 18px) !important;
+    min-width: 108px !important;
+  }
+  .booking-widget-yellow .booking-fields > .swap-btn {
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+    font-size: 11px !important;
+    margin-bottom: 4px !important;
+  }
+  .booking-widget-yellow .bf-label {
+    font-size: 8.5px !important;
+    margin-bottom: 2px !important;
+  }
+  .booking-widget-yellow .bf-input-wrap {
+    height: 32px !important;
+    padding: 0 7px !important;
+    border-radius: 7px !important;
+  }
+  .booking-widget-yellow .bf-input,
+  .booking-widget-yellow .bf-select {
+    height: 28px !important;
+    line-height: 28px !important;
+    font-size: 11px !important;
+    padding-right: 16px !important;
+  }
+  .booking-widget-yellow .bf-icon {
+    right: 5px !important;
+    font-size: 11px !important;
+  }
+  .city-dropdown {
+    min-width: min(250px, calc(100vw - 36px)) !important;
+  }
+  .booking-widget-yellow .explore-cabs-btn {
+    width: 164px !important;
+    height: 34px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+  }
+
+  /* Single-Line Award Laurel + Horizontal 3-Store Ratings Row Like Laptop */
+  .hero-laurel-foot {
+    margin-top: 18px !important;
+    gap: 4px !important;
+  }
+  .hero-laurel-foot .laurel-title {
+    margin-bottom: 2px !important;
+    gap: 6px !important;
+  }
+  .hero-laurel-foot .laurel-title h4 {
+    font-size: 11.5px !important;
+  }
+  .hero-laurel-foot .laurel-svg {
+    width: 18px !important;
+    height: 21px !important;
+  }
+  .hero-laurel-foot .review-inline-clean {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+  }
+  .hero-laurel-foot .review-platform {
+    gap: 3px !important;
+  }
+  .hero-laurel-foot .review-platform svg {
+    width: 12px !important;
+    height: 12px !important;
+    flex-shrink: 0;
+  }
+  .hero-laurel-foot .review-inline-text {
+    font-size: 8px !important;
+    white-space: nowrap !important;
+  }
+  .hero-laurel-foot .review-inline-text .stars {
+    letter-spacing: 0 !important;
+  }
+  .hero-laurel-foot .review-sep {
+    font-size: 9px !important;
+    color: #cbd5e1;
+  }
+
+  /* Keep Alternating Left/Right Editorial Split Showcase Like Laptop */
+  .editorial-split-card {
+    grid-template-columns: 1.15fr 0.85fr !important;
+    gap: 12px !important;
+    padding: 14px !important;
+  }
+  .editorial-split-card.editorial-split-reverse {
+    grid-template-columns: 0.85fr 1.15fr !important;
+  }
+  .editorial-split-media {
+    height: 138px !important;
+    border-radius: 12px !important;
+  }
+  .editorial-split-text h2 {
+    font-size: 14.5px !important;
+    margin-bottom: 6px !important;
+  }
+  .editorial-split-text p {
+    font-size: 11px !important;
+    line-height: 1.48 !important;
+    margin-bottom: 6px !important;
+  }
+}
+
+/* Tablet (641px – 1024px) — Exact Same Side-by-Side Laptop Proportions */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .hero-white-split:not(.hero-has-scene) .hero-taxi-left {
+    display: grid !important;
+    grid-template-columns: 210px minmax(0, 1fr) !important;
+    gap: 24px !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
+  .hero-white-split:not(.hero-has-scene) .hero-car-stage-zoom {
+    height: 165px !important;
+  }
+  .hero-white-split:not(.hero-has-scene) .hero-single-taxi {
+    max-height: 155px !important;
+  }
+  .hero-split-right-copy {
+    text-align: left !important;
+  }
+  .hero-wide-title {
+    font-size: clamp(1.7rem, 3.2vw, 2.3rem) !important;
+    text-align: left !important;
+  }
+  .booking-widget-yellow .booking-fields {
+    flex-wrap: wrap !important;
+    gap: 10px 8px !important;
+  }
+  .booking-widget-yellow .booking-fields > .bf-col {
+    flex: 1 1 calc(50% - 24px) !important;
+    min-width: 180px !important;
+  }
+  .booking-widget-yellow .booking-fields > .swap-btn {
+    flex: 0 0 32px !important;
+  }
+  .hero-laurel-foot .review-inline-clean {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 14px !important;
+  }
+  .hero-white-split.hero-has-scene .hero-taxi-left {
+    grid-template-columns: minmax(0, 58%) 1fr !important;
+    text-align: left !important;
+  }
+  .hero-white-split.hero-has-scene .hero-split-right-copy {
+    text-align: left !important;
+  }
+  .hero-white-split.hero-has-scene .hero-cute-line {
+    margin-left: 0 !important;
+    text-align: left !important;
+  }
+  .hero-white-split.hero-has-scene .hero-scene-veil {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      rgba(255, 255, 255, 0.0) 80%
+    ) !important;
+  }
+  #view-blog .svb-topbar-inner {
+    padding: 8px 20px 8px 48px;
+    gap: 12px;
+  }
+  .svb-edge-left-arrow {
+    left: 16px;
+    top: 25px;
+  }
+  .editorial-split-card {
+    grid-template-columns: 1.2fr 0.9fr !important;
+    gap: 20px !important;
+  }
+  .editorial-split-card.editorial-split-reverse {
+    grid-template-columns: 0.9fr 1.2fr !important;
+  }
+  .admin-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
