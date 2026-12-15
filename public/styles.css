@@ -34,7 +34,7 @@ body {
   background: #ffffff;
   letter-spacing: 0.1px;
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -2622,33 +2622,42 @@ body.solid-header .sv-header {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  background: rgba(28, 31, 36, 0.72);
-  backdrop-filter: blur(8px);
-  color: #ffffff;
+  width: auto;
+  height: auto;
+  padding: 2px 6px;
+  border-radius: 0;
+  border: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: #1c1f24;
   font-family: inherit;
-  font-size: 19px;
+  font-size: 22px;
   line-height: 1;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.subpage-banner .btn-back-home,
+.cd-hero-banner .btn-back-home {
+  color: #ffffff;
 }
 
 .btn-back-home:hover {
-  background: #f5a600;
-  color: #1c1f24;
-  border-color: #f5a600;
-  transform: translateX(-2px);
+  background: transparent !important;
+  color: #f5a600;
+  transform: translateX(-3px);
 }
 
 .btn-back-dark {
-  background: #1c1f24;
-  color: #ffffff;
-  border-color: #1c1f24;
+  background: transparent !important;
+  color: #1c1f24 !important;
+  border: none !important;
+}
+
+.btn-back-dark:hover {
+  color: #f5a600 !important;
 }
 
 .cd-submit-btn {
@@ -4291,10 +4300,15 @@ body.solid-header .sv-header {
   color: #22252a;
 }
 
-/* Top Slim Sub-Header Bar: Back Arrow + Top Search Bar + Aligned Category Links (Zero Empty Gap) */
+/* Top Slim Sub-Header Bar: Sticky Under Main Header + Plain Black Back Arrow (No Round Circle) */
 .svb-topbar {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid #e5e7eb;
+  position: sticky;
+  top: 54px;
+  z-index: 95;
 }
 
 .svb-topbar-inner {
