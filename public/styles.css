@@ -3077,27 +3077,28 @@ body.solid-header .sv-header {
 .cat-peek-wrap {
   position: fixed;
   right: 0;
-  bottom: 26px;
+  bottom: 0;
   z-index: 260;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   pointer-events: none;
 }
 
 .cat-peek-bubble {
   pointer-events: none;
-  margin-right: -8px;
-  padding: 7px 14px;
+  margin-right: -4px;
+  margin-bottom: 22px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: #1c1f24;
   color: #ffbe26;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 8px 22px rgba(28, 31, 36, 0.25);
+  box-shadow: 0 6px 18px rgba(28, 31, 36, 0.25);
   border: 1.5px solid #f5a600;
   opacity: 0;
-  transform: translateX(18px);
+  transform: translateX(16px);
   animation: catBubblePeek 7.5s ease-in-out infinite;
 }
 
@@ -3106,22 +3107,25 @@ body.solid-header .sv-header {
   background: transparent;
   border: none;
   padding: 0;
+  margin-bottom: -6px;
+  margin-right: -3px;
   cursor: pointer;
-  width: 96px;
-  height: 98px;
+  width: 72px;
+  height: 80px;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  filter: drop-shadow(-6px 8px 14px rgba(28, 31, 36, 0.34));
-  transform: translateX(48px) rotate(-8deg);
+  filter: drop-shadow(-4px 4px 10px rgba(28, 31, 36, 0.3));
+  transform: translateX(34px) rotate(-6deg);
   animation: catSidePeek 7.5s cubic-bezier(0.34, 1.35, 0.64, 1) infinite;
   transition: transform 0.28s ease;
 }
 
 .cat-real-img {
-  width: 102px;
-  height: 114px;
+  width: 74px;
+  height: 83px;
   object-fit: contain;
+  object-position: bottom right;
   display: block;
   pointer-events: none;
   user-select: none;
@@ -3129,9 +3133,9 @@ body.solid-header .sv-header {
 
 .cat-rig {
   position: relative;
-  width: 102px;
-  height: 114px;
-  transform-origin: 75% 70%;
+  width: 74px;
+  height: 83px;
+  transform-origin: 80% 85%;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -3226,8 +3230,8 @@ body.solid-header .sv-header {
   position: absolute;
   left: 59%;
   top: 63%;
-  width: 13px;
-  height: 14px;
+  width: 10px;
+  height: 11px;
   background: radial-gradient(circle at 45% 35%, #ff9eb5 0%, #f46a8c 72%, #d9466c 100%);
   border-radius: 40% 40% 55% 55%;
   border: 1px solid #8a2944;
@@ -3264,7 +3268,7 @@ body.solid-header .sv-header {
 
 .cat-peek-btn.cat-awake {
   animation-play-state: paused !important;
-  transform: translateX(6px) rotate(-2deg) !important;
+  transform: translateX(4px) translateY(3px) rotate(-2deg) !important;
 }
 
 .pwd-eye-btn svg[hidden] {
@@ -3298,7 +3302,7 @@ body.solid-header .sv-header {
 
 .cat-peek-wrap:hover .cat-peek-btn {
   animation-play-state: paused;
-  transform: translateX(4px) rotate(0deg) scale(1.06) !important;
+  transform: translateX(3px) translateY(3px) rotate(0deg) scale(1.04) !important;
 }
 
 .cat-peek-wrap:hover .cat-peek-bubble {
@@ -3309,10 +3313,10 @@ body.solid-header .sv-header {
 
 /* Peeks out curiously from the right edge, pauses, then slips back to the side! */
 @keyframes catSidePeek {
-  0%, 16%   { transform: translateX(44px) rotate(-10deg); }
-  26%, 52%  { transform: translateX(8px) rotate(-3deg); }
-  58%       { transform: translateX(6px) rotate(2deg); }
-  68%, 100% { transform: translateX(44px) rotate(-10deg); }
+  0%, 16%   { transform: translateX(34px) translateY(4px) rotate(-6deg); }
+  26%, 52%  { transform: translateX(5px) translateY(3px) rotate(-2deg); }
+  58%       { transform: translateX(4px) translateY(3px) rotate(1deg); }
+  68%, 100% { transform: translateX(34px) translateY(4px) rotate(-6deg); }
 }
 
 @keyframes catBubblePeek {
