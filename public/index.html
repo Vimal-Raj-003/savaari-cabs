@@ -1341,187 +1341,366 @@
     </div>
   </section>
 
-  <!-- VIEW 6: SUPER ADMIN DASHBOARD -->
+  <!-- ===================================================================== -->
+  <!-- VIEW 6: SAVAARI EXECUTIVE SUPER ADMIN COMMAND SUITE                   -->
+  <!-- ===================================================================== -->
   <section id="view-admin" class="page-view">
-    <div class="subpage-banner admin-banner">
-      <div class="container admin-banner-inner">
-        <div>
-          <span class="admin-role-pill">🛡️ SUPER ADMIN CONSOLE</span>
-          <h1>Safarri Operations &amp; Fleet Command</h1>
-          <p>Manage live bookings, update fleet fares, review customer inquiries, and inspect security audit logs.</p>
+    <div class="sa-shell">
+      <!-- Left Charcoal & Taxi-Yellow Command Sidebar -->
+      <aside class="sa-sidebar">
+        <div class="sa-brand-box">
+          <span class="sa-role-badge">SUPER ADMIN</span>
+          <h2>SAVAARI <span>HQ</span></h2>
+          <small>Operations, Fleet &amp; Routes</small>
         </div>
-        <div class="admin-banner-actions">
-          <button type="button" class="btn-outline-light" id="btnAdminRefresh">↻ Refresh Data</button>
-          <button type="button" class="btn-outline-light" id="btnAdminExportCsv">⬇ Export Bookings CSV</button>
-          <button type="button" class="btn-orange-solid" id="btnAdminLogout">Logout</button>
-        </div>
-      </div>
-    </div>
 
-    <div class="container subpage-body">
-      <!-- WHATSAPP LINKED STATUS BAR (MATCHING REFERENCE SCREENSHOT) -->
-      <div class="wa-status-bar" id="waStatusBar">
-        <div class="wa-status-left">
-          <span class="wa-dot disconnected" id="waStatusDot"></span>
-          <span id="waStatusText"><strong>WhatsApp Not Linked</strong> · Link your WhatsApp to send real Login OTPs &amp; Booking Receipts</span>
-        </div>
-        <div class="wa-status-actions">
-          <button type="button" class="wa-btn-primary" id="btnWaConnect">Link WhatsApp QR</button>
-          <button type="button" class="wa-btn-outline" id="btnWaDisconnect" hidden>Disconnect WhatsApp</button>
-        </div>
-      </div>
+        <nav class="sa-nav" aria-label="Super Admin Sections">
+          <button type="button" class="admin-tab sa-nav-btn active" data-admin-tab="analytics">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard &amp; Graphs</span>
+          </button>
+          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="bookings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span>Orders &amp; Timestamps</span>
+          </button>
+          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="fleet">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+            <span>Cars &amp; Add Fleet</span>
+          </button>
+          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="locations">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Locations &amp; Cities</span>
+          </button>
+          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="coupons">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>Promo Coupons</span>
+          </button>
+          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="customers">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            <span>Customers &amp; WhatsApp</span>
+          </button>
+          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="inquiries">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Inquiries</span>
+          </button>
+          <button type="button" class="admin-tab sa-nav-btn" data-admin-tab="audit">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Security Audit</span>
+          </button>
+        </nav>
 
-      <!-- LIVE WHATSAPP QR SCANNER PANEL (SHOWN WHILE LINKING) -->
-      <div class="wa-qr-panel" id="waQrPanel" hidden>
-        <div class="wa-qr-inner">
-          <img id="waQrImg" src="" alt="Scan WhatsApp QR Code" />
+        <div class="sa-sidebar-foot">
+          <button type="button" class="sa-side-home" data-nav="home">← View Live Website</button>
+          <button type="button" class="sa-side-logout" id="btnAdminLogout">Sign Out</button>
+        </div>
+      </aside>
+
+      <!-- Right Main Command Canvas -->
+      <div class="sa-main">
+        <!-- Top Header Bar -->
+        <header class="sa-topbar">
           <div>
-            <h3>Scan with Your WhatsApp</h3>
-            <ol class="savaari-steps-list">
-              <li>Open <strong>WhatsApp</strong> on your phone</li>
-              <li>Tap <strong>Menu (⋮) → Linked Devices → Link a Device</strong></li>
-              <li>Point your phone camera at this QR code</li>
-            </ol>
-            <small id="waQrHint" style="color:#6b7280;">Once linked, every customer login OTP &amp; booking receipt will be sent automatically from your WhatsApp number!</small>
+            <h1 class="sa-page-title">Savaari Operations &amp; Fleet Command</h1>
+            <p class="sa-page-sub">Real-time order timestamps, revenue analytics, fleet cars &amp; pan-India service locations.</p>
+          </div>
+          <div class="sa-topbar-actions">
+            <button type="button" class="sa-btn-yellow" data-jump-admin="fleet">+ Add Car</button>
+            <button type="button" class="sa-btn-yellow" data-jump-admin="locations">+ Add Location</button>
+            <button type="button" class="sa-btn-ghost" id="btnAdminRefresh">↻ Refresh</button>
+            <button type="button" class="sa-btn-dark" id="btnAdminExportCsv">⬇ Export CSV</button>
+          </div>
+        </header>
+
+        <!-- WhatsApp OTP & Receipt Live Status Strip -->
+        <div class="wa-status-bar sa-wa-strip" id="waStatusBar">
+          <div class="wa-status-left">
+            <span class="wa-dot disconnected" id="waStatusDot"></span>
+            <span id="waStatusText"><strong>WhatsApp Gateway</strong> · Checking live connection...</span>
+          </div>
+          <div class="wa-status-actions">
+            <button type="button" class="sa-btn-yellow sa-btn-sm" id="btnWaConnect">Link WhatsApp QR</button>
+            <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnWaDisconnect" hidden>Disconnect</button>
           </div>
         </div>
-      </div>
 
-      <div class="admin-kpi-grid">
-        <div class="admin-kpi-card"><small>TOTAL BOOKINGS</small><strong id="kpiBookings">0</strong></div>
-        <div class="admin-kpi-card"><small>TOTAL REVENUE</small><strong id="kpiRevenue">₹0</strong></div>
-        <div class="admin-kpi-card"><small>REGISTERED CUSTOMERS</small><strong id="kpiUsers">0</strong></div>
-        <div class="admin-kpi-card"><small>ACTIVE FLEET CARS</small><strong id="kpiFleet">5</strong></div>
-      </div>
-
-      <div class="admin-tabs">
-        <button type="button" class="admin-tab active" data-admin-tab="analytics">📊 Analytics Dashboard</button>
-        <button type="button" class="admin-tab" data-admin-tab="bookings">🚕 Bookings &amp; Dispatch</button>
-        <button type="button" class="admin-tab" data-admin-tab="fleet">🚗 Fleet &amp; Add Car</button>
-        <button type="button" class="admin-tab" data-admin-tab="coupons">🎟️ Promo Coupons</button>
-        <button type="button" class="admin-tab" data-admin-tab="customers">👥 Customers</button>
-        <button type="button" class="admin-tab" data-admin-tab="inquiries">📩 Inquiries</button>
-        <button type="button" class="admin-tab" data-admin-tab="audit">🛡️ Audit Logs</button>
-      </div>
-
-      <!-- Analytics Dashboard with Live Visual Graphs -->
-      <div class="admin-panel active" id="adminPanel-analytics">
-        <div class="analytics-charts-grid">
-          <div class="admin-glass-card">
-            <h3 class="chart-card-title">Revenue &amp; Bookings by Trip Type</h3>
-            <canvas id="adminRevenueChart" width="540" height="250"></canvas>
-          </div>
-          <div class="admin-glass-card">
-            <h3 class="chart-card-title">Booking Status Distribution</h3>
-            <canvas id="adminStatusChart" width="420" height="250"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <div class="admin-panel" id="adminPanel-bookings">
-        <div class="admin-glass-card">
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>Booking ID</th><th>Customer</th><th>Route &amp; Date</th><th>Vehicle</th><th>Total Fare</th><th>Driver Dispatch</th><th>Status</th></tr></thead>
-              <tbody id="adminBookingsBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="admin-panel" id="adminPanel-fleet">
-        <div class="admin-glass-card" style="margin-bottom:20px;">
-          <h3 class="chart-card-title">+ Add New Car to Fleet</h3>
-          <form id="adminAddCarForm" class="add-car-grid">
-            <div class="field-group"><label for="newCarName">CAR MODEL NAME *</label><input type="text" id="newCarName" required placeholder="e.g. Kia Carens Luxury" /></div>
-            <div class="field-group"><label for="newCarSeats">SEATING *</label><input type="text" id="newCarSeats" value="6 seater AC Cab" required /></div>
-            <div class="field-group"><label for="newCarBags">LUGGAGE</label><input type="text" id="newCarBags" value="4 bags" /></div>
-            <div class="field-group"><label for="newCarRate">RATE (₹/KM) *</label><input type="number" step="0.5" id="newCarRate" value="22" required /></div>
-            <div class="field-group"><label for="newCarDiscount">DISCOUNT (%)</label><input type="number" id="newCarDiscount" value="15" /></div>
-            <div class="field-group">
-              <label for="newCarImage">CAR IMAGE</label>
-              <select id="newCarImage">
-                <option value="/assets/car-sedan.jpg">Sedan Studio Photo</option>
-                <option value="/assets/car-suv.jpg">SUV / Innova Studio Photo</option>
-                <option value="/assets/car-hatchback.jpg">Hatchback Studio Photo</option>
-                <option value="/assets/hero-taxi-2.jpg">Yellow Touring Sedan</option>
-                <option value="/assets/hero-taxi-4.jpg">Yellow Airport MPV</option>
-              </select>
+        <!-- Live WhatsApp QR Scanner Panel (Shown While Linking) -->
+        <div class="wa-qr-panel" id="waQrPanel" hidden>
+          <div class="wa-qr-inner">
+            <img id="waQrImg" src="" alt="Scan WhatsApp QR Code" />
+            <div>
+              <h3>Scan with Your WhatsApp</h3>
+              <ol class="savaari-steps-list">
+                <li>Open <strong>WhatsApp</strong> on your phone</li>
+                <li>Tap <strong>Menu (⋮) → Linked Devices → Link a Device</strong></li>
+                <li>Point your phone camera at this QR code</li>
+              </ol>
+              <small id="waQrHint" style="color:#6b7280;">Every customer login OTP &amp; driver dispatch receipt goes automatically from your linked WhatsApp!</small>
             </div>
-            <div class="field-group"><label for="newCarFuels">FUELS (COMMA)</label><input type="text" id="newCarFuels" value="CNG,Diesel" /></div>
-            <div class="field-group" style="display:flex;align-items:flex-end;">
-              <button type="submit" class="btn-orange-full">+ ADD CAR TO FLEET</button>
+          </div>
+        </div>
+
+        <!-- 5 Executive KPI Cards -->
+        <div class="sa-kpi-row">
+          <div class="sa-kpi-card sa-kpi-gold">
+            <span class="sa-kpi-label">TOTAL REVENUE</span>
+            <strong id="kpiRevenue">₹0</strong>
+            <small>Confirmed &amp; active trips</small>
+          </div>
+          <div class="sa-kpi-card">
+            <span class="sa-kpi-label">TOTAL ORDERS</span>
+            <strong id="kpiBookings">0</strong>
+            <small>With exact date &amp; time logs</small>
+          </div>
+          <div class="sa-kpi-card">
+            <span class="sa-kpi-label">ACTIVE FLEET CARS</span>
+            <strong id="kpiFleet">5</strong>
+            <small>Live on /select_cars</small>
+          </div>
+          <div class="sa-kpi-card">
+            <span class="sa-kpi-label">SERVICE LOCATIONS</span>
+            <strong id="kpiLocations">54+</strong>
+            <small>Live cities &amp; airports</small>
+          </div>
+          <div class="sa-kpi-card">
+            <span class="sa-kpi-label">VERIFIED CUSTOMERS</span>
+            <strong id="kpiUsers">0</strong>
+            <small>WhatsApp OTP accounts</small>
+          </div>
+        </div>
+
+        <!-- PANEL 1: ANALYTICS DASHBOARD + 3 LIVE GRAPHS + RECENT TIMESTAMPS -->
+        <div class="admin-panel active" id="adminPanel-analytics">
+          <div class="sa-charts-row">
+            <div class="sa-card">
+              <div class="sa-card-head">
+                <h3>Revenue &amp; Orders by Trip Mode</h3>
+                <span class="sa-pill">LIVE BAR GRAPH</span>
+              </div>
+              <canvas id="adminRevenueChart" width="520" height="240"></canvas>
             </div>
-          </form>
-          <p id="addCarFeedback" class="form-error-msg" hidden></p>
-        </div>
 
-        <div class="admin-glass-card">
-          <p class="admin-hint">Edit per-km rates, discounts, or remove cars. Changes reflect live on <code>/select_cars</code>.</p>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>Vehicle Class</th><th>Seats</th><th>Rate (₹/km)</th><th>Discount (%)</th><th>Action</th></tr></thead>
-              <tbody id="adminFleetBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="admin-panel" id="adminPanel-coupons">
-        <div class="admin-glass-card" style="margin-bottom:20px;">
-          <h3 class="chart-card-title">+ Create Promo Coupon</h3>
-          <form id="adminAddCouponForm" class="add-car-grid">
-            <div class="field-group"><label for="newCouponCode">COUPON CODE *</label><input type="text" id="newCouponCode" required placeholder="e.g. SUMMER300" /></div>
-            <div class="field-group">
-              <label for="newCouponType">DISCOUNT TYPE</label>
-              <select id="newCouponType"><option value="flat">Flat ₹ OFF</option><option value="percent">Percent % OFF</option></select>
+            <div class="sa-card">
+              <div class="sa-card-head">
+                <h3>Order Status Breakdown</h3>
+                <span class="sa-pill">DONUT GRAPH</span>
+              </div>
+              <div class="sa-donut-wrap">
+                <canvas id="adminStatusChart" width="230" height="220"></canvas>
+                <div class="sa-donut-legend" id="adminDonutLegend"></div>
+              </div>
             </div>
-            <div class="field-group"><label for="newCouponVal">VALUE *</label><input type="number" id="newCouponVal" value="250" required /></div>
-            <div class="field-group"><label for="newCouponMin">MIN FARE (₹)</label><input type="number" id="newCouponMin" value="1000" /></div>
-            <div class="field-group" style="display:flex;align-items:flex-end;">
-              <button type="submit" class="btn-orange-full">+ SAVE COUPON</button>
+          </div>
+
+          <div class="sa-card" style="margin-top:18px;">
+            <div class="sa-card-head">
+              <h3>Daily Booking Volume &amp; Revenue Trend</h3>
+              <span class="sa-pill">TIMELINE GRAPH</span>
             </div>
-          </form>
-        </div>
-        <div class="admin-glass-card">
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>Code</th><th>Type</th><th>Discount</th><th>Min Fare</th><th>Action</th></tr></thead>
-              <tbody id="adminCouponsBody"></tbody>
-            </table>
+            <canvas id="adminTrendChart" width="940" height="200"></canvas>
+          </div>
+
+          <div class="sa-card" style="margin-top:18px;">
+            <div class="sa-card-head">
+              <h3>Recent Customer Orders (With Exact Booking Date &amp; Time)</h3>
+              <button type="button" class="sa-btn-ghost sa-btn-sm" data-jump-admin="bookings">View All Orders →</button>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Booked On (Date &amp; Time)</th>
+                    <th>Customer</th>
+                    <th>Route &amp; Pickup Slot</th>
+                    <th>Car</th>
+                    <th>Fare</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRecentOrdersBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="admin-panel" id="adminPanel-customers">
-        <div class="admin-glass-card">
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>ID</th><th>Mobile Number</th><th>Last Login</th><th>Joined</th></tr></thead>
-              <tbody id="adminCustomersBody"></tbody>
-            </table>
+        <!-- PANEL 2: FULL ORDERS, EXACT TIMESTAMPS & DRIVER DISPATCH -->
+        <div class="admin-panel" id="adminPanel-bookings">
+          <div class="sa-card">
+            <div class="sa-card-head">
+              <h3>All Customer Bookings &amp; Live Driver Dispatch</h3>
+              <input type="search" id="adminBookingSearch" class="sa-search-input" placeholder="Search order ID, customer, phone, or city..." />
+            </div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID &amp; Mode</th>
+                    <th>Order Placed (Exact Date &amp; Time)</th>
+                    <th>Customer &amp; Phone</th>
+                    <th>Route &amp; Pickup Schedule</th>
+                    <th>Vehicle</th>
+                    <th>Total Fare</th>
+                    <th>Driver Dispatch</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingsBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="admin-panel" id="adminPanel-inquiries">
-        <div class="admin-glass-card">
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th><th>Time</th></tr></thead>
-              <tbody id="adminInquiriesBody"></tbody>
-            </table>
+        <!-- PANEL 3: FLEET MANAGEMENT & ADD NEW CAR -->
+        <div class="admin-panel" id="adminPanel-fleet">
+          <div class="sa-card" style="margin-bottom:18px;">
+            <div class="sa-card-head">
+              <h3>+ Add New Car to Savaari Website</h3>
+              <span class="sa-pill">INSTANT LIVE SYNC</span>
+            </div>
+            <form id="adminAddCarForm" class="sa-form-grid">
+              <div class="field-group"><label for="newCarName">CAR MODEL NAME *</label><input type="text" id="newCarName" required placeholder="e.g. Toyota Innova Hycross" /></div>
+              <div class="field-group"><label for="newCarSeats">SEATING &amp; AC *</label><input type="text" id="newCarSeats" value="6 seater AC Cab" required /></div>
+              <div class="field-group"><label for="newCarBags">LUGGAGE CAPACITY</label><input type="text" id="newCarBags" value="4 bags" /></div>
+              <div class="field-group"><label for="newCarRate">RATE (₹ / KM) *</label><input type="number" step="0.5" id="newCarRate" value="22" required /></div>
+              <div class="field-group"><label for="newCarDiscount">DISCOUNT (%)</label><input type="number" id="newCarDiscount" value="15" /></div>
+              <div class="field-group">
+                <label for="newCarImage">VEHICLE PHOTO</label>
+                <select id="newCarImage">
+                  <option value="/assets/car-sedan.jpg">Executive Sedan Photo</option>
+                  <option value="/assets/car-suv.jpg">SUV / Innova Crysta Photo</option>
+                  <option value="/assets/car-hatchback.jpg">Hatchback Cab Photo</option>
+                  <option value="/assets/hero-taxi-1.jpg">Iconic Yellow Taxi Photo</option>
+                </select>
+              </div>
+              <div class="field-group"><label for="newCarFuels">FUEL OPTIONS</label><input type="text" id="newCarFuels" value="Diesel,Petrol,CNG" /></div>
+              <div class="field-group sa-form-submit-col">
+                <button type="submit" class="sa-btn-yellow sa-btn-full">+ ADD CAR TO WEBSITE</button>
+              </div>
+            </form>
+            <p id="addCarFeedback" class="form-error-msg" hidden></p>
+          </div>
+
+          <div class="sa-card">
+            <div class="sa-card-head">
+              <h3>Active Fleet &amp; Per-Km Fare Controls</h3>
+              <small style="color:#6b7280;">Rate edits immediately update live customer quotes on <code>/select_cars</code></small>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead><tr><th>Photo</th><th>Vehicle Model</th><th>Seating</th><th>Rate (₹/km)</th><th>Discount (%)</th><th>Actions</th></tr></thead>
+                <tbody id="adminFleetBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="admin-panel" id="adminPanel-audit">
-        <div class="admin-glass-card">
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>Event</th><th>IP</th><th>Details</th><th>Timestamp</th></tr></thead>
-              <tbody id="adminAuditBody"></tbody>
-            </table>
+        <!-- PANEL 4: SERVICE LOCATIONS, CITIES & AIRPORTS MANAGER (NEW!) -->
+        <div class="admin-panel" id="adminPanel-locations">
+          <div class="sa-card" style="margin-bottom:18px;">
+            <div class="sa-card-head">
+              <h3>+ Add New Service City or Airport Location</h3>
+              <span class="sa-pill">LIVE IN SEARCH DROPDOWNS</span>
+            </div>
+            <form id="adminAddLocationForm" class="sa-form-grid">
+              <div class="field-group">
+                <label for="newLocName">CITY OR AIRPORT NAME *</label>
+                <input type="text" id="newLocName" required placeholder="e.g. Pollachi, Tamil Nadu (or Madurai Airport)" />
+              </div>
+              <div class="field-group">
+                <label for="newLocType">LOCATION TYPE</label>
+                <select id="newLocType">
+                  <option value="city">City / Outstation &amp; Local Hub</option>
+                  <option value="airport">Airport Terminal</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="newLocRegion">STATE / REGION</label>
+                <input type="text" id="newLocRegion" value="Tamil Nadu" placeholder="e.g. Tamil Nadu" />
+              </div>
+              <div class="field-group sa-form-submit-col">
+                <button type="submit" class="sa-btn-yellow sa-btn-full">+ ADD LOCATION TO WEBSITE</button>
+              </div>
+            </form>
+            <p id="addLocationFeedback" class="form-error-msg" hidden></p>
+          </div>
+
+          <div class="sa-card">
+            <div class="sa-card-head">
+              <h3>Managed Website Locations &amp; Airports</h3>
+              <small style="color:#6b7280;">Every location added here appears immediately in FROM / TO / CITY / AIRPORT search bars</small>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead><tr><th>Location Name</th><th>Type</th><th>State / Region</th><th>Added On</th><th>Action</th></tr></thead>
+                <tbody id="adminLocationsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 5: PROMO COUPONS -->
+        <div class="admin-panel" id="adminPanel-coupons">
+          <div class="sa-card" style="margin-bottom:18px;">
+            <div class="sa-card-head"><h3>+ Create Discount Coupon</h3></div>
+            <form id="adminAddCouponForm" class="sa-form-grid">
+              <div class="field-group"><label for="newCouponCode">COUPON CODE *</label><input type="text" id="newCouponCode" required placeholder="e.g. SAVAARI300" /></div>
+              <div class="field-group">
+                <label for="newCouponType">DISCOUNT TYPE</label>
+                <select id="newCouponType"><option value="flat">Flat ₹ OFF</option><option value="percent">Percent % OFF</option></select>
+              </div>
+              <div class="field-group"><label for="newCouponVal">VALUE *</label><input type="number" id="newCouponVal" value="250" required /></div>
+              <div class="field-group"><label for="newCouponMin">MIN FARE (₹)</label><input type="number" id="newCouponMin" value="1000" /></div>
+              <div class="field-group sa-form-submit-col">
+                <button type="submit" class="sa-btn-yellow sa-btn-full">+ SAVE COUPON</button>
+              </div>
+            </form>
+          </div>
+          <div class="sa-card">
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead><tr><th>Code</th><th>Type</th><th>Discount</th><th>Min Fare</th><th>Action</th></tr></thead>
+                <tbody id="adminCouponsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 6: REGISTERED CUSTOMERS -->
+        <div class="admin-panel" id="adminPanel-customers">
+          <div class="sa-card">
+            <div class="sa-card-head"><h3>Registered WhatsApp OTP Customers</h3></div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead><tr><th>Customer ID</th><th>Mobile Number</th><th>Last Login (Date &amp; Time)</th><th>Account Created</th></tr></thead>
+                <tbody id="adminCustomersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 7: CUSTOMER INQUIRIES -->
+        <div class="admin-panel" id="adminPanel-inquiries">
+          <div class="sa-card">
+            <div class="sa-card-head"><h3>Customer &amp; Corporate Inquiries</h3></div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead><tr><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th><th>Received At</th></tr></thead>
+                <tbody id="adminInquiriesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 8: SECURITY AUDIT LOGS -->
+        <div class="admin-panel" id="adminPanel-audit">
+          <div class="sa-card">
+            <div class="sa-card-head"><h3>Security Shield &amp; Admin Audit Trail</h3></div>
+            <div class="admin-table-wrap">
+              <table class="sa-table">
+                <thead><tr><th>Event</th><th>IP Address</th><th>Details</th><th>Exact Timestamp</th></tr></thead>
+                <tbody id="adminAuditBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

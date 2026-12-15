@@ -86,6 +86,37 @@
     'Goa International Airport (GOI), Dabolim',
   ];
 
+  const BASE_POPULAR_CITIES = [...POPULAR_CITIES];
+  const BASE_AIRPORTS = [...AIRPORTS];
+
+  async function syncLiveLocations() {
+    try {
+      const resp = await fetch('/api/locations');
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (!Array.isArray(data.locations)) return;
+
+      const dbCities = data.locations.filter((l) => l.loc_type !== 'airport').map((l) => l.name);
+      const dbAirports = data.locations.filter((l) => l.loc_type === 'airport').map((l) => l.name);
+
+      const mergedCities = [...dbCities];
+      for (const c of BASE_POPULAR_CITIES) {
+        if (!mergedCities.some((x) => x.toLowerCase() === c.toLowerCase())) mergedCities.push(c);
+      }
+      POPULAR_CITIES.splice(0, POPULAR_CITIES.length, ...mergedCities);
+
+      const mergedAirports = [...dbAirports];
+      for (const a of BASE_AIRPORTS) {
+        if (!mergedAirports.some((x) => x.toLowerCase() === a.toLowerCase())) mergedAirports.push(a);
+      }
+      AIRPORTS.splice(0, AIRPORTS.length, ...mergedAirports);
+
+      if (typeof renderBookingFields === 'function') renderBookingFields();
+    } catch {
+      // Keep built-in cities fallback
+    }
+  }
+
   const TIME_SLOTS = [];
   for (let h = 0; h < 24; h++) {
     for (const m of [0, 30]) {
@@ -1958,15 +1989,121 @@
     }
   });
 
-  // Admin Dashboard Sub-Tabs
+  // Admin Dashboard Sub-Tabs & Quick Jump Buttons
+  function activateAdminTab(tabName) {
+    document.querySelectorAll('.admin-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.adminTab === tabName);
+    });
+    document.querySelectorAll('.admin-panel').forEach((p) => {
+      p.classList.toggle('active', p.id === `adminPanel-${tabName}`);
+    });
+  }
+
   document.querySelectorAll('.admin-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const t = tab.dataset.adminTab;
-      document.querySelectorAll('.admin-tab').forEach((b) => b.classList.toggle('active', b === tab));
-      document.querySelectorAll('.admin-panel').forEach((p) => {
-        p.classList.toggle('active', p.id === `adminPanel-${t}`);
+    tab.addEventListener('click', () => activateAdminTab(tab.dataset.adminTab));
+  });
+
+  document.querySelectorAll('[data-jump-admin]').forEach((btn) => {
+    btn.addEventListener('click', () => activateAdminTab(btn.dataset.jumpAdmin));
+  });
+
+  function formatExactDateTime(iso) {
+    if (!iso) return { dateStr: '-', timeStr: '-' };
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return { dateStr: String(iso), timeStr: '' };
+    return {
+      dateStr: d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      timeStr: d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+    };
+  }
+
+  function formatStatusBadge(st) {
+    const s = String(st || 'CONFIRMED');
+    if (s === 'COMPLETED' || s === 'PAID') return `<span class="sa-badge sa-badge-green">${s}</span>`;
+    if (s === 'DRIVER_ASSIGNED') return `<span class="sa-badge sa-badge-dark">DRIVER ASSIGNED</span>`;
+    if (s === 'CANCELLED') return `<span class="sa-badge sa-badge-red">CANCELLED</span>`;
+    return `<span class="sa-badge sa-badge-yellow">${s.replace(/_/g, ' ')}</span>`;
+  }
+
+  function renderFullAdminBookings(bookings, filterText = '') {
+    const bBody = document.getElementById('adminBookingsBody');
+    if (!bBody) return;
+    const q = String(filterText || '').trim().toLowerCase();
+    const list = q
+      ? bookings.filter((b) =>
+          [b.booking_code, b.customer_name, b.customer_phone, b.from_city, b.to_city, b.car_name]
+            .some((v) => String(v || '').toLowerCase().includes(q))
+        )
+      : bookings;
+
+    bBody.innerHTML = list.length
+      ? list.map((b) => {
+          const ts = formatExactDateTime(b.created_at);
+          return `
+          <tr>
+            <td><strong>${b.booking_code}</strong><br/><small style="color:#6b7280;">${(b.trip_type || 'oneWay').toUpperCase()} · ${b.payment_mode}</small></td>
+            <td>
+              <div class="sa-time-box">
+                <strong>${ts.dateStr}</strong>
+                <small>🕒 ${ts.timeStr}</small>
+              </div>
+            </td>
+            <td><strong>${b.customer_name}</strong><br/><small>${b.customer_phone}</small></td>
+            <td>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''}<br/><small style="color:#6b7280;">Pickup: ${formatDateDisplay(b.pickup_date)} · ${b.pickup_time}</small></td>
+            <td><strong>${b.car_name}</strong><br/><small>${b.fuel_type} · ${b.distance_km} km</small></td>
+            <td><strong>${formatINR(b.total_fare)}</strong></td>
+            <td>
+              ${b.driver_name
+                ? `<small><strong>${b.driver_name}</strong><br/>${b.cab_number} · ${b.driver_phone}</small>`
+                : `<button type="button" class="sa-btn-yellow sa-btn-sm" data-assign-driver="${b.booking_code}">Assign Driver</button>`}
+            </td>
+            <td>
+              <select class="admin-status-select" data-status-code="${b.booking_code}">
+                ${['CONFIRMED_PAY_LATER', 'PAID', 'PAID_DEMO', 'DRIVER_ASSIGNED', 'COMPLETED', 'CANCELLED'].map((st) =>
+                  `<option value="${st}" ${b.payment_status === st ? 'selected' : ''}>${st}</option>`
+                ).join('')}
+              </select>
+            </td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="8">No matching customer bookings found.</td></tr>';
+
+    bBody.querySelectorAll('[data-assign-driver]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const code = btn.dataset.assignDriver;
+        const driverName = prompt('Driver Name (e.g. Murugan K):');
+        if (!driverName) return;
+        const driverPhone = prompt('Driver 10-Digit Phone:');
+        if (!driverPhone) return;
+        const cabNumber = prompt('Cab Plate Number (e.g. TN 09 CK 4521):');
+        if (!cabNumber) return;
+        await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/assign-driver`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+          body: JSON.stringify({ driverName, driverPhone, cabNumber }),
+        });
+        loadAdminDashboard();
       });
     });
+
+    bBody.querySelectorAll('[data-status-code]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        const code = sel.dataset.statusCode;
+        const next = sel.value === 'PAID_DEMO' ? 'PAID' : sel.value;
+        await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+          body: JSON.stringify({ status: next }),
+        });
+        loadAdminDashboard();
+      });
+    });
+  }
+
+  document.getElementById('adminBookingSearch')?.addEventListener('input', (e) => {
+    if (adminCache && Array.isArray(adminCache.bookings)) {
+      renderFullAdminBookings(adminCache.bookings, e.target.value);
+    }
   });
 
   async function loadAdminDashboard() {
@@ -1978,143 +2115,143 @@
       if (resp.status === 401) {
         adminToken = '';
         sessionStorage.removeItem('safarri_admin_token');
-        // About Us 3-Tab Switcher (About Us | Journey | Leadership Team)
-  document.querySelectorAll('[data-about-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const t = btn.dataset.aboutTab;
-      document.querySelectorAll('[data-about-tab]').forEach((b) => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.about-tab-panel').forEach((p) => {
-        p.hidden = p.id !== `aboutPanel-${t}`;
-      });
-    });
-  });
-
-  // Careers Role Filter
-  document.querySelectorAll('[data-career-cat]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.careerCat;
-      document.querySelectorAll('[data-career-cat]').forEach((b) => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('#careersGrid [data-role-cat]').forEach((card) => {
-        card.style.display = cat === 'all' || card.dataset.roleCat === cat ? '' : 'none';
-      });
-    });
-  });
-
-  updateHeaderAdminState();
+        updateHeaderAdminState();
         switchView('home');
         return;
       }
       const data = await resp.json();
       adminCache = data;
       pollWaStatus();
-      const smsStat = document.getElementById('smsCurrentStatus');
-      if (smsStat && data.smsGateway) {
-        smsStat.textContent = data.smsGateway.configured
-          ? `✅ LIVE SMS ACTIVE — Provider: ${data.smsGateway.provider.toUpperCase()}`
-          : 'ℹ️ Currently in Demo Mode — Select a provider below and save your API key to enable live carrier SMS.';
-        const sel = document.getElementById('smsProviderSel');
-        if (sel) sel.value = data.smsGateway.provider || 'none';
-      }
+
       document.getElementById('kpiBookings').textContent = data.kpis.totalBookings;
       document.getElementById('kpiRevenue').textContent = formatINR(data.kpis.totalRevenue);
       const uEl = document.getElementById('kpiUsers');
       if (uEl) uEl.textContent = data.kpis.totalUsers ?? 0;
       document.getElementById('kpiFleet').textContent = data.kpis.fleetCount;
+      const locKpi = document.getElementById('kpiLocations');
+      if (locKpi) {
+        locKpi.textContent = Math.max(POPULAR_CITIES.length + AIRPORTS.length, data.kpis.locationsCount || 0);
+      }
 
       if (data.analytics) renderAdminCharts(data.analytics);
 
-      const bBody = document.getElementById('adminBookingsBody');
-      bBody.innerHTML = data.bookings.length
-        ? data.bookings.map((b) => `
+      // Recent Orders Table on Main Dashboard Tab (Exact Date & Time)
+      const recentBody = document.getElementById('adminRecentOrdersBody');
+      if (recentBody) {
+        const topOrders = (data.bookings || []).slice(0, 6);
+        recentBody.innerHTML = topOrders.length
+          ? topOrders.map((b) => {
+              const ts = formatExactDateTime(b.created_at);
+              return `
+              <tr>
+                <td><strong>${b.booking_code}</strong></td>
+                <td>
+                  <div class="sa-time-box">
+                    <strong>${ts.dateStr}</strong>
+                    <small>🕒 ${ts.timeStr}</small>
+                  </div>
+                </td>
+                <td><strong>${b.customer_name}</strong><br/><small>${b.customer_phone}</small></td>
+                <td>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''}<br/><small style="color:#6b7280;">Pickup: ${formatDateDisplay(b.pickup_date)} · ${b.pickup_time}</small></td>
+                <td>${b.car_name}</td>
+                <td><strong>${formatINR(b.total_fare)}</strong></td>
+                <td>${formatStatusBadge(b.payment_status)}</td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="7">No customer orders placed yet.</td></tr>';
+      }
+
+      // Full Orders & Timestamps Tab
+      const searchVal = document.getElementById('adminBookingSearch')?.value || '';
+      renderFullAdminBookings(data.bookings || [], searchVal);
+
+      // Active Fleet Table (with Thumbnail Photo)
+      const fBody = document.getElementById('adminFleetBody');
+      if (fBody && Array.isArray(data.fleet)) {
+        fBody.innerHTML = data.fleet.map((car) => `
           <tr>
-            <td><strong>${b.booking_code}</strong><br/><small>${b.payment_mode}</small></td>
-            <td>${b.customer_name}<br/><small>${b.customer_phone}</small></td>
-            <td>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''}<br/><small>${formatDateDisplay(b.pickup_date)} · ${b.pickup_time}</small></td>
-            <td>${b.car_name}<br/><small>${b.fuel_type} · ${b.distance_km} km</small></td>
-            <td><strong>${formatINR(b.total_fare)}</strong></td>
+            <td><img src="${car.image || '/assets/car-sedan.jpg'}" alt="${car.name}" class="sa-car-thumb" /></td>
+            <td><strong>${car.name}</strong><br/><small style="color:#6b7280;">${car.badge || 'AC Cab'}</small></td>
+            <td>${car.seats}</td>
+            <td><input type="number" step="0.25" class="admin-num-input" id="rate_${car.id}" value="${car.ratePerKm}" /></td>
+            <td><input type="number" step="1" class="admin-num-input" id="disc_${car.id}" value="${car.discountPct}" /></td>
             <td>
-              ${b.driver_name
-                ? `<small><strong>${b.driver_name}</strong><br/>${b.cab_number} · ${b.driver_phone}</small>`
-                : `<button type="button" class="btn-cyan-solid btn-sm" data-assign-driver="${b.booking_code}">Assign Driver</button>`}
-            </td>
-            <td>
-              <select class="admin-status-select" data-status-code="${b.booking_code}">
-                ${['CONFIRMED_PAY_LATER', 'PAID', 'PAID_DEMO', 'DRIVER_ASSIGNED', 'COMPLETED', 'CANCELLED'].map((st) =>
-                  `<option value="${st}" ${b.payment_status === st ? 'selected' : ''}>${st}</option>`
-                ).join('')}
-              </select>
+              <button type="button" class="sa-btn-yellow sa-btn-sm" data-save-fleet="${car.id}">Save Fare</button>
+              <button type="button" class="btn-danger-sm" data-del-fleet="${car.id}">Delete</button>
             </td>
           </tr>
-        `).join('')
-        : '<tr><td colspan="7">No bookings yet.</td></tr>';
+        `).join('');
 
-      bBody.querySelectorAll('[data-assign-driver]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const code = btn.dataset.assignDriver;
-          const driverName = prompt('Driver Name (e.g. Murugan K):');
-          if (!driverName) return;
-          const driverPhone = prompt('Driver 10-Digit Phone:');
-          if (!driverPhone) return;
-          const cabNumber = prompt('Cab Plate Number (e.g. TN 09 CK 4521):');
-          if (!cabNumber) return;
-          await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/assign-driver`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
-            body: JSON.stringify({ driverName, driverPhone, cabNumber }),
+        fBody.querySelectorAll('[data-del-fleet]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.delFleet;
+            if (!confirm('Remove this car from fleet?')) return;
+            await fetch(`/api/admin/fleet/${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${adminToken}` },
+            });
+            loadAdminDashboard();
           });
-          loadAdminDashboard();
         });
-      });
 
-      bBody.querySelectorAll('[data-status-code]').forEach((sel) => {
-        sel.addEventListener('change', async () => {
-          const code = sel.dataset.statusCode;
-          const next = sel.value === 'PAID_DEMO' ? 'PAID' : sel.value;
-          await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/status`, {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${adminToken}`,
-            },
-            body: JSON.stringify({ status: next }),
+        fBody.querySelectorAll('[data-save-fleet]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.saveFleet;
+            const ratePerKm = Number(document.getElementById(`rate_${id}`).value);
+            const discountPct = Number(document.getElementById(`disc_${id}`).value);
+            btn.textContent = 'Saving...';
+            await fetch(`/api/admin/fleet/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+              body: JSON.stringify({ ratePerKm, discountPct }),
+            });
+            btn.textContent = 'Saved ✓';
+            setTimeout(() => (btn.textContent = 'Save Fare'), 1500);
           });
-          loadAdminDashboard();
         });
-      });
+      }
 
-      const fBody = document.getElementById('adminFleetBody');
-      fBody.innerHTML = data.fleet.map((car) => `
-        <tr>
-          <td><strong>${car.name}</strong> <small>(${car.badge})</small></td>
-          <td>${car.seats}</td>
-          <td><input type="number" step="0.25" class="admin-num-input" id="rate_${car.id}" value="${car.ratePerKm}" /></td>
-          <td><input type="number" step="1" class="admin-num-input" id="disc_${car.id}" value="${car.discountPct}" /></td>
-          <td>
-            <button type="button" class="btn-cyan-solid btn-sm" data-save-fleet="${car.id}">Save Fare</button>
-            <button type="button" class="btn-danger-sm" data-del-fleet="${car.id}">Delete</button>
-          </td>
-        </tr>
-      `).join('');
+      // Managed Locations & Airports Table
+      const locBody = document.getElementById('adminLocationsBody');
+      if (locBody && Array.isArray(data.locations)) {
+        locBody.innerHTML = data.locations.length
+          ? data.locations.map((loc) => {
+              const ts = formatExactDateTime(loc.created_at);
+              const badge = loc.loc_type === 'airport'
+                ? '<span class="sa-badge sa-badge-dark">✈ AIRPORT</span>'
+                : '<span class="sa-badge sa-badge-yellow">📍 CITY HUB</span>';
+              return `
+              <tr>
+                <td><strong>${loc.name}</strong></td>
+                <td>${badge}</td>
+                <td>${loc.region || 'India'}</td>
+                <td><small>${ts.dateStr} · ${ts.timeStr}</small></td>
+                <td><button type="button" class="btn-danger-sm" data-del-loc="${loc.id}">Remove</button></td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="5">No custom locations added yet.</td></tr>';
 
-      fBody.querySelectorAll('[data-del-fleet]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.delFleet;
-          if (!confirm('Remove this car from fleet?')) return;
-          await fetch(`/api/admin/fleet/${encodeURIComponent(id)}`, {
-            method: 'DELETE',
-            headers: { Authorization: `Bearer ${adminToken}` },
+        locBody.querySelectorAll('[data-del-loc]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.delLoc;
+            if (!confirm('Remove this location from managed list?')) return;
+            await fetch(`/api/admin/locations/${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${adminToken}` },
+            });
+            await syncLiveLocations();
+            loadAdminDashboard();
           });
-          loadAdminDashboard();
         });
-      });
+      }
 
       const cBody = document.getElementById('adminCouponsBody');
       if (cBody && data.coupons) {
         cBody.innerHTML = data.coupons.map((c) => `
           <tr>
             <td><strong>${c.code}</strong></td>
-            <td>${c.type}</td>
-            <td>${c.type === 'percent' ? c.value + '%' : '₹' + c.value}</td>
+            <td>${c.type.toUpperCase()}</td>
+            <td><strong>${c.type === 'percent' ? c.value + '%' : '₹' + c.value}</strong></td>
             <td>₹${c.min_fare}</td>
             <td><button type="button" class="btn-danger-sm" data-del-coupon="${c.code}">Delete</button></td>
           </tr>
@@ -2133,96 +2270,58 @@
       const custBody = document.getElementById('adminCustomersBody');
       if (custBody && data.users) {
         custBody.innerHTML = data.users.length
-          ? data.users.map((u) => `
-            <tr>
-              <td>#${u.id}</td>
-              <td><strong>${u.country_code} ${u.phone}</strong></td>
-              <td><small>${new Date(u.last_login_at).toLocaleString()}</small></td>
-              <td><small>${new Date(u.created_at).toLocaleDateString()}</small></td>
-            </tr>
-          `).join('')
+          ? data.users.map((u) => {
+              const lastTs = formatExactDateTime(u.last_login_at);
+              const createdTs = formatExactDateTime(u.created_at);
+              return `
+              <tr>
+                <td><strong>#${u.id}</strong></td>
+                <td><strong>${u.country_code} ${u.phone}</strong></td>
+                <td><strong>${lastTs.dateStr}</strong> · <small>${lastTs.timeStr}</small></td>
+                <td><small>${createdTs.dateStr}</small></td>
+              </tr>`;
+            }).join('')
           : '<tr><td colspan="4">No registered customers yet.</td></tr>';
       }
 
-      fBody.querySelectorAll('[data-save-fleet]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.saveFleet;
-          const ratePerKm = Number(document.getElementById(`rate_${id}`).value);
-          const discountPct = Number(document.getElementById(`disc_${id}`).value);
-          btn.textContent = 'Saving...';
-          await fetch(`/api/admin/fleet/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${adminToken}`,
-            },
-            body: JSON.stringify({ ratePerKm, discountPct }),
-          });
-          btn.textContent = 'Saved ✓';
-          setTimeout(() => (btn.textContent = 'Save Fare'), 1500);
-        });
-      });
-
       const iBody = document.getElementById('adminInquiriesBody');
-      iBody.innerHTML = data.inquiries.length
-        ? data.inquiries.map((inq) => `
-          <tr>
-            <td><strong>${inq.name}</strong></td>
-            <td>${inq.email}<br/><small>${inq.phone || '-'}</small></td>
-            <td>${inq.topic}</td>
-            <td>${inq.message}</td>
-            <td><small>${new Date(inq.created_at).toLocaleString()}</small></td>
-          </tr>
-        `).join('')
-        : '<tr><td colspan="5">No customer inquiries yet.</td></tr>';
+      if (iBody) {
+        iBody.innerHTML = data.inquiries.length
+          ? data.inquiries.map((inq) => {
+              const ts = formatExactDateTime(inq.created_at);
+              return `
+              <tr>
+                <td><strong>${inq.name}</strong></td>
+                <td>${inq.email}<br/><small>${inq.phone || '-'}</small></td>
+                <td>${inq.topic}</td>
+                <td>${inq.message}</td>
+                <td><small>${ts.dateStr} · ${ts.timeStr}</small></td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="5">No customer inquiries yet.</td></tr>';
+      }
 
       const aBody = document.getElementById('adminAuditBody');
-      aBody.innerHTML = data.auditLogs.map((log) => `
-        <tr>
-          <td><strong>${log.event}</strong></td>
-          <td><code>${log.ip}</code></td>
-          <td><small>${log.meta}</small></td>
-          <td><small>${new Date(log.created_at).toLocaleString()}</small></td>
-        </tr>
-      `).join('');
+      if (aBody) {
+        aBody.innerHTML = data.auditLogs.map((log) => {
+          const ts = formatExactDateTime(log.created_at);
+          return `
+          <tr>
+            <td><strong>${log.event}</strong></td>
+            <td><code>${log.ip}</code></td>
+            <td><small>${log.meta}</small></td>
+            <td><small><strong>${ts.dateStr}</strong> · ${ts.timeStr}</small></td>
+          </tr>`;
+        }).join('');
+      }
     } catch {
       // Ignore transient errors
     }
   }
 
-  document.getElementById('adminSmsForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const fb = document.getElementById('smsSaveFeedback');
-    fb.hidden = true;
-    try {
-      const resp = await fetch('/api/admin/sms-config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
-        body: JSON.stringify({
-          provider: document.getElementById('smsProviderSel').value,
-          apiKey: document.getElementById('smsApiKeyInput').value.trim(),
-          extraId: document.getElementById('smsExtraIdInput').value.trim(),
-          fromNumber: document.getElementById('smsFromNumInput').value.trim(),
-        }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Could not save SMS config');
-      fb.style.color = '#1cb24a';
-      fb.textContent = data.configured
-        ? `Live SMS Gateway (${data.provider.toUpperCase()}) saved & activated!`
-        : 'Switched to Demo OTP Mode.';
-      fb.hidden = false;
-      loadAdminDashboard();
-    } catch (err) {
-      fb.style.color = '#dc3545';
-      fb.textContent = err.message;
-      fb.hidden = false;
-    }
-  });
-
-  // Render Super Admin Analytics Canvas Charts (Bar Chart + Donut Chart)
+  // Render 3 Executive Super Admin Graphs (Bar Graph + Donut Graph + Daily Trend Area Graph)
   function renderAdminCharts(analytics) {
-    // 1. Revenue Bar Chart by Trip Type
+    // 1. Revenue & Orders Bar Graph by Trip Mode
     const revCanvas = document.getElementById('adminRevenueChart');
     if (revCanvas && revCanvas.getContext) {
       const ctx = revCanvas.getContext('2d');
@@ -2236,96 +2335,228 @@
         { label: 'Airport', rev: analytics.byTripType.airport.rev, cnt: analytics.byTripType.airport.count },
       ];
       const maxRev = Math.max(1000, ...entries.map((e) => e.rev));
-      const padL = 56;
-      const padB = 40;
-      const padT = 26;
+      const padL = 24;
+      const padR = 24;
+      const padB = 42;
+      const padT = 30;
       const chartH = H - padT - padB;
-      const barW = 64;
-      const gap = (W - padL - 20 - entries.length * barW) / (entries.length + 1);
+      const barW = 68;
+      const gap = (W - padL - padR - entries.length * barW) / (entries.length + 1);
 
-      ctx.strokeStyle = '#e5e7eb';
+      ctx.strokeStyle = '#eef0f4';
       ctx.lineWidth = 1;
       for (let g = 0; g <= 4; g++) {
         const y = padT + (chartH / 4) * g;
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - 14, y); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
       }
 
       entries.forEach((e, i) => {
         const x = padL + gap + i * (barW + gap);
-        const barH = Math.max(6, (e.rev / maxRev) * chartH);
+        const barH = Math.max(8, (e.rev / maxRev) * chartH);
         const y = padT + chartH - barH;
         const grad = ctx.createLinearGradient(0, y, 0, padT + chartH);
-        grad.addColorStop(0, '#ffb71b');
+        grad.addColorStop(0, '#ffbe26');
         grad.addColorStop(1, '#f5a600');
         ctx.fillStyle = grad;
-        ctx.fillRect(x, y, barW, barH);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, barW, barH, [8, 8, 0, 0]);
+        else ctx.rect(x, y, barW, barH);
+        ctx.fill();
 
         ctx.fillStyle = '#1c1f24';
-        ctx.font = 'bold 12px Poppins, sans-serif';
+        ctx.font = '700 12px Poppins, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('₹' + e.rev.toLocaleString('en-IN'), x + barW / 2, y - 7);
+        ctx.fillText('₹' + e.rev.toLocaleString('en-IN'), x + barW / 2, y - 8);
 
-        ctx.fillStyle = '#4b5563';
-        ctx.font = '600 12px Poppins, sans-serif';
-        ctx.fillText(`${e.label} (${e.cnt})`, x + barW / 2, H - 14);
+        ctx.fillStyle = '#374151';
+        ctx.font = '600 11.5px Poppins, sans-serif';
+        ctx.fillText(`${e.label} (${e.cnt})`, x + barW / 2, H - 15);
       });
     }
 
-    // 2. Booking Status Donut Chart
+    // 2. Order Status Donut Graph + Rich Legend
     const stCanvas = document.getElementById('adminStatusChart');
+    const legendEl = document.getElementById('adminDonutLegend');
+    const slices = [
+      { label: 'Confirmed / Paid', val: analytics.byStatus.CONFIRMED || 0, color: '#f5a600' },
+      { label: 'Driver Assigned', val: analytics.byStatus.DRIVER_ASSIGNED || 0, color: '#1c1f24' },
+      { label: 'Completed', val: analytics.byStatus.COMPLETED || 0, color: '#16a34a' },
+      { label: 'Cancelled', val: analytics.byStatus.CANCELLED || 0, color: '#ef4444' },
+    ];
+    const sumOrders = slices.reduce((s, x) => s + x.val, 0);
+
     if (stCanvas && stCanvas.getContext) {
       const ctx = stCanvas.getContext('2d');
       const W = stCanvas.width;
       const H = stCanvas.height;
       ctx.clearRect(0, 0, W, H);
-      const slices = [
-        { label: 'Confirmed / Paid', val: analytics.byStatus.CONFIRMED, color: '#f5a600' },
-        { label: 'Driver Assigned', val: analytics.byStatus.DRIVER_ASSIGNED, color: '#2563eb' },
-        { label: 'Completed', val: analytics.byStatus.COMPLETED, color: '#1cb24a' },
-        { label: 'Cancelled', val: analytics.byStatus.CANCELLED, color: '#dc3545' },
-      ];
-      const total = slices.reduce((s, x) => s + x.val, 0) || 1;
-      const cx = 110;
+      const cx = W / 2;
       const cy = H / 2;
-      const r = 74;
+      const r = 82;
       let start = -Math.PI / 2;
 
-      slices.forEach((sl) => {
-        const angle = (sl.val / total) * Math.PI * 2;
-        if (angle > 0) {
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, r, start, start + angle);
-          ctx.closePath();
-          ctx.fillStyle = sl.color;
-          ctx.fill();
-          start += angle;
-        }
-      });
+      if (sumOrders === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#f3f4f6';
+        ctx.fill();
+      } else {
+        slices.forEach((sl) => {
+          const angle = (sl.val / sumOrders) * Math.PI * 2;
+          if (angle > 0) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, start, start + angle);
+            ctx.closePath();
+            ctx.fillStyle = sl.color;
+            ctx.fill();
+            start += angle;
+          }
+        });
+      }
 
-      // Inner donut hole
       ctx.beginPath();
-      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 50, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
       ctx.fillStyle = '#1c1f24';
-      ctx.font = 'bold 20px Poppins, sans-serif';
+      ctx.font = '800 22px Poppins, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(String(slices.reduce((s, x) => s + x.val, 0)), cx, cy + 6);
+      ctx.fillText(String(sumOrders), cx, cy + 3);
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '600 10px Poppins, sans-serif';
+      ctx.fillText('ORDERS', cx, cy + 18);
+    }
 
-      // Legend on right
-      slices.forEach((sl, i) => {
-        const ly = 56 + i * 38;
-        ctx.fillStyle = sl.color;
-        ctx.fillRect(216, ly - 10, 14, 14);
+    if (legendEl) {
+      legendEl.innerHTML = slices.map((sl) => `
+        <div class="sa-legend-item">
+          <span class="sa-legend-left">
+            <span class="sa-legend-dot" style="background:${sl.color}"></span>
+            ${sl.label}
+          </span>
+          <strong>${sl.val}</strong>
+        </div>
+      `).join('');
+    }
+
+    // 3. Daily Booking Volume & Revenue Trend Area/Line Graph
+    const trCanvas = document.getElementById('adminTrendChart');
+    if (trCanvas && trCanvas.getContext) {
+      const ctx = trCanvas.getContext('2d');
+      const W = trCanvas.width;
+      const H = trCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      let pts = Array.isArray(analytics.byDay) && analytics.byDay.length ? [...analytics.byDay] : [];
+      if (pts.length === 0) {
+        pts = [{ day: 'Today', count: 0, rev: 0 }];
+      }
+      if (pts.length === 1) {
+        pts = [{ day: 'Prev Day', count: 0, rev: 0 }, pts[0]];
+      }
+
+      const maxRev = Math.max(1000, ...pts.map((p) => p.rev));
+      const padL = 44;
+      const padR = 44;
+      const padT = 32;
+      const padB = 36;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+
+      ctx.strokeStyle = '#eef0f4';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (chartH / 3) * g;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+      }
+
+      const coords = pts.map((p, idx) => ({
+        x: padL + (pts.length > 1 ? (idx / (pts.length - 1)) * chartW : chartW / 2),
+        y: padT + chartH - (p.rev / maxRev) * chartH,
+        ...p,
+      }));
+
+      // Golden Area Fill
+      const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + chartH);
+      areaGrad.addColorStop(0, 'rgba(245, 166, 0, 0.34)');
+      areaGrad.addColorStop(1, 'rgba(245, 166, 0, 0.02)');
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, padT + chartH);
+      coords.forEach((c) => ctx.lineTo(c.x, c.y));
+      ctx.lineTo(coords[coords.length - 1].x, padT + chartH);
+      ctx.closePath();
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+
+      // Crisp Taxi-Yellow Trend Line
+      ctx.beginPath();
+      coords.forEach((c, i) => (i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y)));
+      ctx.strokeStyle = '#f5a600';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      // Charcoal Data Nodes & Labels
+      coords.forEach((c) => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 5.5, 0, Math.PI * 2);
         ctx.fillStyle = '#1c1f24';
-        ctx.font = '600 13px Poppins, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(`${sl.label}: ${sl.val}`, 238, ly + 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffbe26';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1c1f24';
+        ctx.font = '700 11.5px Poppins, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`₹${c.rev.toLocaleString('en-IN')} (${c.count})`, c.x, c.y - 11);
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '600 11px Poppins, sans-serif';
+        ctx.fillText(c.day, c.x, H - 12);
       });
     }
   }
+
+  document.getElementById('adminAddLocationForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('addLocationFeedback');
+    if (fb) fb.hidden = true;
+    try {
+      const resp = await fetch('/api/admin/locations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({
+          name: document.getElementById('newLocName').value.trim(),
+          locType: document.getElementById('newLocType').value,
+          region: document.getElementById('newLocRegion').value.trim(),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to add location');
+      if (fb) {
+        fb.style.color = '#15803d';
+        fb.textContent = '✅ Location added & live in website search dropdowns!';
+        fb.hidden = false;
+      }
+      e.target.reset();
+      await syncLiveLocations();
+      loadAdminDashboard();
+    } catch (err) {
+      if (fb) {
+        fb.style.color = '#dc3545';
+        fb.textContent = err.message;
+        fb.hidden = false;
+      }
+    }
+  });
 
   document.getElementById('adminAddCarForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -3066,6 +3297,7 @@
 
   updateHeaderAdminState();
   renderBookingFields();
+  syncLiveLocations();
   initSearchTypist();
   initScrollHeader();
   initCinemaSlideshow();

@@ -172,7 +172,35 @@ db.exec(`
     label TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS service_locations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE NOT NULL,
+    loc_type TEXT NOT NULL DEFAULT 'city',
+    region TEXT NOT NULL DEFAULT 'India',
+    created_at TEXT NOT NULL
+  );
 `);
+
+const DEFAULT_LOCATIONS = [
+  { name: 'Chennai, Tamil Nadu', loc_type: 'city', region: 'Tamil Nadu' },
+  { name: 'Tiruvannamalai, Tamil Nadu', loc_type: 'city', region: 'Tamil Nadu' },
+  { name: 'Coimbatore, Tamil Nadu', loc_type: 'city', region: 'Tamil Nadu' },
+  { name: 'Madurai, Tamil Nadu', loc_type: 'city', region: 'Tamil Nadu' },
+  { name: 'Bangalore, Karnataka', loc_type: 'city', region: 'Karnataka' },
+  { name: 'Mumbai, Maharashtra', loc_type: 'city', region: 'Maharashtra' },
+  { name: 'New Delhi, Delhi', loc_type: 'city', region: 'Delhi NCR' },
+  { name: 'Hyderabad, Telangana', loc_type: 'city', region: 'Telangana' },
+  { name: 'Haridwar, Uttarakhand', loc_type: 'city', region: 'Uttarakhand' },
+  { name: 'Chennai International Airport (MAA), Chennai', loc_type: 'airport', region: 'Tamil Nadu' },
+  { name: 'Kempegowda International Airport (BLR), Bangalore', loc_type: 'airport', region: 'Karnataka' },
+];
+if (db.prepare('SELECT COUNT(*) AS c FROM service_locations').get().c === 0) {
+  const insLoc = db.prepare('INSERT OR IGNORE INTO service_locations (name, loc_type, region, created_at) VALUES (?, ?, ?, ?)');
+  for (const loc of DEFAULT_LOCATIONS) {
+    insLoc.run(loc.name, loc.loc_type, loc.region, new Date().toISOString());
+  }
+}
 
 // Safe schema migrations for driver dispatch & coupon discount columns
 try { db.exec('ALTER TABLE bookings ADD COLUMN coupon_code TEXT DEFAULT ""'); } catch {}
@@ -953,6 +981,41 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
+      // GET /api/locations (Public: Live Super Admin Managed Cities & Airports)
+      if (req.method === 'GET' && pathname === '/api/locations') {
+        const locations = db.prepare('SELECT id, name, loc_type, region, created_at FROM service_locations ORDER BY id DESC').all();
+        return sendJson(res, 200, { locations });
+      }
+
+      // POST /api/admin/locations (Super Admin: Add New Service City or Airport)
+      if (req.method === 'POST' && pathname === '/api/admin/locations') {
+        const admin = verifyAdminToken(req);
+        if (!admin) return sendJson(res, 401, { error: 'Super Admin authentication required.' });
+        const body = await readJsonBody(req);
+        const name = sanitize(body.name, 120);
+        const locType = body.locType === 'airport' ? 'airport' : 'city';
+        const region = sanitize(body.region || 'India', 80) || 'India';
+        if (!name || name.length < 2) {
+          return sendJson(res, 400, { error: 'Please enter a valid city or airport name.' });
+        }
+        db.prepare('INSERT OR REPLACE INTO service_locations (name, loc_type, region, created_at) VALUES (?, ?, ?, ?)')
+          .run(name, locType, region, new Date().toISOString());
+        logAudit('ADMIN_ADD_LOCATION', ip, { name, locType, region });
+        const locations = db.prepare('SELECT id, name, loc_type, region, created_at FROM service_locations ORDER BY id DESC').all();
+        return sendJson(res, 201, { ok: true, locations });
+      }
+
+      // DELETE /api/admin/locations/:id (Super Admin: Remove Location)
+      if (req.method === 'DELETE' && pathname.startsWith('/api/admin/locations/')) {
+        const admin = verifyAdminToken(req);
+        if (!admin) return sendJson(res, 401, { error: 'Super Admin authentication required.' });
+        const id = Number(decodeURIComponent(pathname.slice('/api/admin/locations/'.length)));
+        if (!Number.isFinite(id)) return sendJson(res, 400, { error: 'Invalid location ID.' });
+        db.prepare('DELETE FROM service_locations WHERE id = ?').run(id);
+        logAudit('ADMIN_DELETE_LOCATION', ip, { id });
+        return sendJson(res, 200, { ok: true });
+      }
+
       // GET /api/admin/dashboard (Super Admin Protected)
       if (req.method === 'GET' && pathname === '/api/admin/dashboard') {
         const admin = verifyAdminToken(req);
@@ -962,6 +1025,7 @@ const server = http.createServer(async (req, res) => {
         const inquiries = db.prepare('SELECT * FROM inquiries ORDER BY id DESC LIMIT 50').all();
         const users = db.prepare('SELECT id, country_code, phone, name, email, last_login_at, created_at FROM users ORDER BY id DESC LIMIT 100').all();
         const coupons = db.prepare('SELECT * FROM coupons ORDER BY created_at DESC').all();
+        const locations = db.prepare('SELECT id, name, loc_type, region, created_at FROM service_locations ORDER BY id DESC').all();
         const auditLogs = db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 40').all();
 
         const totalRevenue = bookings
@@ -970,6 +1034,7 @@ const server = http.createServer(async (req, res) => {
 
         const byTripType = { oneWay: { count: 0, rev: 0 }, roundTrip: { count: 0, rev: 0 }, local: { count: 0, rev: 0 }, airport: { count: 0, rev: 0 } };
         const byStatus = { CONFIRMED: 0, DRIVER_ASSIGNED: 0, COMPLETED: 0, CANCELLED: 0 };
+        const byDayMap = new Map();
         for (const b of bookings) {
           const tt = byTripType[b.trip_type] ? b.trip_type : 'oneWay';
           byTripType[tt].count += 1;
@@ -978,7 +1043,14 @@ const server = http.createServer(async (req, res) => {
           else if (b.payment_status === 'COMPLETED') byStatus.COMPLETED += 1;
           else if (b.payment_status === 'DRIVER_ASSIGNED') byStatus.DRIVER_ASSIGNED += 1;
           else byStatus.CONFIRMED += 1;
+
+          const dayKey = String(b.created_at || '').slice(0, 10) || 'Today';
+          const prev = byDayMap.get(dayKey) || { day: dayKey, count: 0, rev: 0 };
+          prev.count += 1;
+          if (b.payment_status !== 'CANCELLED') prev.rev += Number(b.total_fare || 0);
+          byDayMap.set(dayKey, prev);
         }
+        const byDay = Array.from(byDayMap.values()).slice(0, 7).reverse();
 
         const smsCfg = getActiveSmsConfig();
         return sendJson(res, 200, {
@@ -988,8 +1060,9 @@ const server = http.createServer(async (req, res) => {
             totalUsers: users.length,
             totalInquiries: inquiries.length,
             fleetCount: FLEET.length,
+            locationsCount: locations.length,
           },
-          analytics: { byTripType, byStatus },
+          analytics: { byTripType, byStatus, byDay },
           smsGateway: {
             provider: smsCfg.provider,
             configured: smsCfg.provider !== 'none' && Boolean(smsCfg.api_key),
@@ -998,6 +1071,7 @@ const server = http.createServer(async (req, res) => {
           bookings,
           users,
           coupons,
+          locations,
           inquiries,
           fleet: FLEET,
           auditLogs,
