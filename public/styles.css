@@ -5538,3 +5538,26 @@ body.solid-header .sv-header {
   flex: 1;
   min-width: 280px;
 }
+
+/* Far-Left Edge Back Arrow Inside Blog Topbar (Exact Marked Spot Before Search Bar) */
+.svb-topbar {
+  position: sticky;
+}
+
+.svb-edge-left-arrow {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+
+.svb-edge-left-arrow:hover {
+  transform: translate(-3px, -50%) !important;
+}
+
+@media (max-width: 1360px) {
+  #view-blog .svb-topbar-inner {
+    padding-left: 52px;
+  }
+}

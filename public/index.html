@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=18" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script type="application/ld+json">
     {
@@ -891,16 +891,14 @@
   <!-- VIEW 5B: FULL-WIDTH SAVAARI TRAVEL BLOG (70 PAGES OF REAL PHOTO BLOCKS) -->
   <!-- ===================================================================== -->
   <section id="view-blog" class="page-view">
-    <!-- Slim Single-Line Sub-Header: Search Bar Flush Left + Arrow on Its Right | Category Links Right -->
+    <!-- Slim Single-Line Sub-Header: Far-Left Margin Back Arrow + Aligned Search Bar & Category Links -->
     <div class="svb-topbar">
+      <button type="button" class="svb-plain-arrow svb-edge-left-arrow" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button>
       <div class="svb-topbar-inner">
-        <div class="svb-search-arrow-group">
-          <form id="svbSearchForm" class="svb-top-search" autocomplete="off">
-            <input type="text" id="blogSearchInput" placeholder="Search for travel content" aria-label="Search for travel content" />
-            <button type="submit">Search</button>
-          </form>
-          <button type="button" class="svb-plain-arrow" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button>
-        </div>
+        <form id="svbSearchForm" class="svb-top-search" autocomplete="off">
+          <input type="text" id="blogSearchInput" placeholder="Search for travel content" aria-label="Search for travel content" />
+          <button type="submit">Search</button>
+        </form>
 
         <nav class="svb-menu" aria-label="Blog Categories">
           <button type="button" class="svb-menu-link" data-svb-cat="travel-guide">Travel Guide</button>
