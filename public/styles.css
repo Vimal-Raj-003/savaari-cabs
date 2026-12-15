@@ -4323,18 +4323,27 @@ body.solid-header .sv-header {
   flex-wrap: wrap;
 }
 
-.svb-top-left-group {
-  display: flex;
+.svb-plain-arrow {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 4px;
+  color: #1c1f24;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  flex: 1;
-  min-width: 260px;
+  justify-content: center;
+  transition: color 0.16s ease, transform 0.16s ease;
 }
 
-.svb-back-arrow {
-  width: 30px !important;
-  height: 30px !important;
-  flex-shrink: 0;
+.svb-plain-arrow:hover {
+  color: #f5a600;
+  transform: translateX(-3px);
 }
 
 .svb-top-search {

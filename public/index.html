@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=14" />
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script type="application/ld+json">
     {
@@ -891,20 +891,16 @@
   <!-- VIEW 5B: FULL-WIDTH SAVAARI TRAVEL BLOG (70 PAGES OF REAL PHOTO BLOCKS) -->
   <!-- ===================================================================== -->
   <section id="view-blog" class="page-view">
-    <!-- Slim Single-Line Sub-Header: Left Back Arrow + Top Search Bar + Aligned Category Links -->
+    <!-- Slim Single-Line Sub-Header: Search Bar Flush Left | Plain Arrow + Category Links Right -->
     <div class="svb-topbar">
       <div class="svb-topbar-inner">
-        <div class="svb-top-left-group">
-          <button type="button" class="btn-back-home btn-back-dark svb-back-arrow" data-nav="home" title="Back to Home" aria-label="Back to Home">&#8592;</button>
-
-          <form id="svbSearchForm" class="svb-top-search" autocomplete="off">
-            <input type="text" id="blogSearchInput" placeholder="Search for travel content" aria-label="Search for travel content" />
-            <button type="submit">Search</button>
-          </form>
-        </div>
+        <form id="svbSearchForm" class="svb-top-search" autocomplete="off">
+          <input type="text" id="blogSearchInput" placeholder="Search for travel content" aria-label="Search for travel content" />
+          <button type="submit">Search</button>
+        </form>
 
         <nav class="svb-menu" aria-label="Blog Categories">
-          <button type="button" class="svb-menu-link" data-nav="home">Explore Cabs</button>
+          <button type="button" class="svb-plain-arrow" data-nav="home" title="Back to Explore Cabs" aria-label="Back to Home">&#8592;</button>
           <button type="button" class="svb-menu-link" data-svb-cat="travel-guide">Travel Guide</button>
           <button type="button" class="svb-menu-link" data-svb-cat="road-trip-guide">Road Trip Guide</button>
           <button type="button" class="svb-menu-link" data-svb-cat="offbeat">Offbeat</button>
@@ -1932,7 +1928,7 @@
     </div>
   </div>
 
-  <script src="/blog-catalog.js"></script>
-  <script src="/app.js"></script>
+  <script src="/blog-catalog.js?v=14"></script>
+  <script src="/app.js?v=14"></script>
 </body>
 </html>
