@@ -3086,20 +3086,20 @@ body.solid-header .sv-header {
 
 .cat-peek-bubble {
   pointer-events: none;
-  margin-right: -4px;
-  margin-bottom: 22px;
-  padding: 5px 12px;
+  margin-right: 2px;
+  margin-bottom: 20px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: #1c1f24;
   color: #ffbe26;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(28, 31, 36, 0.25);
-  border: 1.5px solid #f5a600;
+  box-shadow: 0 6px 16px rgba(28, 31, 36, 0.22);
+  border: 1px solid #f5a600;
   opacity: 0;
-  transform: translateX(16px);
-  animation: catBubblePeek 7.5s ease-in-out infinite;
+  transform: translateX(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .cat-peek-btn {
@@ -3313,10 +3313,10 @@ body.solid-header .sv-header {
 
 /* Peeks out curiously from the right edge, pauses, then slips back to the side! */
 @keyframes catSidePeek {
-  0%, 16%   { transform: translateX(34px) translateY(4px) rotate(-6deg); }
-  26%, 52%  { transform: translateX(5px) translateY(3px) rotate(-2deg); }
-  58%       { transform: translateX(4px) translateY(3px) rotate(1deg); }
-  68%, 100% { transform: translateX(34px) translateY(4px) rotate(-6deg); }
+  0%, 16%   { transform: translateX(22px) translateY(4px) rotate(-6deg); }
+  26%, 52%  { transform: translateX(2px) translateY(3px) rotate(-2deg); }
+  58%       { transform: translateX(1px) translateY(3px) rotate(1deg); }
+  68%, 100% { transform: translateX(22px) translateY(4px) rotate(-6deg); }
 }
 
 @keyframes catBubblePeek {
@@ -4422,6 +4422,15 @@ body.solid-header .sv-header {
   gap: 28px;
 }
 
+.svb-posts-grid.is-switching {
+  animation: svbCardsFade 0.22s ease-out;
+}
+
+@keyframes svbCardsFade {
+  from { opacity: 0.35; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .svb-post-card {
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
@@ -4664,9 +4673,9 @@ body.solid-header .sv-header {
   cursor: pointer;
 }
 
-/* Square Tile Pagination */
+/* Compact Page Tiles + Small Taxi-Yellow Next/Prev Arrow Buttons */
 .svb-pagination {
-  margin-top: 32px;
+  margin-top: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4674,14 +4683,15 @@ body.solid-header .sv-header {
 }
 
 .svb-page-btn {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 11px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
   border: 1px solid #d1d5db;
+  border-radius: 6px;
   background: #ffffff;
   color: #374151;
   font-family: 'Poppins', sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.16s ease;
@@ -4694,10 +4704,31 @@ body.solid-header .sv-header {
 }
 
 .svb-page-btn.active {
-  background: #f5a600;
-  border-color: #f5a600;
-  color: #1c1f24;
+  background: #1c1f24;
+  border-color: #1c1f24;
+  color: #ffbe26;
   font-weight: 800;
+}
+
+.svb-yellow-arrow {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid #e09600;
+  background: linear-gradient(135deg, #ffbe26 0%, #f5a600 100%);
+  color: #1c1f24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(245, 166, 0, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.svb-yellow-arrow:hover {
+  transform: translateY(-1px) scale(1.05);
+  box-shadow: 0 6px 16px rgba(245, 166, 0, 0.4);
 }
 
 .svb-page-dots {
@@ -4706,11 +4737,14 @@ body.solid-header .sv-header {
   font-weight: 700;
 }
 
-/* Right Sidebar Widgets (Exact Savaari Blog Style) */
+/* Right Sidebar Widgets (Pinned Sticky — Never Changes When Pages Switch!) */
 .svb-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 28px;
+  position: sticky;
+  top: 68px;
+  align-self: start;
 }
 
 .svb-widget-title {

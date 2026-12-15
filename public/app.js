@@ -1414,8 +1414,8 @@
         <div class="svb-ed-foot">INDIA'S PREMIER CHAUFFEUR DRIVEN CABS · WWW.SAVAARI.COM</div>`;
     }
     if (bType !== 'infographic') {
-      const pos = FOCAL_POSITIONS[(cardIdx + (p.page || 1)) % FOCAL_POSITIONS.length];
-      return `<img src="${p.plainImg || '/assets/service-roundtrip.jpg'}" alt="${p.title}" class="svb-plain-photo" style="object-position:${pos};" loading="lazy" />`;
+      const imgUrl = p.plainImg || '/assets/service-roundtrip.jpg';
+      return `<img src="${imgUrl}" alt="${p.title}" class="svb-plain-photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/assets/service-roundtrip.jpg';" />`;
     }
     return `
       <div class="svb-infographic">
@@ -1512,7 +1512,9 @@
       </div>
 
       <div class="svb-thumb-trigger" data-book-article="${p.id}" style="margin:18px 0 22px;">
-        ${buildInfographicHtml({ ...p, bannerType: 'infographic', photoLeft: p.photoLeft || '/assets/service-roundtrip.jpg', photoRight: p.photoRight || '/assets/promo-chardham.jpg' })}
+        ${p.bannerType === 'photo' && p.plainImg
+          ? `<img src="${p.plainImg}" alt="${p.title}" class="svb-plain-photo" style="height:320px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/assets/service-roundtrip.jpg';" />`
+          : buildInfographicHtml({ ...p, bannerType: 'infographic', photoLeft: p.photoLeft || '/assets/service-roundtrip.jpg', photoRight: p.photoRight || '/assets/promo-chardham.jpg' })}
       </div>
 
       <div class="svb-toc-box">
@@ -1597,7 +1599,9 @@
 
     const q = (document.getElementById('blogSearchInput')?.value || '').trim().toLowerCase();
     const filtered = BLOG_POSTS.filter((p) => {
-      const catOk = activeBlogCat === 'all' || p.cat === activeBlogCat;
+      const catOk = activeBlogCat === 'all'
+        || p.cat === activeBlogCat
+        || (Array.isArray(p.cats) && p.cats.includes(activeBlogCat));
       const qOk = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q) || String(p.routeBanner || '').toLowerCase().includes(q);
       return catOk && qOk;
     });
@@ -1664,11 +1668,11 @@
       if (totalPages <= 1) {
         pagEl.innerHTML = '';
       } else {
-        // Exact WordPress paginate_links (end_size = 1, mid_size = 1) matching savaari.com/blog/page/1..70/
+        // Small Taxi-Yellow Arrow Buttons + Compact 1..70 Page Tiles
         const cur = activeBlogPage;
         const tokens = [];
         if (cur > 1) {
-          tokens.push(`<button type="button" class="svb-page-btn prev" data-svb-page="${cur - 1}">Previous</button>`);
+          tokens.push(`<button type="button" class="svb-yellow-arrow prev" data-svb-page="${cur - 1}" title="Previous Page (Page ${cur - 1})" aria-label="Previous Page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>`);
         }
         const pagesToShow = new Set([1, totalPages]);
         for (let m = cur - 1; m <= cur + 1; m++) {
@@ -1684,17 +1688,27 @@
           prevNum = num;
         }
         if (cur < totalPages) {
-          tokens.push(`<button type="button" class="svb-page-btn next" data-svb-page="${cur + 1}">Next</button>`);
+          tokens.push(`<button type="button" class="svb-yellow-arrow next" data-svb-page="${cur + 1}" title="Next Page (Page ${cur + 1})" aria-label="Next Page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>`);
         }
         pagEl.innerHTML = tokens.join('');
       }
 
+      const switchCardsOnly = (nextPage) => {
+        activeBlogPage = nextPage;
+        renderBlogGrid();
+        grid.classList.remove('is-switching');
+        void grid.offsetWidth;
+        grid.classList.add('is-switching');
+        const primaryTop = document.getElementById('svbPrimary');
+        if (primaryTop) {
+          const y = primaryTop.getBoundingClientRect().top + window.scrollY - 68;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+      };
+
       pagEl.querySelectorAll('[data-svb-page]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          activeBlogPage = Number(btn.dataset.svbPage) || 1;
-          renderBlogGrid();
-          document.getElementById('view-blog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          switchCardsOnly(Number(btn.dataset.svbPage) || 1);
         });
       });
 
@@ -1703,9 +1717,7 @@
           const val = prompt(`Jump to Blog Page (1 to ${totalPages}):`, String(Math.min(totalPages, activeBlogPage + 5)));
           const n = Number(val);
           if (Number.isFinite(n) && n >= 1 && n <= totalPages) {
-            activeBlogPage = Math.round(n);
-            renderBlogGrid();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            switchCardsOnly(Math.round(n));
           }
         });
       });
