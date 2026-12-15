@@ -2256,83 +2256,159 @@
     };
   }
 
+  const FRIENDLY_STATUS = {
+    CONFIRMED_PAY_LATER: 'Confirmed · Pay Later',
+    PAID: 'Paid Online',
+    PAID_DEMO: 'Paid Online',
+    DRIVER_ASSIGNED: 'Driver Assigned',
+    COMPLETED: 'Completed',
+    CANCELLED: 'Cancelled',
+  };
+
+  const TRIP_MODE_LABELS = {
+    oneWay: 'One Way',
+    roundTrip: 'Round Trip',
+    local: 'Local Hourly',
+    airport: 'Airport Transfer',
+  };
+
   function formatStatusBadge(st) {
-    const s = String(st || 'CONFIRMED');
-    if (s === 'COMPLETED' || s === 'PAID') return `<span class="sa-badge sa-badge-green">${s}</span>`;
-    if (s === 'DRIVER_ASSIGNED') return `<span class="sa-badge sa-badge-dark">DRIVER ASSIGNED</span>`;
-    if (s === 'CANCELLED') return `<span class="sa-badge sa-badge-red">CANCELLED</span>`;
-    return `<span class="sa-badge sa-badge-yellow">${s.replace(/_/g, ' ')}</span>`;
+    const s = String(st || 'CONFIRMED_PAY_LATER');
+    const lbl = FRIENDLY_STATUS[s] || s.replace(/_/g, ' ');
+    if (s === 'COMPLETED' || s === 'PAID' || s === 'PAID_DEMO') return `<span class="sa-badge sa-badge-green">${lbl}</span>`;
+    if (s === 'DRIVER_ASSIGNED') return `<span class="sa-badge sa-badge-dark">${lbl}</span>`;
+    if (s === 'CANCELLED') return `<span class="sa-badge sa-badge-red">${lbl}</span>`;
+    return `<span class="sa-badge sa-badge-yellow">${lbl}</span>`;
   }
+
+  // Clean 1-Step Assign Driver Modal Controller (Zero browser prompt() popups!)
+  let activeOrderFilter = 'all';
+  const assignDriverModal = document.getElementById('assignDriverModal');
+  const assignDriverForm = document.getElementById('assignDriverForm');
+
+  function openAssignDriverModal(bookingCode) {
+    if (!assignDriverModal) return;
+    document.getElementById('assignDriverBookingCode').value = bookingCode;
+    const lbl = document.getElementById('assignDriverOrderLabel');
+    if (lbl) lbl.textContent = bookingCode;
+    document.getElementById('assignDriverName').value = '';
+    document.getElementById('assignDriverPhone').value = '';
+    document.getElementById('assignCabNumber').value = '';
+    assignDriverModal.hidden = false;
+    setTimeout(() => document.getElementById('assignDriverName')?.focus(), 60);
+  }
+
+  function closeAssignDriverModal() {
+    if (assignDriverModal) assignDriverModal.hidden = true;
+  }
+
+  document.getElementById('closeAssignDriverBtn')?.addEventListener('click', closeAssignDriverModal);
+  document.getElementById('cancelAssignDriverBtn')?.addEventListener('click', closeAssignDriverModal);
+  assignDriverModal?.addEventListener('click', (e) => {
+    if (e.target === assignDriverModal) closeAssignDriverModal();
+  });
+
+  assignDriverForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = document.getElementById('assignDriverBookingCode').value;
+    const driverName = document.getElementById('assignDriverName').value.trim();
+    const driverPhone = document.getElementById('assignDriverPhone').value.trim();
+    const cabNumber = document.getElementById('assignCabNumber').value.trim().toUpperCase();
+    if (!code || !driverName || !driverPhone || !cabNumber) return;
+    const btn = document.getElementById('submitAssignDriverBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Assigning...'; }
+    try {
+      await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/assign-driver`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({ driverName, driverPhone, cabNumber }),
+      });
+      closeAssignDriverModal();
+      loadAdminDashboard();
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Assign & Send WhatsApp'; }
+    }
+  });
+
+  document.querySelectorAll('[data-order-filter]').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      activeOrderFilter = pill.dataset.orderFilter || 'all';
+      document.querySelectorAll('[data-order-filter]').forEach((p) => p.classList.toggle('active', p === pill));
+      if (adminCache && Array.isArray(adminCache.bookings)) {
+        const searchVal = document.getElementById('adminBookingSearch')?.value || '';
+        renderFullAdminBookings(adminCache.bookings, searchVal);
+      }
+    });
+  });
 
   function renderFullAdminBookings(bookings, filterText = '') {
     const bBody = document.getElementById('adminBookingsBody');
     if (!bBody) return;
     const q = String(filterText || '').trim().toLowerCase();
-    const list = q
-      ? bookings.filter((b) =>
-          [b.booking_code, b.customer_name, b.customer_phone, b.from_city, b.to_city, b.car_name]
-            .some((v) => String(v || '').toLowerCase().includes(q))
-        )
-      : bookings;
+    const list = bookings.filter((b) => {
+      if (activeOrderFilter === 'pending_driver') {
+        if (b.driver_name || b.payment_status === 'CANCELLED' || b.payment_status === 'COMPLETED') return false;
+      } else if (activeOrderFilter !== 'all' && b.payment_status !== activeOrderFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return [b.booking_code, b.customer_name, b.customer_phone, b.from_city, b.to_city, b.car_name]
+        .some((v) => String(v || '').toLowerCase().includes(q));
+    });
+
+    const statusChoices = [
+      ['CONFIRMED_PAY_LATER', 'Confirmed · Pay Later'],
+      ['PAID', 'Paid Online'],
+      ['DRIVER_ASSIGNED', 'Driver Assigned'],
+      ['COMPLETED', 'Completed'],
+      ['CANCELLED', 'Cancelled'],
+    ];
 
     bBody.innerHTML = list.length
       ? list.map((b) => {
           const ts = formatExactDateTime(b.created_at);
+          const curStatus = b.payment_status === 'PAID_DEMO' ? 'PAID' : b.payment_status;
+          const modeLabel = TRIP_MODE_LABELS[b.trip_type] || 'One Way';
           return `
           <tr>
-            <td><strong>${b.booking_code}</strong><br/><small style="color:#6b7280;">${(b.trip_type || 'oneWay').toUpperCase()} · ${b.payment_mode}</small></td>
+            <td><strong>${b.booking_code}</strong><br/><small style="color:#6b7280;">${modeLabel}</small></td>
             <td>
               <div class="sa-time-box">
                 <strong>${ts.dateStr}</strong>
-                <small>🕒 ${ts.timeStr}</small>
+                <small>${ts.timeStr}</small>
               </div>
             </td>
-            <td><strong>${b.customer_name}</strong><br/><small>${b.customer_phone}</small></td>
+            <td><strong>${b.customer_name}</strong><br/><small style="color:#6b7280;">${b.customer_phone}</small></td>
             <td>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''}<br/><small style="color:#6b7280;">Pickup: ${formatDateDisplay(b.pickup_date)} · ${b.pickup_time}</small></td>
-            <td><strong>${b.car_name}</strong><br/><small>${b.fuel_type} · ${b.distance_km} km</small></td>
+            <td><strong>${b.car_name}</strong><br/><small style="color:#6b7280;">${b.distance_km} km</small></td>
             <td><strong>${formatINR(b.total_fare)}</strong></td>
             <td>
               ${b.driver_name
                 ? `<small><strong>${b.driver_name}</strong><br/>${b.cab_number} · ${b.driver_phone}</small>`
-                : `<button type="button" class="sa-btn-yellow sa-btn-sm" data-assign-driver="${b.booking_code}">Assign Driver</button>`}
+                : `<button type="button" class="sa-btn-yellow sa-btn-sm" data-assign-driver="${b.booking_code}">+ Assign Driver</button>`}
             </td>
             <td>
               <select class="admin-status-select" data-status-code="${b.booking_code}">
-                ${['CONFIRMED_PAY_LATER', 'PAID', 'PAID_DEMO', 'DRIVER_ASSIGNED', 'COMPLETED', 'CANCELLED'].map((st) =>
-                  `<option value="${st}" ${b.payment_status === st ? 'selected' : ''}>${st}</option>`
+                ${statusChoices.map(([val, text]) =>
+                  `<option value="${val}" ${curStatus === val ? 'selected' : ''}>${text}</option>`
                 ).join('')}
               </select>
             </td>
           </tr>`;
         }).join('')
-      : '<tr><td colspan="8">No matching customer bookings found.</td></tr>';
+      : '<tr><td colspan="8" style="text-align:center;color:#6b7280;padding:24px;">No orders match this filter.</td></tr>';
 
     bBody.querySelectorAll('[data-assign-driver]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const code = btn.dataset.assignDriver;
-        const driverName = prompt('Driver Name (e.g. Murugan K):');
-        if (!driverName) return;
-        const driverPhone = prompt('Driver 10-Digit Phone:');
-        if (!driverPhone) return;
-        const cabNumber = prompt('Cab Plate Number (e.g. TN 09 CK 4521):');
-        if (!cabNumber) return;
-        await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/assign-driver`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
-          body: JSON.stringify({ driverName, driverPhone, cabNumber }),
-        });
-        loadAdminDashboard();
-      });
+      btn.addEventListener('click', () => openAssignDriverModal(btn.dataset.assignDriver));
     });
 
     bBody.querySelectorAll('[data-status-code]').forEach((sel) => {
       sel.addEventListener('change', async () => {
         const code = sel.dataset.statusCode;
-        const next = sel.value === 'PAID_DEMO' ? 'PAID' : sel.value;
         await fetch(`/api/admin/bookings/${encodeURIComponent(code)}/status`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` },
-          body: JSON.stringify({ status: next }),
+          body: JSON.stringify({ status: sel.value }),
         });
         loadAdminDashboard();
       });
@@ -2367,37 +2443,52 @@
       const uEl = document.getElementById('kpiUsers');
       if (uEl) uEl.textContent = data.kpis.totalUsers ?? 0;
       document.getElementById('kpiFleet').textContent = data.kpis.fleetCount;
+      const totalLocCount = Math.max(POPULAR_CITIES.length + AIRPORTS.length, data.kpis.locationsCount || 0);
       const locKpi = document.getElementById('kpiLocations');
-      if (locKpi) {
-        locKpi.textContent = Math.max(POPULAR_CITIES.length + AIRPORTS.length, data.kpis.locationsCount || 0);
-      }
+      if (locKpi) locKpi.textContent = totalLocCount;
+
+      const tOrd = document.getElementById('tabCntOrders');
+      if (tOrd) tOrd.textContent = data.kpis.totalBookings;
+      const tCar = document.getElementById('tabCntCars');
+      if (tCar) tCar.textContent = data.kpis.fleetCount;
+      const fInline = document.getElementById('fleetInlineCount');
+      if (fInline) fInline.textContent = data.kpis.fleetCount;
+      const tLoc = document.getElementById('tabCntLocs');
+      if (tLoc) tLoc.textContent = data.kpis.locationsCount || (data.locations || []).length;
 
       if (data.analytics) renderAdminCharts(data.analytics);
 
-      // Recent Orders Table on Main Dashboard Tab (Exact Date & Time)
+      // Recent Orders Table on Main Dashboard Tab (Exact Date & Time + Quick Assign Driver)
       const recentBody = document.getElementById('adminRecentOrdersBody');
       if (recentBody) {
         const topOrders = (data.bookings || []).slice(0, 6);
         recentBody.innerHTML = topOrders.length
           ? topOrders.map((b) => {
               const ts = formatExactDateTime(b.created_at);
+              const actionOrBadge = !b.driver_name && b.payment_status !== 'CANCELLED' && b.payment_status !== 'COMPLETED'
+                ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${formatStatusBadge(b.payment_status)}<button type="button" class="sa-btn-yellow sa-btn-sm" data-assign-driver="${b.booking_code}">+ Driver</button></div>`
+                : formatStatusBadge(b.payment_status);
               return `
               <tr>
                 <td><strong>${b.booking_code}</strong></td>
                 <td>
                   <div class="sa-time-box">
                     <strong>${ts.dateStr}</strong>
-                    <small>🕒 ${ts.timeStr}</small>
+                    <small>${ts.timeStr}</small>
                   </div>
                 </td>
-                <td><strong>${b.customer_name}</strong><br/><small>${b.customer_phone}</small></td>
+                <td><strong>${b.customer_name}</strong><br/><small style="color:#6b7280;">${b.customer_phone}</small></td>
                 <td>${b.from_city}${b.to_city ? ' → ' + b.to_city : ''}<br/><small style="color:#6b7280;">Pickup: ${formatDateDisplay(b.pickup_date)} · ${b.pickup_time}</small></td>
                 <td>${b.car_name}</td>
                 <td><strong>${formatINR(b.total_fare)}</strong></td>
-                <td>${formatStatusBadge(b.payment_status)}</td>
+                <td>${actionOrBadge}</td>
               </tr>`;
             }).join('')
           : '<tr><td colspan="7">No customer orders placed yet.</td></tr>';
+
+        recentBody.querySelectorAll('[data-assign-driver]').forEach((btn) => {
+          btn.addEventListener('click', () => openAssignDriverModal(btn.dataset.assignDriver));
+        });
       }
 
       // Full Orders & Timestamps Tab

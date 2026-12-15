@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=15" />
+  <link rel="stylesheet" href="/styles.css?v=16" />
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script type="application/ld+json">
     {
@@ -1360,26 +1360,24 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 6: SAVAARI EXECUTIVE SUPER ADMIN COMMAND SUITE                   -->
+  <!-- VIEW 6: SAVAARI SUPER ADMIN — CLEAN, INTUITIVE UX SUITE               -->
   <!-- ===================================================================== -->
   <section id="view-admin" class="page-view">
-    <!-- Slim Single-Line Top Bar (No Bulky Separate Banner or WhatsApp Bar) -->
+    <!-- Clean Slim Top Bar: Plain Back Arrow + 6 Clear Tabs | WhatsApp Dot + Quick Actions -->
     <div class="sa-slim-bar">
       <div class="sa-slim-inner">
         <nav class="sa-slim-tabs" aria-label="Dashboard Sections">
-          <button type="button" class="sa-mini-back" data-nav="home" title="Back to Website">←</button>
-          <button type="button" class="admin-tab sa-slim-tab active" data-admin-tab="analytics">Dashboard</button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="bookings">Orders</button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="fleet">Cars</button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="locations">Locations</button>
+          <button type="button" class="svb-plain-arrow" data-nav="home" title="Back to Website" aria-label="Back to Website">&#8592;</button>
+          <button type="button" class="admin-tab sa-slim-tab active" data-admin-tab="analytics">Overview</button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="bookings">Orders <span class="sa-tab-count" id="tabCntOrders">0</span></button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="fleet">Cars <span class="sa-tab-count" id="tabCntCars">5</span></button>
+          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="locations">Locations <span class="sa-tab-count" id="tabCntLocs">0</span></button>
           <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="coupons">Coupons</button>
           <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="customers">Customers</button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="inquiries">Inquiries</button>
-          <button type="button" class="admin-tab sa-slim-tab" data-admin-tab="audit">Audit</button>
         </nav>
 
         <div class="sa-slim-right">
-          <!-- Compact Dot Indicator: Click to Reveal Connected WhatsApp Number -->
+          <!-- Small Green Dot: Click to View Linked WhatsApp Number -->
           <div class="sa-wa-dot-wrap" id="waDotWrap">
             <button type="button" class="sa-wa-dot-btn" id="waDotTrigger" title="Linked WhatsApp Status" aria-label="Linked WhatsApp Status" aria-expanded="false">
               <span class="wa-dot disconnected" id="waStatusDot"></span>
@@ -1397,10 +1395,8 @@
             </div>
           </div>
 
-          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="fleet">+ Car</button>
-          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="locations">+ Location</button>
-          <button type="button" class="sa-slim-action" id="btnAdminRefresh" title="Refresh Data">↻</button>
-          <button type="button" class="sa-slim-action" id="btnAdminExportCsv" title="Export CSV">CSV</button>
+          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="fleet">+ Add Car</button>
+          <button type="button" class="sa-slim-action sa-slim-gold" data-jump-admin="locations">+ Add Location</button>
           <button type="button" class="sa-slim-action sa-slim-out" id="btnAdminLogout">Sign Out</button>
         </div>
       </div>
@@ -1419,79 +1415,105 @@
                 <li>Tap <strong>Menu (⋮) → Linked Devices → Link a Device</strong></li>
                 <li>Point your phone camera at this QR code</li>
               </ol>
-              <small id="waQrHint" style="color:#6b7280;">Every customer login OTP &amp; driver dispatch receipt goes automatically from your linked WhatsApp!</small>
+              <small id="waQrHint" style="color:#6b7280;">Customer login OTPs &amp; driver booking receipts go automatically from your WhatsApp.</small>
             </div>
           </div>
         </div>
 
-        <!-- 5 Executive KPI Cards -->
+        <!-- 5 Interactive Summary Cards (Click Any Card to Jump Directly to That Section) -->
         <div class="sa-kpi-row">
-          <div class="sa-kpi-card sa-kpi-gold">
-            <span class="sa-kpi-label">TOTAL REVENUE</span>
+          <div class="sa-kpi-card sa-kpi-gold sa-kpi-clickable" data-jump-admin="analytics">
+            <div class="sa-kpi-top">
+              <span class="sa-kpi-label">Total Revenue</span>
+              <span class="sa-kpi-icon">₹</span>
+            </div>
             <strong id="kpiRevenue">₹0</strong>
-            <small>Confirmed &amp; active trips</small>
+            <small>All active &amp; completed trips</small>
           </div>
-          <div class="sa-kpi-card">
-            <span class="sa-kpi-label">TOTAL ORDERS</span>
+
+          <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="bookings">
+            <div class="sa-kpi-top">
+              <span class="sa-kpi-label">Customer Orders</span>
+              <span class="sa-kpi-link">View →</span>
+            </div>
             <strong id="kpiBookings">0</strong>
-            <small>With exact date &amp; time logs</small>
+            <small>Exact booking date &amp; time</small>
           </div>
-          <div class="sa-kpi-card">
-            <span class="sa-kpi-label">ACTIVE FLEET CARS</span>
+
+          <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="fleet">
+            <div class="sa-kpi-top">
+              <span class="sa-kpi-label">Fleet Cars</span>
+              <span class="sa-kpi-link">Manage →</span>
+            </div>
             <strong id="kpiFleet">5</strong>
-            <small>Live on /select_cars</small>
+            <small>Add cars &amp; edit ₹/km fares</small>
           </div>
-          <div class="sa-kpi-card">
-            <span class="sa-kpi-label">SERVICE LOCATIONS</span>
+
+          <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="locations">
+            <div class="sa-kpi-top">
+              <span class="sa-kpi-label">Cities &amp; Airports</span>
+              <span class="sa-kpi-link">Manage →</span>
+            </div>
             <strong id="kpiLocations">54+</strong>
-            <small>Live cities &amp; airports</small>
+            <small>Live in search dropdowns</small>
           </div>
-          <div class="sa-kpi-card">
-            <span class="sa-kpi-label">VERIFIED CUSTOMERS</span>
+
+          <div class="sa-kpi-card sa-kpi-clickable" data-jump-admin="customers">
+            <div class="sa-kpi-top">
+              <span class="sa-kpi-label">Customers</span>
+              <span class="sa-kpi-link">View →</span>
+            </div>
             <strong id="kpiUsers">0</strong>
-            <small>WhatsApp OTP accounts</small>
+            <small>Verified mobile accounts</small>
           </div>
         </div>
 
-        <!-- PANEL 1: ANALYTICS DASHBOARD + 3 LIVE GRAPHS + RECENT TIMESTAMPS -->
+        <!-- PANEL 1: OVERVIEW (2 CLEAR GRAPHS + LATEST CUSTOMER ORDERS) -->
         <div class="admin-panel active" id="adminPanel-analytics">
           <div class="sa-charts-row">
             <div class="sa-card">
               <div class="sa-card-head">
-                <h3>Revenue &amp; Orders by Trip Mode</h3>
-                <span class="sa-pill">LIVE BAR GRAPH</span>
+                <div>
+                  <h3>Revenue by Trip Type</h3>
+                  <small class="sa-card-sub">One Way · Round Trip · Local · Airport</small>
+                </div>
               </div>
-              <canvas id="adminRevenueChart" width="520" height="240"></canvas>
+              <canvas id="adminRevenueChart" width="520" height="230"></canvas>
             </div>
 
             <div class="sa-card">
               <div class="sa-card-head">
-                <h3>Order Status Breakdown</h3>
-                <span class="sa-pill">DONUT GRAPH</span>
+                <div>
+                  <h3>Booking Status Summary</h3>
+                  <small class="sa-card-sub">Live breakdown of all orders</small>
+                </div>
               </div>
               <div class="sa-donut-wrap">
-                <canvas id="adminStatusChart" width="230" height="220"></canvas>
+                <canvas id="adminStatusChart" width="210" height="210"></canvas>
                 <div class="sa-donut-legend" id="adminDonutLegend"></div>
               </div>
             </div>
           </div>
 
-          <div class="sa-card" style="margin-top:18px;">
+          <div class="sa-card" style="margin-top:16px;">
             <div class="sa-card-head">
-              <h3>Recent Customer Orders (With Exact Booking Date &amp; Time)</h3>
-              <button type="button" class="sa-btn-ghost sa-btn-sm" data-jump-admin="bookings">View All Orders →</button>
+              <div>
+                <h3>Latest Customer Orders</h3>
+                <small class="sa-card-sub">Shows exact date &amp; time each customer booked, plus quick driver dispatch</small>
+              </div>
+              <button type="button" class="sa-btn-ghost sa-btn-sm" data-jump-admin="bookings">See All Orders →</button>
             </div>
             <div class="admin-table-wrap">
               <table class="sa-table">
                 <thead>
                   <tr>
                     <th>Order ID</th>
-                    <th>Booked On (Date &amp; Time)</th>
+                    <th>Booked Date &amp; Time</th>
                     <th>Customer</th>
-                    <th>Route &amp; Pickup Slot</th>
+                    <th>Trip Route &amp; Pickup</th>
                     <th>Car</th>
                     <th>Fare</th>
-                    <th>Status</th>
+                    <th>Driver / Status</th>
                   </tr>
                 </thead>
                 <tbody id="adminRecentOrdersBody"></tbody>
@@ -1500,25 +1522,41 @@
           </div>
         </div>
 
-        <!-- PANEL 2: FULL ORDERS, EXACT TIMESTAMPS & DRIVER DISPATCH -->
+        <!-- PANEL 2: ALL ORDERS, QUICK FILTERS & 1-CLICK DRIVER DISPATCH -->
         <div class="admin-panel" id="adminPanel-bookings">
           <div class="sa-card">
             <div class="sa-card-head">
-              <h3>All Customer Bookings &amp; Live Driver Dispatch</h3>
-              <input type="search" id="adminBookingSearch" class="sa-search-input" placeholder="Search order ID, customer, phone, or city..." />
+              <div>
+                <h3>All Customer Orders</h3>
+                <small class="sa-card-sub">Filter by status, view exact booking timestamp, or assign a driver via WhatsApp</small>
+              </div>
+              <div class="sa-toolbar-right">
+                <input type="search" id="adminBookingSearch" class="sa-search-input" placeholder="Search ID, name, mobile, city..." />
+                <button type="button" class="sa-btn-ghost sa-btn-sm" id="btnAdminRefresh" title="Refresh Orders">↻ Refresh</button>
+                <button type="button" class="sa-btn-dark sa-btn-sm" id="btnAdminExportCsv">⬇ Download CSV</button>
+              </div>
             </div>
+
+            <div class="sa-filter-pills" id="adminOrderFilterPills">
+              <button type="button" class="sa-filter-pill active" data-order-filter="all">All Orders</button>
+              <button type="button" class="sa-filter-pill" data-order-filter="pending_driver">Needs Driver</button>
+              <button type="button" class="sa-filter-pill" data-order-filter="DRIVER_ASSIGNED">Driver Assigned</button>
+              <button type="button" class="sa-filter-pill" data-order-filter="COMPLETED">Completed</button>
+              <button type="button" class="sa-filter-pill" data-order-filter="CANCELLED">Cancelled</button>
+            </div>
+
             <div class="admin-table-wrap">
               <table class="sa-table">
                 <thead>
                   <tr>
-                    <th>Booking ID &amp; Mode</th>
-                    <th>Order Placed (Exact Date &amp; Time)</th>
-                    <th>Customer &amp; Phone</th>
-                    <th>Route &amp; Pickup Schedule</th>
-                    <th>Vehicle</th>
-                    <th>Total Fare</th>
-                    <th>Driver Dispatch</th>
-                    <th>Status</th>
+                    <th>Order ID</th>
+                    <th>Booked Date &amp; Time</th>
+                    <th>Customer</th>
+                    <th>Route &amp; Pickup</th>
+                    <th>Car</th>
+                    <th>Fare</th>
+                    <th>Driver Details</th>
+                    <th>Order Status</th>
                   </tr>
                 </thead>
                 <tbody id="adminBookingsBody"></tbody>
@@ -1527,31 +1565,33 @@
           </div>
         </div>
 
-        <!-- PANEL 3: FLEET MANAGEMENT & ADD NEW CAR -->
+        <!-- PANEL 3: CARS & FLEET FARES -->
         <div class="admin-panel" id="adminPanel-fleet">
-          <div class="sa-card" style="margin-bottom:18px;">
+          <div class="sa-card" style="margin-bottom:16px;">
             <div class="sa-card-head">
-              <h3>+ Add New Car to Savaari Website</h3>
-              <span class="sa-pill">INSTANT LIVE SYNC</span>
+              <div>
+                <h3>Add a New Car</h3>
+                <small class="sa-card-sub">New cars appear immediately for customers selecting cabs on the website</small>
+              </div>
             </div>
             <form id="adminAddCarForm" class="sa-form-grid">
-              <div class="field-group"><label for="newCarName">CAR MODEL NAME *</label><input type="text" id="newCarName" required placeholder="e.g. Toyota Innova Hycross" /></div>
-              <div class="field-group"><label for="newCarSeats">SEATING &amp; AC *</label><input type="text" id="newCarSeats" value="6 seater AC Cab" required /></div>
-              <div class="field-group"><label for="newCarBags">LUGGAGE CAPACITY</label><input type="text" id="newCarBags" value="4 bags" /></div>
-              <div class="field-group"><label for="newCarRate">RATE (₹ / KM) *</label><input type="number" step="0.5" id="newCarRate" value="22" required /></div>
-              <div class="field-group"><label for="newCarDiscount">DISCOUNT (%)</label><input type="number" id="newCarDiscount" value="15" /></div>
+              <div class="field-group"><label for="newCarName">Car Name *</label><input type="text" id="newCarName" required placeholder="e.g. Toyota Innova Hycross" /></div>
+              <div class="field-group"><label for="newCarSeats">Seats &amp; Type *</label><input type="text" id="newCarSeats" value="6 seater AC Cab" required /></div>
+              <div class="field-group"><label for="newCarBags">Luggage</label><input type="text" id="newCarBags" value="4 bags" /></div>
+              <div class="field-group"><label for="newCarRate">Fare (₹ per km) *</label><input type="number" step="0.5" id="newCarRate" value="22" required /></div>
+              <div class="field-group"><label for="newCarDiscount">Discount (%)</label><input type="number" id="newCarDiscount" value="15" /></div>
               <div class="field-group">
-                <label for="newCarImage">VEHICLE PHOTO</label>
+                <label for="newCarImage">Car Photo</label>
                 <select id="newCarImage">
-                  <option value="/assets/car-sedan.jpg">Executive Sedan Photo</option>
-                  <option value="/assets/car-suv.jpg">SUV / Innova Crysta Photo</option>
-                  <option value="/assets/car-hatchback.jpg">Hatchback Cab Photo</option>
-                  <option value="/assets/hero-taxi-1.jpg">Iconic Yellow Taxi Photo</option>
+                  <option value="/assets/car-sedan.jpg">Sedan Cab</option>
+                  <option value="/assets/car-suv.jpg">SUV / Innova</option>
+                  <option value="/assets/car-hatchback.jpg">Hatchback Cab</option>
+                  <option value="/assets/hero-taxi-1.jpg">Classic Yellow Taxi</option>
                 </select>
               </div>
-              <div class="field-group"><label for="newCarFuels">FUEL OPTIONS</label><input type="text" id="newCarFuels" value="Diesel,Petrol,CNG" /></div>
+              <div class="field-group"><label for="newCarFuels">Fuel Types</label><input type="text" id="newCarFuels" value="Diesel,Petrol,CNG" /></div>
               <div class="field-group sa-form-submit-col">
-                <button type="submit" class="sa-btn-yellow sa-btn-full">+ ADD CAR TO WEBSITE</button>
+                <button type="submit" class="sa-btn-yellow sa-btn-full">+ Add Car</button>
               </div>
             </form>
             <p id="addCarFeedback" class="form-error-msg" hidden></p>
@@ -1559,43 +1599,47 @@
 
           <div class="sa-card">
             <div class="sa-card-head">
-              <h3>Active Fleet &amp; Per-Km Fare Controls</h3>
-              <small style="color:#6b7280;">Rate edits immediately update live customer quotes on <code>/select_cars</code></small>
+              <div>
+                <h3>Your Active Cars (<span id="fleetInlineCount">5</span>)</h3>
+                <small class="sa-card-sub">Change per-km fare or discount anytime and click Save</small>
+              </div>
             </div>
             <div class="admin-table-wrap">
               <table class="sa-table">
-                <thead><tr><th>Photo</th><th>Vehicle Model</th><th>Seating</th><th>Rate (₹/km)</th><th>Discount (%)</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Car</th><th>Model</th><th>Seating</th><th>Rate (₹/km)</th><th>Discount (%)</th><th>Actions</th></tr></thead>
                 <tbody id="adminFleetBody"></tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- PANEL 4: SERVICE LOCATIONS, CITIES & AIRPORTS MANAGER (NEW!) -->
+        <!-- PANEL 4: CITIES & AIRPORT LOCATIONS -->
         <div class="admin-panel" id="adminPanel-locations">
-          <div class="sa-card" style="margin-bottom:18px;">
+          <div class="sa-card" style="margin-bottom:16px;">
             <div class="sa-card-head">
-              <h3>+ Add New Service City or Airport Location</h3>
-              <span class="sa-pill">LIVE IN SEARCH DROPDOWNS</span>
+              <div>
+                <h3>Add a New City or Airport</h3>
+                <small class="sa-card-sub">Added locations instantly show up in Homepage From / To / Local / Airport search boxes</small>
+              </div>
             </div>
             <form id="adminAddLocationForm" class="sa-form-grid">
               <div class="field-group">
-                <label for="newLocName">CITY OR AIRPORT NAME *</label>
-                <input type="text" id="newLocName" required placeholder="e.g. Pollachi, Tamil Nadu (or Madurai Airport)" />
+                <label for="newLocName">City or Airport Name *</label>
+                <input type="text" id="newLocName" required placeholder="e.g. Pollachi, Tamil Nadu" />
               </div>
               <div class="field-group">
-                <label for="newLocType">LOCATION TYPE</label>
+                <label for="newLocType">Type</label>
                 <select id="newLocType">
-                  <option value="city">City / Outstation &amp; Local Hub</option>
+                  <option value="city">City (Outstation &amp; Local)</option>
                   <option value="airport">Airport Terminal</option>
                 </select>
               </div>
               <div class="field-group">
-                <label for="newLocRegion">STATE / REGION</label>
+                <label for="newLocRegion">State</label>
                 <input type="text" id="newLocRegion" value="Tamil Nadu" placeholder="e.g. Tamil Nadu" />
               </div>
               <div class="field-group sa-form-submit-col">
-                <button type="submit" class="sa-btn-yellow sa-btn-full">+ ADD LOCATION TO WEBSITE</button>
+                <button type="submit" class="sa-btn-yellow sa-btn-full">+ Add Location</button>
               </div>
             </form>
             <p id="addLocationFeedback" class="form-error-msg" hidden></p>
@@ -1603,83 +1647,116 @@
 
           <div class="sa-card">
             <div class="sa-card-head">
-              <h3>Managed Website Locations &amp; Airports</h3>
-              <small style="color:#6b7280;">Every location added here appears immediately in FROM / TO / CITY / AIRPORT search bars</small>
+              <div>
+                <h3>Saved Cities &amp; Airports</h3>
+                <small class="sa-card-sub">Manage custom cities and airport pickup hubs</small>
+              </div>
             </div>
             <div class="admin-table-wrap">
               <table class="sa-table">
-                <thead><tr><th>Location Name</th><th>Type</th><th>State / Region</th><th>Added On</th><th>Action</th></tr></thead>
+                <thead><tr><th>Location Name</th><th>Category</th><th>State</th><th>Added On</th><th>Action</th></tr></thead>
                 <tbody id="adminLocationsBody"></tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- PANEL 5: PROMO COUPONS -->
+        <!-- PANEL 5: DISCOUNT COUPONS -->
         <div class="admin-panel" id="adminPanel-coupons">
-          <div class="sa-card" style="margin-bottom:18px;">
-            <div class="sa-card-head"><h3>+ Create Discount Coupon</h3></div>
-            <form id="adminAddCouponForm" class="sa-form-grid">
-              <div class="field-group"><label for="newCouponCode">COUPON CODE *</label><input type="text" id="newCouponCode" required placeholder="e.g. SAVAARI300" /></div>
-              <div class="field-group">
-                <label for="newCouponType">DISCOUNT TYPE</label>
-                <select id="newCouponType"><option value="flat">Flat ₹ OFF</option><option value="percent">Percent % OFF</option></select>
+          <div class="sa-card" style="margin-bottom:16px;">
+            <div class="sa-card-head">
+              <div>
+                <h3>Create Promo Coupon</h3>
+                <small class="sa-card-sub">Customers can apply these codes at checkout</small>
               </div>
-              <div class="field-group"><label for="newCouponVal">VALUE *</label><input type="number" id="newCouponVal" value="250" required /></div>
-              <div class="field-group"><label for="newCouponMin">MIN FARE (₹)</label><input type="number" id="newCouponMin" value="1000" /></div>
+            </div>
+            <form id="adminAddCouponForm" class="sa-form-grid">
+              <div class="field-group"><label for="newCouponCode">Coupon Code *</label><input type="text" id="newCouponCode" required placeholder="e.g. SAVAARI300" /></div>
+              <div class="field-group">
+                <label for="newCouponType">Discount Type</label>
+                <select id="newCouponType"><option value="flat">Flat ₹ Off</option><option value="percent">Percentage % Off</option></select>
+              </div>
+              <div class="field-group"><label for="newCouponVal">Discount Value *</label><input type="number" id="newCouponVal" value="250" required /></div>
+              <div class="field-group"><label for="newCouponMin">Minimum Fare (₹)</label><input type="number" id="newCouponMin" value="1000" /></div>
               <div class="field-group sa-form-submit-col">
-                <button type="submit" class="sa-btn-yellow sa-btn-full">+ SAVE COUPON</button>
+                <button type="submit" class="sa-btn-yellow sa-btn-full">+ Create Coupon</button>
               </div>
             </form>
           </div>
           <div class="sa-card">
             <div class="admin-table-wrap">
               <table class="sa-table">
-                <thead><tr><th>Code</th><th>Type</th><th>Discount</th><th>Min Fare</th><th>Action</th></tr></thead>
+                <thead><tr><th>Coupon Code</th><th>Type</th><th>Discount</th><th>Min Trip Fare</th><th>Action</th></tr></thead>
                 <tbody id="adminCouponsBody"></tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- PANEL 6: REGISTERED CUSTOMERS -->
+        <!-- PANEL 6: CUSTOMERS & INQUIRIES (UNIFIED & EASY TO READ) -->
         <div class="admin-panel" id="adminPanel-customers">
-          <div class="sa-card">
-            <div class="sa-card-head"><h3>Registered WhatsApp OTP Customers</h3></div>
+          <div class="sa-card" style="margin-bottom:16px;">
+            <div class="sa-card-head">
+              <div>
+                <h3>Verified Customers</h3>
+                <small class="sa-card-sub">Customers who logged in with WhatsApp OTP</small>
+              </div>
+            </div>
             <div class="admin-table-wrap">
               <table class="sa-table">
-                <thead><tr><th>Customer ID</th><th>Mobile Number</th><th>Last Login (Date &amp; Time)</th><th>Account Created</th></tr></thead>
+                <thead><tr><th>Customer</th><th>Mobile Number</th><th>Last Active</th><th>Joined On</th></tr></thead>
                 <tbody id="adminCustomersBody"></tbody>
               </table>
             </div>
           </div>
-        </div>
 
-        <!-- PANEL 7: CUSTOMER INQUIRIES -->
-        <div class="admin-panel" id="adminPanel-inquiries">
           <div class="sa-card">
-            <div class="sa-card-head"><h3>Customer &amp; Corporate Inquiries</h3></div>
+            <div class="sa-card-head">
+              <div>
+                <h3>Customer &amp; Corporate Inquiries</h3>
+                <small class="sa-card-sub">Callback requests, app link requests &amp; partner forms</small>
+              </div>
+            </div>
             <div class="admin-table-wrap">
               <table class="sa-table">
-                <thead><tr><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th><th>Received At</th></tr></thead>
+                <thead><tr><th>Name</th><th>Contact</th><th>Topic</th><th>Message</th><th>Received</th></tr></thead>
                 <tbody id="adminInquiriesBody"></tbody>
               </table>
             </div>
           </div>
         </div>
+      </div>
+    </div>
 
-        <!-- PANEL 8: SECURITY AUDIT LOGS -->
-        <div class="admin-panel" id="adminPanel-audit">
-          <div class="sa-card">
-            <div class="sa-card-head"><h3>Security Shield &amp; Admin Audit Trail</h3></div>
-            <div class="admin-table-wrap">
-              <table class="sa-table">
-                <thead><tr><th>Event</th><th>IP Address</th><th>Details</th><th>Exact Timestamp</th></tr></thead>
-                <tbody id="adminAuditBody"></tbody>
-              </table>
-            </div>
+    <!-- Clean 1-Step Assign Driver Modal (Replaces Browser prompt() Alerts!) -->
+    <div class="sa-driver-modal-backdrop" id="assignDriverModal" hidden>
+      <div class="sa-driver-modal">
+        <div class="sa-driver-modal-head">
+          <div>
+            <h3>Assign Driver to <span id="assignDriverOrderLabel">#SAV</span></h3>
+            <small>Customer receives driver &amp; cab details automatically on WhatsApp</small>
           </div>
+          <button type="button" class="sa-driver-close" id="closeAssignDriverBtn" aria-label="Close">&times;</button>
         </div>
+        <form id="assignDriverForm" class="sa-driver-form">
+          <input type="hidden" id="assignDriverBookingCode" />
+          <div class="field-group">
+            <label for="assignDriverName">Driver Name *</label>
+            <input type="text" id="assignDriverName" required placeholder="e.g. Murugan K" />
+          </div>
+          <div class="field-group">
+            <label for="assignDriverPhone">Driver 10-Digit Mobile *</label>
+            <input type="tel" id="assignDriverPhone" required placeholder="e.g. 98401 23456" />
+          </div>
+          <div class="field-group">
+            <label for="assignCabNumber">Cab Plate Number *</label>
+            <input type="text" id="assignCabNumber" required placeholder="e.g. TN 09 CK 4521" style="text-transform:uppercase;" />
+          </div>
+          <div class="sa-driver-actions">
+            <button type="button" class="sa-btn-ghost" id="cancelAssignDriverBtn">Cancel</button>
+            <button type="submit" class="sa-btn-yellow" id="submitAssignDriverBtn">Assign &amp; Send WhatsApp</button>
+          </div>
+        </form>
       </div>
     </div>
   </section>
@@ -1904,7 +1981,7 @@
     </div>
   </div>
 
-  <script src="/blog-catalog.js?v=14"></script>
-  <script src="/app.js?v=14"></script>
+  <script src="/blog-catalog.js?v=16"></script>
+  <script src="/app.js?v=16"></script>
 </body>
 </html>
