@@ -1530,7 +1530,7 @@
         </ol>
       </div>
 
-      <h2 class="svb-art-h2">Why Travel from ${p.fromShort} to ${p.toShort} with Sarath?</h2>
+      <h2 class="svb-art-h2">Why Travel from ${p.fromShort} to ${p.toShort} with Sarath Cabs?</h2>
       <p class="svb-art-p">
         When you book a chauffeur-driven Sarath AC cab from ${p.fromShort} to ${p.toShort}, you get complete doorstep pickup flexibility, sanitized Hatchbacks, Sedans, and Toyota Innova Crystas, zero surge pricing, and expert highway chauffeurs who know the cleanest food courts and scenic detours along ${p.highway}.
       </p>
@@ -2007,7 +2007,7 @@
     }
     openLoginModal();
     if (customerToken && customerPhone) {
-      showLoginStep('account', 'My Sarath Account');
+      showLoginStep('account', 'My Sarath Cabs Account');
       loadCustomerAccountInModal();
     } else {
       showLoginStep('phone', 'Enter your mobile number to proceed');
@@ -3478,7 +3478,7 @@
     function getSavaariBotReply(raw) {
       const q = (raw || '').toLowerCase();
       if (/^(hi|hello|hey|vanakkam|namaste|good\s)/i.test(q)) {
-        return 'Hello! 🐾 Welcome to <strong>Sarath</strong>. I can help you with <strong>cab fares, One Way / Round Trip / Local / Airport bookings, Char Dham 2026 packages, cancellations</strong>, or <strong>24×7 helpline</strong>. What are you planning today?';
+        return 'Hello! 🐾 Welcome to <strong>Sarath Cabs</strong>. I can help you with <strong>cab fares, One Way / Round Trip / Local / Airport bookings, Char Dham 2026 packages, cancellations</strong>, or <strong>24×7 helpline</strong>. What are you planning today?';
       }
       if (q.includes('fare') || q.includes('price') || q.includes('rate') || q.includes('cost') || q.includes('km')) {
         return 'Our transparent fares start from:<br>• <strong>One Way / Outstation</strong>: from <strong>₹13.5/km</strong> (Hatchback/Sedan), SUVs from ₹17/km<br>• <strong>Local Hourly</strong>: 8 Hr / 80 Km &amp; 12 Hr / 120 Km packages<br>• <strong>Airport Transfers</strong>: Fixed upfront fares with live flight tracking<br>Enter your route in the yellow box above and click <strong>EXPLORE CABS</strong> for exact quotes!';
@@ -3508,7 +3508,7 @@
         return 'Our <strong>24×7 Travel Desk</strong> is always ready for you! Call <a href="tel:9045450000"><strong>90 4545 0000</strong></a> anytime for custom itineraries or instant booking assistance.';
       }
       if (q.includes('thank') || q.includes('bye') || q.includes('ok')) {
-        return 'You\'re most welcome! 🐾 Have a safe and happy journey with <strong>Sarath</strong>. I\'m right here at the side whenever you need me!';
+        return 'You\'re most welcome! 🐾 Have a safe and happy journey with <strong>Sarath Cabs</strong>. I\'m right here at the side whenever you need me!';
       }
       return 'Great question! For instant quotes, enter your cities in the booking bar above, or call our 24×7 Travel Expert at <a href="tel:9045450000"><strong>90 4545 0000</strong></a>. You can also tap any quick topic below!';
     }
@@ -3520,7 +3520,7 @@
       if (launcherWrap) launcherWrap.style.display = 'none';
       if (!greeted) {
         greeted = true;
-        appendChatMsg('bot', 'Hi there! 🐾 I\'m your <strong>Sarath Cat Assistant</strong>. Ask me anything about <strong>cab fares, booking, Char Dham 2026, airport transfers, or cancellations</strong>!');
+        appendChatMsg('bot', 'Hi there! 🐾 I\'m your <strong>24×7 Travel Assistant</strong>. Ask me anything about <strong>cab fares, booking, Char Dham 2026, airport transfers, or cancellations</strong>!');
       }
       if (cbInput) setTimeout(() => cbInput.focus(), 120);
     }
