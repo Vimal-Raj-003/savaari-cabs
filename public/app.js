@@ -2017,6 +2017,15 @@
   // Switch between Customer OTP and Super Admin inside Login modal
   document.getElementById('btnSwitchToAdmin')?.addEventListener('click', () => {
     showLoginStep('admin', 'Super Admin Sign In');
+    const idInp = document.getElementById('adminEmailInput');
+    if (idInp) idInp.value = 'sarath';
+    const errEl = document.getElementById('adminLoginError');
+    if (errEl) errEl.hidden = true;
+    const pwdInp = document.getElementById('adminPassInput');
+    if (pwdInp) {
+      pwdInp.value = '';
+      setTimeout(() => pwdInp.focus(), 40);
+    }
   });
   document.getElementById('btnBackToCustomerOtp')?.addEventListener('click', () => {
     showLoginStep('phone', 'Enter your mobile number to proceed');
