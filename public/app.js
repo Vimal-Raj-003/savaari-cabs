@@ -702,7 +702,7 @@
     oneWay: {
       hasScene: false,
       eyebrow: "INDIA'S MOST TRUSTED CAB SERVICE",
-      titleHtml: 'CELEBRATING <span class="text-yellow">20 YEARS</span><br/>OF SARATH',
+      titleHtml: 'RELIABLE <span class="text-yellow">CAB RIDES</span><br/>ANYTIME, ANYWHERE',
       cuteLine: '',
       metricsHtml: '<span><strong>2,000+</strong> Cities</span><span class="hm-dot">•</span><span><strong>15 Lakh+</strong> Routes</span><span class="hm-dot">•</span><span><strong>5M+</strong> Happy Travellers</span>',
     },
@@ -717,7 +717,7 @@
       hasScene: false,
       eyebrow: 'LOCAL HOURLY CABS',
       titleHtml: 'ANYWHERE IN<br/><span class="text-yellow">YOUR CITY</span>',
-      cuteLine: 'Name any spot in town — your Sarath arrives right there.',
+      cuteLine: 'Name any spot in town — your cab arrives right on time.',
       metricsHtml: '<span><strong>8 Hr / 80 Km</strong> &amp; 12 Hr</span><span class="hm-dot">•</span><span><strong>Multiple</strong> Stops</span><span class="hm-dot">•</span><span><strong>Verified</strong> Drivers</span>',
     },
     airport: {
