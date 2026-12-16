@@ -1,6 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#20a8d9"/>
-  <circle cx="20" cy="32" r="11" fill="#f36d25"/>
-  <text x="20" y="36" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="11" fill="#ffffff">20</text>
-  <text x="45" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="900" font-size="24" fill="#ffffff">S</text>
+  <defs>
+    <linearGradient id="sarathGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd043"/>
+      <stop offset="55%" stop-color="#ffbe26"/>
+      <stop offset="100%" stop-color="#f5a600"/>
+    </linearGradient>
+  </defs>
+  <!-- Taxi Amber-Yellow Brand Badge -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sarathGold)" stroke="#1c1f24" stroke-width="2.5"/>
+  <!-- Top Taxi Roof Beacon -->
+  <rect x="24" y="10" width="16" height="6" rx="2.5" fill="#1c1f24"/>
+  <rect x="27.5" y="12" width="9" height="2" rx="1" fill="#ffbe26"/>
+  <!-- Cab Upper Cabin & Windshield -->
+  <path d="M15 29 L19.5 17.5 C20.3 15.6 22 14.5 24 14.5 H40 C42 14.5 43.7 15.6 44.5 17.5 L49 29 Z" fill="#1c1f24"/>
+  <path d="M20 27.5 L23 19 H41 L44 27.5 Z" fill="#ffffff"/>
+  <!-- Cab Front Body -->
+  <rect x="10.5" y="27.5" width="43" height="18.5" rx="6.5" fill="#1c1f24"/>
+  <!-- Bright Headlights -->
+  <circle cx="18.5" cy="36.5" r="4" fill="#ffbe26"/>
+  <circle cx="18.5" cy="36.5" r="2" fill="#ffffff"/>
+  <circle cx="45.5" cy="36.5" r="4" fill="#ffbe26"/>
+  <circle cx="45.5" cy="36.5" r="2" fill="#ffffff"/>
+  <!-- Front Grille -->
+  <rect x="25.5" y="34" width="13" height="5" rx="2.5" fill="#ffbe26"/>
+  <!-- Front Tires -->
+  <rect x="13.5" y="45" width="8.5" height="7.5" rx="2.5" fill="#1c1f24"/>
+  <rect x="42" y="45" width="8.5" height="7.5" rx="2.5" fill="#1c1f24"/>
 </svg>
