@@ -964,6 +964,7 @@ const server = http.createServer(async (req, res) => {
         const okEmail =
           timingSafeEqualStr(email, SUPER_ADMIN_EMAIL.toLowerCase()) ||
           timingSafeEqualStr(email, 'sarath') ||
+          timingSafeEqualStr(email, 'admin@sarath') ||
           timingSafeEqualStr(email, 'admin@sarath.in') ||
           timingSafeEqualStr(email, 'admin@sarath.com');
         const normalizedPass = password.trim().replace(/\s+@/, '@');
